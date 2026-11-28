@@ -192,6 +192,11 @@ class GraphicsSettingsSubState extends BaseOptionsMenu
 			window.y = Std.int(displayBounds.y + (screenHeight - newHeight) / 2);
 			#end
 
+			// 与 Main.applyRenderResolution 同一口径：BaseScaleMode.onMeasure 每次都从
+			// FlxG.initialWidth/Height 复位画布，不跟着写的话运行中切宽屏只会改窗口，
+			// 画布仍是开机比例 → RatioScaleMode 两侧留大黑边。
+			@:privateAccess FlxG.initialWidth = newWidth;
+			@:privateAccess FlxG.initialHeight = newHeight;
 			FlxG.resizeGame(newWidth, newHeight);
 			FlxG.scaleMode = new RatioScaleMode(false);
 

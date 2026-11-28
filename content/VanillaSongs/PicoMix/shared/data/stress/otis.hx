@@ -1,7 +1,8 @@
 // stress-pico 的 Otis 演出（官方 otis-speaker.hxc 移植）
 // 数据源：content/VanillaSongs/PicoMix/shared/data/stress/picospeaker.json
 //         （官方 picospeaker 难度，584 条，音符 [时间, 方向] 决定何时朝哪边开枪）
-// 三件事：按谱面播 shoot1-4、在枪口位置放闪光、把 ABot 音箱挂到 gf 旁边。
+// 四件事：按谱面播 shoot1-4、在枪口位置放闪光、把 ABot 音箱挂到 gf 身上、
+//         放其他 tankman 跑进来被扫射打死（官方 TankmanSpriteGroup，erect 版）。
 //
 // gf 每拍都会 dance() 回 idle，会把 shoot 动画掐断 —— 开枪后用 skipDance 开一个
 // 时间窗挡住，窗口过了再放开（用时间窗而不是等动画结束，重进/暂停也不会卡死）。
@@ -12,8 +13,16 @@
 // 实机发现偏，就调这张表。
 var MUZZLE_OFFSETS = [[333, -365], [395, -439], [-835, -408], [-906, -472]];
 var ENABLE_MUZZLE = true;
-// ABot 音箱位置（官方 otis-speaker.hxc: gf + (170, 455)；nene 的标定值是 (10, 340)）
-var ABOT_OFFSET = [170, 455];
+// ABot 音箱位置（相对 gf 精灵**左上角**，x 右正 / y 下正）
+//
+// 官方 otis-speaker.hxc 写的是 `this.x + 170` / `this.y + 455`，但那两个数还要减去
+// `-(-globalOffsets * scale)` 的补偿：otis-speaker.json 的 offsets 是 [-13, -132]，
+// 所以对「精灵左上角」而言官方实际是 (+157, +323)。
+// 再叠一层引擎差异：官方 abot 是 ABotAtlasSprite（原点 = 图集内容左上角），
+// FE 的 ABotSpeaker 是 FlxSpriteGroup，内部 speaker 画在 (-65, -10)、眼睛/频谱各自再偏，
+// 组原点比图集内容原点偏左上约 (65, 10) —— 即同一个视觉位置要多加 (65, 10)。
+// 合计 = (157 + 65, 323 + 10)。实机发现偏低偏左就调这两个数。
+var ABOT_OFFSET = [-290, -30];
 var ENABLE_ABOT = true;
 // 开枪后禁舞时长（ms）：shoot 动画 12 帧 @24fps ≈ 500ms
 var SHOOT_HOLD = 520;
@@ -25,6 +34,23 @@ var shootUntil:Float = 0;
 
 var muzzle:FlxSprite = null;
 var abot:ABotSpeaker = null;
+
+// ---------------------------------------------------------------------------
+// 被 Otis 扫射打死的其他 tankman（官方 TankmanSpriteGroup + TankmanSprite，erect 版）
+//   官方在 stress-pico.hxc 里 new TankmanSpriteGroup(true) 挂到舞台上，
+//   从 picospeaker 谱面里随机抽 1/16 的音符当「兵」的出场时间；兵从屏幕一侧跑进来，
+//   跑到边缘正好是那个音符的时间 → 播 shot 动画（= Otis 开同一枪的瞬间）→ 消失。
+//   FE 的 erect 舞台（TankErect）没有这段（只有非 erect 的 Tank.hx 有，且不认 Otis），
+//   所以在脚本里补：直接复用引擎的 TankmenBG（同一套 tankmanKilled1 图集与跑动逻辑）。
+// ---------------------------------------------------------------------------
+var ENABLE_TANKMEN = true;
+var TANKMAN_CHANCE = 6.25;   // 官方 FlxG.random.bool(1 / 16 * 100)
+var TANKMAN_Y = 200;         // 官方 erect 值（base 是 200 + rand(50, 100)）
+// 引擎的 TankmenBG 自带 0.8（= 原版 Stress 的观感，Tank.hx 用的就是这个），这里保持同口径；
+// 官方 TankmanSpriteGroup 里 scale.set(1.10) 会盖掉构造时的 setGraphicSize(0.4)，
+// 所以原版实际上是 1.0 / 1.10。想更贴原版就调成 1.1。
+var TANKMAN_SCALE = 1.1;
+var tankmanCount:Int = 0;
 
 function onCreatePost(?e)
 {
@@ -38,6 +64,7 @@ function onCreatePost(?e)
 	loadChart();
 	buildMuzzle(p);
 	buildAbot(p);
+	buildTankmen(p);
 	prewarm(gf);
 }
 
@@ -156,6 +183,7 @@ function buildAbot(p)
 		var idx = p.members.indexOf(p.gfGroup);
 		if (idx >= 0) p.insert(idx, abot) else p.add(abot);
 		abot.updateABotEye(1, true);
+		debugPrint('otis: abot gf(' + gf.x + ',' + gf.y + ') + ' + ABOT_OFFSET[0] + ',' + ABOT_OFFSET[1]);
 	}
 	catch (e:Dynamic)
 	{
@@ -170,6 +198,48 @@ function onSongStart()
 	{
 		try { abot.snd = FlxG.sound.music; }
 		catch (e:Dynamic) {}
+	}
+}
+
+// ---------------------------------------------------------------------------
+// 跑进来被打死的其他 tankman
+//
+// 兵在开场一次性全部建好（同 Tank.hx 的写法），靠 TankmenBG.update 按 songPosition
+// 自己算 x：离 strumTime 还远时 x 在屏幕外，时间逼近才跑进画面，到点播 shot 然后 kill。
+// 方向按官方取样规则：音符 data 0/1（Otis 枪口朝右 shoot1/2）→ 从右侧跑来，
+// 2/3（朝左 shoot3/4）→ 从左侧跑来；TankmenBG 的第 3 参语义是「从左侧跑来」。
+// ---------------------------------------------------------------------------
+function buildTankmen(p)
+{
+	if (!ENABLE_TANKMEN) return;
+	if (shootTimes.length == 0) return;
+
+	try
+	{
+		addHaxeLibrary('TankmenBG', 'states.stages.objects');
+		// 层级：逐个塞在 gfGroup 之前 → 压在角色下面（官方 zIndex 30，角色 100+）
+		var idx = p.members.indexOf(p.gfGroup);
+		var count:Int = 0;
+		var total:Int = shootTimes.length;
+		for (i in 0...total)
+		{
+			if (!FlxG.random.bool(TANKMAN_CHANCE)) continue;
+
+			var fromLeft:Bool = shootDirs[i] >= 2;
+			var tm = new TankmenBG(9999, TANKMAN_Y, fromLeft);
+			tm.strumTime = shootTimes[i];
+			tm.resetShit(9999, TANKMAN_Y, fromLeft);
+			tm.scale.set(TANKMAN_SCALE, TANKMAN_SCALE);
+			tm.updateHitbox();
+			if (idx >= 0) p.insert(idx, tm) else p.add(tm);
+			count = count + 1;
+		}
+		tankmanCount = count;
+		debugPrint('otis: spawned ' + count + ' tankmen');
+	}
+	catch (e:Dynamic)
+	{
+		debugPrint('otis: tankmen build failed: ' + e);
 	}
 }
 
@@ -244,4 +314,7 @@ function onDestroy(?e)
 	armed = false;
 	shootTimes = [];
 	shootDirs = [];
+	tankmanCount = 0;
+	abot = null;
+	muzzle = null;
 }

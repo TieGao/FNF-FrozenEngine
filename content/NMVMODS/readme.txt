@@ -1,15 +1,31 @@
-Psych's content/ folder.
+Frozen Engine's NMVMODS folder.
 
-Custom charts go here, one folder per category:
+NightmareVision mods go here, one folder per mod:
 
-	content/charts/<category>/<song>/<song>.json
-	content/charts/<category>/<song>/Inst.ogg(also can be audio.ogg (osu default))
-	content/charts/<category>/<song>/Voices.ogg(or vocals/vocal.ogg(camellia2.7.5default))
+	content/NMVMODS/<mod>/meta.json          { "name": "...", "description": "..." }
+	content/NMVMODS/<mod>/data/weeks/*.json  week definitions (NMV schema)
+	content/NMVMODS/<mod>/songs/<song>/      Inst.ogg / Voices.ogg / data/normal.json / <song>.hx
+	content/NMVMODS/<mod>/scripts/           global scripts (loaded with PlayState)
+	content/NMVMODS/<mod>/stages/            stage json / hx
+	content/NMVMODS/<mod>/images|music|sounds|shaders|fonts|data/
 
-The Freeplay "CONTENT" menu lists every category found under content/charts/.
+Installing: copy the mod's content/<mod>/ tree from an NMV release into
+content/NMVMODS/<mod>/. Same layout, one level deeper.
 
-Note: this is NOT the same as mods/. Charts placed here show up in the CONTENT
-browser; mods/ is for overriding engine assets.
+Playing: Freeplay -> source filter -> NMVMODS -> pick the pack. The entry only
+shows up when at least one pack is installed, and the displayed name comes from
+meta.json.
 
-maybe u can put sth more interesting here :D
-也许未来还有更多更好玩的东西呢:D
+Difficulty tabs are collected from the charts inside the pack
+(songs/<song>/data/<difficulty>.json or songs/<song>/<difficulty>.json), not from
+the week file. Adding a chart file adds a tab.
+
+Notes:
+	- Packs are unlocked as a whole; NMV's Cosmicube / bean unlock is not ported.
+	- Week JSON is converted on load, don't hand-edit it to match FE's display.
+
+Reference implementation: the mobile repository's NMV-Features branch. Desktop
+keeps its own NMV branch. On the regular build this folder is a placeholder.
+
+Full guide: docs/tutorials/content-packs-EN.md
+中文教程:   docs/tutorials/content-packs-ZH.md

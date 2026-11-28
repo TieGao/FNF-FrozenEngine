@@ -131,6 +131,13 @@ import states.TitleState;
 	public var pauseMusic:String = 'Tea Time';
 	public var checkForUpdates:Bool = true;
 	public var comboStacking:Bool = true;
+	/**
+	 * 判定弹窗（rating / combo / 数字 / 毫秒文本）画在哪：
+	 *   'UI'           → camHUD，固定在屏幕上（原版行为）
+	 *   'BF' / 'GF'    → camGame，跟随角色世界中点
+	 *   'Stage'        → camGame，场景中心（PE 0.4.2 的 FlxG.width * 0.55 + 屏幕中线）
+	 */
+	public var judgementPopupPos:String = 'UI';
 
 	// 同屏数量限制：0 或 100 表示不限制
 	public var maxNoteSplashes:Int = 8;     // 每条轨道同时存活的 note splash 上限
@@ -195,6 +202,14 @@ import states.TitleState;
 	public var controlTheme:String = 'auto';
 	public var gradientTimeBar:Bool = true;
 	public var guideLineAlpha:Float = 0.0;
+	// Chart Helper HUD（NPS / BPM / Section / Step）：每项一个开关，整组永远居中
+	public var showNPS:Bool = false;
+	public var showBPM:Bool = false;
+	public var showSection:Bool = false;
+	public var showStep:Bool = false;
+	// 整组相对屏幕中心的偏移，在 NoteOffsetState 里拖拽调整
+	public var chartHelperOffsetX:Int = 0;
+	public var chartHelperOffsetY:Int = 0;
 	public var modInfoBox:Bool = true;
 	public var toolBar:Bool = true;
 	public var freeplaySearch:Bool = true;
@@ -226,8 +241,11 @@ import states.TitleState;
 	 *   new    —— 强制新版：忽略谱面的 arrowSkin / splashSkin，改用玩家皮肤，着色一律走 RGB。
 	 * 取值见 backend.NoteSkinStyle 的 AUTO / LEGACY / RGB（存的是 'auto' / 'legacy' / 'new'）。
 	 */
-	public var noteSystem:String = 'auto';
-	public var splashSystem:String = 'auto';
+	public var noteTheme:String = 'auto';
+	public var splashTheme:String = 'auto';
+	// 特殊音符（Hurt Note、自带贴图的 note type）是否也套 RGB / HSV 着色。
+	// 默认关：这类贴图多是烤色图（颜色已经画进图里），着色只会把它改错。
+	public var specialNoteShading:Bool = false;
 	public var customChartFolder:String = 'custom';
 	public var customChartModFolder:String = '';
 	public var customChartStage:String = 'audiostage';
@@ -387,6 +405,9 @@ import states.TitleState;
 	public var audioDisplayUpdate:Float = 33.0;
 	public var audioGain:Float = 1.5;
 	public var transitionType:String = "fade";
+
+	// loading 屏是否用城市插画当背景；关则沿用 funkay 盖板（过渡幕布始终是 funkay，不受此开关影响）
+	public var loadingCityBg:Bool = false;
 	
 	public var renderResolution:Dynamic = "1280x720";
 	public var useDpiSettings:Bool = true;
@@ -894,8 +915,21 @@ class ClientPrefs {
 
 		// 三态体系开关只认 auto/legacy/new，老存档没这两个键（走默认 auto）、手改的 json 里
 		// 写错一个字母就会让整条判定链哑掉，这里统一收口。
-		data.noteSystem = NoteSkinStyle.normalizeMode(data.noteSystem);
-		data.splashSystem = NoteSkinStyle.normalizeMode(data.splashSystem);
+		// 键名从 noteSystem / splashSystem 改成 noteTheme / splashTheme（英文「体系」用 theme 更准）：
+		// 老存档里还是旧键，读不到新键就搬一次，别把玩家的选择重置回 auto。
+		if (!Reflect.hasField(FlxG.save.data, 'noteTheme'))
+		{
+			var oldNoteTheme:Dynamic = Reflect.field(FlxG.save.data, 'noteSystem');
+			if (oldNoteTheme != null) data.noteTheme = Std.string(oldNoteTheme);
+		}
+		if (!Reflect.hasField(FlxG.save.data, 'splashTheme'))
+		{
+			var oldSplashTheme:Dynamic = Reflect.field(FlxG.save.data, 'splashSystem');
+			if (oldSplashTheme != null) data.splashTheme = Std.string(oldSplashTheme);
+		}
+
+		data.noteTheme = NoteSkinStyle.normalizeMode(data.noteTheme);
+		data.splashTheme = NoteSkinStyle.normalizeMode(data.splashTheme);
 
 		// GPU Caching 从 Bool 换成三态字符串（disabled/auto/full）。老存档里还是 cacheOnGPU:Bool，
 		// 新键缺失时读老键做一次映射，别把老用户的选择重置掉。

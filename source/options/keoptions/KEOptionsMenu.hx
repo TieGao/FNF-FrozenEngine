@@ -1350,14 +1350,16 @@ class KEOptionsMenu extends MusicBeatState
 				KEOption.create("Note Splashes", "Select your preferred Note Splash variation","splashSkin","string", splashes),
 				KEOption.create("Note HoldCover", "Select your preferred Note Hold Cover","holdCoverSkin","string", holdCovers),
 				KEOption.create("Judgements Style", "Select your preferred judgements Image","customUI","string", ratings),
+				KEOption.create("Judgement Popup Position", "Where the judgement popup is drawn: fixed on the UI, following BF/GF in the scene, or the stage center", "judgementPopupPos", "string", ['UI', 'BF', 'GF', 'Stage']),
 				KEOption.create("Note Opacity", "Note transparency", "noteAlpha", "float", 0.9, 0, 1, 0.1),
 				KEOption.create("Note Splash Opacity", "Note splash transparency", "splashAlpha", "float", 0.8, 0, 1, 0.1),
 				KEOption.create("Note HoldCover Opacity", "Note splash transparency", "holdcoverAlpha", "float", 0.8, 0, 1, 0.1),
 				KEOption.create("Force Number Color", "Force numbers to a specific color", "forceNumberColor", "bool"),
 				KEOption.create("showEarlyLate", "Show early/late text on hit", "showEarlyLate", "bool"),
 				KEOption.create("showCombo", "Show combo text when combo > 10", "showCombo", "bool"),
-				KEOption.create("Note System", "auto: detect | legacy: force HSV | new: force RGB + custom skin", "noteSystem", "string", ['auto', 'legacy', 'new']),
-				KEOption.create("Splash System", "auto: detect | legacy: force HSV | new: force RGB + custom skin", "splashSystem", "string", ['auto', 'legacy', 'new'])
+				KEOption.create("Note Theme", "auto: detect | legacy: force HSV | new: force RGB + custom skin", "noteTheme", "string", ['auto', 'legacy', 'new']),
+				KEOption.create("Special Note Shading", "Apply RGB/HSV shading to notes with their own texture (custom_notetypes / script-set). Off keeps their baked colors, same as Psych 1.0.4", "specialNoteShading", "bool"),
+				KEOption.create("Splash Theme", "auto: detect | legacy: force HSV | new: force RGB + custom skin", "splashTheme", "string", ['auto', 'legacy', 'new'])
 			],
 			"Skin Settings"
 		);
@@ -1397,6 +1399,10 @@ class KEOptionsMenu extends MusicBeatState
 			"Chart Helper",
 			"Configure Chart Helper settings",
 			[
+				KEOption.create("Show NPS", "Show notes hit per second in the chart helper", "showNPS", "bool"),
+				KEOption.create("Show BPM", "Show current BPM and its lowest~highest range in the chart helper", "showBPM", "bool"),
+				KEOption.create("Show Section", "Show the current chart section in the chart helper", "showSection", "bool"),
+				KEOption.create("Show Step", "Show the current chart step in the chart helper", "showStep", "bool"),
 				KEOption.create("Note Guide Line Opacity", "Transparency of the chart helper display", "guideLineAlpha", "float", 1.0, 0.0, 1.0, 0.1),
 			],
 			"Chart Helper Settings"
@@ -1492,6 +1498,8 @@ class KEOptionsMenu extends MusicBeatState
 			KEOption.create("Health Text", "Show health as number", "healthText", "bool"),
 			KEOption.create("Score Screen", "Show Kade-style results", "scoreScreen", "bool"),
 			KEOption.create("Transition Type", "Choose the transition animation style when switching scenes", "transitionType", "string", ['fade', 'pixel', 'loading']),
+			KEOption.create("Loading City Background", "Show the city artwork behind the loading screen instead of funkay. Transition wipes still use funkay.",
+				"loadingCityBg", "bool"),
 			KEOption.create("Blur Effect", "Enable blur effect on background elements", "blurEffects", "bool"),
 			KEOption.create("Skip Results Screen Fade Out", "Skip the exit results screen animation", "skipResultExitAnim", "bool"),
 			KEOption.create("Charm Bar Pause", "Modern Pause Sub State", "charmPause", "bool"),

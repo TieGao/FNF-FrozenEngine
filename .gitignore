@@ -43,8 +43,14 @@ moonchart_fromjson_defs.txt
 moonchart_libs.txt
 moonchart_matches.txt
 moonchart_versions.txt
-docs/openfl-dev-vs-9.6.0-dev.md
+docs/DevelopDocs/openfl-dev-vs-9.6.0-dev.md
 .gitignore
-docs/engine-api-guide.md
+docs/DevelopDocs/engine-api-guide.md
 docs/updates/0.6.10-announcement.md
 tools/convert_cne_chart.py
+
+### FE Logo 设计工作区（本地，不进仓库）
+/art/fe-logo/
+/art/icons/_originals_*/
+/fe-logo.miora
+/fe-logo_assets/

@@ -1,146 +1,140 @@
-Hello! I'm TieGao, the creator of this project (you can also call me Ice_Axe).
+<div align="center">
+  <img src="docs/img/FrozenEngineLogo.png" width="620" alt="Frozen Engine logo">
+  <h1>Friday Night Funkin': Frozen Engine</h1>
+  <p>A Psych Engine 1.0.4 fork built around <b>custom charts</b>, a rebuilt <b>Freeplay</b>, and everyday quality-of-life.</p>
 
-This project was created purely out of my personal interest. I don't have extensive programming expertise, so I utilized AI assistance for much of the work. Some features are inspired by other engines or Lua mods that I enjoy.
+  <p>
+    <a href="https://github.com/TieGao/FNF-FrozenEngine/releases/latest"><b>Download</b></a>
+    &nbsp;·&nbsp;
+    <a href="docs/tutorials/README-EN.md"><b>Tutorials</b></a>
+    &nbsp;·&nbsp;
+    <a href="docs/BUILDING.md"><b>Build from source</b></a>
+    &nbsp;·&nbsp;
+    <a href="README-ZH.md">中文</a>
+  </p>
 
-JUST ENJOY THE ENGINE LOL <3
+  <p>
+    <img src="https://img.shields.io/github/v/release/TieGao/FNF-FrozenEngine?label=version" alt="version">
+    <img src="https://img.shields.io/badge/base-Psych%201.0.4-8a2be2" alt="Psych 1.0.4">
+    <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS%20%7C%20Android-lightgrey" alt="platforms">
+  </p>
+</div>
 
-For Mobile Version of Frozen Engine,click here -->[Frozen Engine Mobile](https://github.com/TieGao/FNF-FrozenEngine-Mobile)
-![PsychionalEngineLogo](docs/img/PsychEngineLogoTweak.png)
+---
 
-Engine originally used on [Mind Games Mod](https://gamebanana.com/mods/301107), intended to be a fix for the vanilla version's many issues while keeping the casual play aspect of it. Also aiming to be an easier alternative to newbie coders.
+Hey, I'm TieGao (Ice_Axe), the creator of Frozen Engine (FE). This started as a personal playground for fixes and features I wanted while playing and modding Psych Engine, and it grew into a full engine. Some features are inspired by other engines and Lua mods I enjoy — credit goes to them.
 
-## Installation:
+**If you already know Psych Engine, you already know FE.** The `mods/` layout, the Lua/HScript API, the chart editor, the menus — all carried over. FE layers a lot of optimization and interface work on top of Psych. Hope you like it.
 
-Refer to [the Build Instructions](/docs/BUILDING.md)
+> [!NOTE]
+> Android build lives in a separate repository: **[FNF-FrozenEngine-Mobile](https://github.com/TieGao/FNF-FrozenEngine-Mobile)**. It needs an extra data-pack step on first launch — see [Mobile data packs](docs/tutorials/mobile-data-EN.md).
 
-## Customization:
+## Quick start
 
-If you wish to disable things like *Lua Scripts* or *Video Cutscenes*, you can refer to the `Project.xml` file.
+1. Grab the latest release for your OS from [Releases](https://github.com/TieGao/FNF-FrozenEngine/releases/latest).
+2. Extract it into any folder you'll be able to find again (make sure it's ez to find).
+3. Run `FrozenEngine.exe` (or the binary for your platform).
 
-Inside `Project.xml`, you will find several variables to customize Psych Engine to your liking.
+The release ships with the base game. The four extra packs (Erect, PicoMix, BFMix, Collab) are separate downloads. How to install them: **[Custom charts and content](docs/tutorials/content-packs-EN.md)**.
 
-To start you off, disabling *Video Cutscenes* should be simple, simply delete the line `"VIDEOS_ALLOWED"` or comment it out by wrapping the line in XML-like comments, like this: `<!-- YOUR_LINE_HERE -->`
+Want to compile it yourself? Follow [docs/BUILDING.md](docs/BUILDING.md).
 
-Same goes for *Lua Scripts*, comment out or delete the line with `LUA_ALLOWED`, this and other customization options are all available within the `Project.xml` file.
+## What FE adds over Psych
 
-## Softcoding (.lua/.hx)
-For this you can head over to [the wiki](https://shadowmario.github.io/psychengine.lua)
+| Area | What you get |
+| --- | --- |
+| **Custom charts** | Drop a folder into `content/CustomCharts/` and the song shows up in Freeplay — no mod, no pack, no restart. |
+| **Content packs** | Official extra song sets (Erect / PicoMix / BFMix / Collab) install by extracting one zip, and toggle in-game without a restart. |
+| **Freeplay** | Rebuilt from scratch: source filter (Vanilla / Mods / CustomCharts), search, album & character art, difficulty stars, play ranks, built-in music player. |
+| **Story Mode** | Reworked week menu, per-week scores across difficulties, and full-week replays. |
+| **Replays** | Record and replay runs, browse them from Freeplay. |
+| **Performance** | Reworked texture/memory management, GPU caching, an experimental **Unlimited FPS** mode, and an idle FPS saver. |
+| **Quality of life** | Keyboard viewer with a color palette, Win10-style settings, per-mod settings pages, note hold covers, ms text, combo stacking. |
+| **Editors** | Chart import from common rhythm-game formats, multi-key notes, a stronger waveform, chart source picker. |
 
-There you can learn how to use the 212 PlayState funcions in your mod!
+Screenshots, from the current build:
 
-## Credits:
-* Shadow Mario - Main Programmer and Head of Psych Engine.
-* Riveren - Main Artist/Animator of Psych Engine.
+<p align="center">
+  <img src="docs/img/MainMenu.png" width="48%" alt="Main menu">
+  <img src="docs/img/greatFreeplay.png" width="48%" alt="Freeplay">
+</p>
+<p align="center">
+  <img src="docs/img/replay.png" width="48%" alt="Replays">
+  <img src="docs/img/source-filter.png" width="48%" alt="Freeplay source filter">
+</p>
+<p align="center">
+  <img src="docs/img/chart.png" width="48%" alt="Chart editor">
+  <img src="docs/img/Skins.png" width="48%" alt="HUD options">
+</p>
 
-### Special Thanks
-* bbpanzu - Ex-Team Member (Programmer).
-* crowplexus - HScript Iris, Input System v3, and Other PRs.
-* Kamizeta - Creator of Pessy, Psych Engine's mascot.
-* MaxNeton - Loading Screen Easter Egg Artist/Animator.
-* Keoiki - Note Splash Animations and Latin Alphabet.
-* SqirraRNG - Crash Handler and Base code for Chart Editor's Waveform.
-* EliteMasterEric - Runtime Shaders support and Other PRs.
-* MAJigsaw77 - .MP4 Video Loader Library (hxvlc).
-* iFlicky - Composer of Psync, Tea Time and some sound effects.
-* KadeDev - Fixed some issues on Chart Editor and Other PRs.
-* superpowers04 - LUA JIT Fork.
-* CheemsAndFriends - Creator of FlxAnimate.
-* Ezhalt - Pessy's Easter Egg Jingle.
-* MaliciousBunny - Video for the Final Update.
+## Songs and content
 
-***
+`content/` holds songs, one folder per category:
 
-# Features
+| Folder | What goes in it |
+| --- | --- |
+| `CustomCharts/` | **Your own charts.** One folder per category, one per song — they show up in Freeplay under *CustomCharts*. |
+| `VanillaSongs/` | Our official extra packs: Erect, PicoMix, BFMix, Collab. As easy to install as a mod. |
+| `NMVMODS/` | NightmareVision mods, on the NMV build only. One mod per folder. |
 
-## Attractive animated dialogue boxes:
+A custom chart is just three files:
 
-![Animated Dialogue Boxes](docs/img/dialogue.gif)
+```text
+content/CustomCharts/<category>/<song>/
+├─ <song>.json      # chart
+├─ Inst.ogg         # instrumental
+└─ Voices.ogg       # vocals
+```
 
-## New Main Menu
-* A brand new menu that makes your experience even better!
-![Main Menu](docs/img/MainMenu.png)
+Full rules, audio aliases and the NMV pack layout: **[Custom charts and content](docs/tutorials/content-packs-EN.md)**.
 
-## Mod Support
-* Probably one of the main points of this engine, you can code in .lua files outside of the source code, making your own weeks without even messing with the source!
-* Comes with a Mod Organizing/Disabling Menu.
-![Mod Support](docs/img/ModsMenu.png)
+## Documentation
 
+| Document | For |
+| --- | --- |
+| [Tutorial index](docs/tutorials/README-EN.md) | Start here |
+| [Getting started](docs/tutorials/getting-started-EN.md) | Install, first launch, menus, installing mods |
+| [Custom charts and content](docs/tutorials/content-packs-EN.md) | Adding your own charts, installing the extra packs, NMV mods |
+| [Mobile data packs](docs/tutorials/mobile-data-EN.md) | Android first-launch data import (BootData) |
+| [Building](docs/BUILDING.md) | Compiling from source |
+| [Engine API guide](docs/DevelopDocs/engine-api-guide.md) | Internals and extension points |
 
-## Atleast one change to every week:
-### Week 1:
-  * New Dad Left sing sprite
-  * Unused stage lights are now used
-  * Dad Battle has a spotlight effect for the breakdown
-### Week 2:
-  * Both BF and Skid & Pump does "Hey!" animations
-  * Thunders does a quick light flash and zooms the camera in slightly
-  * Added a quick transition/cutscene to Monster
-### Week 3:
-  * BF does "Hey!" during Philly Nice
-  * Blammed has a cool new colors flash during that sick part of the song
-### Week 4:
-  * Better hair physics for Mom/Boyfriend (Maybe even slightly better than Week 7's :eyes:)
-  * Henchmen die during all songs. Yeah :(
-### Week 5:
-  * Bottom Boppers and GF does "Hey!" animations during Cocoa and Eggnog
-  * On Winter Horrorland, GF bops her head slower in some parts of the song.
-### Week 6:
-  * On Thorns, the HUD is hidden during the cutscene
-  * Also there's the Background girls being spooky during the "Hey!" parts of the Instrumental
+Chinese versions of the tutorials sit next to each English file as `*-ZH.md`.
 
-## Cool new Chart Editor changes and countless bug fixes
-![Chart Editor](docs/img/chart.png)
-* You can now chart "Event" notes, which are bookmarks that trigger specific actions that usually were hardcoded on the vanilla version of the game.
-* Your song's BPM can now have decimal values
-* You can manually adjust a Note's strum time if you're really going for milisecond precision
-* You can change a note's type on the Editor, it comes with five example types:
-  * Alt Animation: Forces an alt animation to play, useful for songs like Ugh/Stress
-  * Hey: Forces a "Hey" animation instead of the base Sing animation, if Boyfriend hits this note, Girlfriend will do a "Hey!" too.
-  * Hurt Notes: If Boyfriend hits this note, he plays a miss animation and loses some health.
-  * GF Sing: Rather than the character hitting the note and singing, Girlfriend sings instead.
-  * No Animation: Character just hits the note, no animation plays.
-![Custom Charts](docs/img/customcharts.png)
-* here, you can just import charts from a simple folder.
-* just EZ to use, right?
+## Modding
 
-## Multiple editors to assist you in making your own Mod
-![Master Editor Menu](docs/img/editors.png)
-* Working both for Source code modding and Downloaded builds!
+- Lua and HScript (Iris) scripting, same entry points as Psych.
+- Mods go in `mods/`, ordered by `modsList.txt` — the in-game Mods menu handles both.
+- Per-mod settings appear in Options once a mod registers them.
 
-## Story mode menu rework:
-![Story Mode Menu](docs/img/storymode.png)
-* Added a different BG to every song (less Tutorial)
-* All menu characters are now in individual spritesheets, makes modding it easier.
+## Credits
 
-## Credits menu
-![Credits Menu](docs/img/credits.png)
-* You can add a head icon, name, description and a Redirect link for when the player presses Enter while the item is currently selected.
+Frozen Engine is a fork of [Psych Engine](https://github.com/ShadowMario/FNF-PsychEngine) by Shadow Mario. Friday Night Funkin' is by [FunkinCrew](https://github.com/FunkinCrew/Funkin).
 
-## Awards/Achievements
-* The engine comes with 16 example achievements that you can mess with and learn how it works (Check Achievements.hx and search for "checkForAchievement" on PlayState.hx)
-![Achievements](docs/img/Achievements.png)
+**Psych Engine**
+* Shadow Mario — main programmer and head of Psych Engine
+* Riveren — main artist/animator
 
-## Options menu:
-* You can change Note colors, Delay and Combo Offset, Controls and Preferences there.
- * On Preferences you can toggle Downscroll, Middlescroll, Anti-Aliasing, Framerate, Low Quality, Note Splashes, Flashing Lights, etc.
-![Options](docs/img/Options.png)
+**Psych special thanks**
+* bbpanzu — ex-team member (programmer)
+* crowplexus — HScript Iris, Input System v3, and other PRs
+* Kamizeta — creator of Pessy, Psych Engine's mascot
+* MaxNeton — loading screen easter egg artist/animator
+* Keoiki — note splash animations and Latin alphabet
+* SqirraRNG — crash handler and base code for the chart editor's waveform
+* EliteMasterEric — runtime shaders support and other PRs
+* MAJigsaw77 — .MP4 video loader library (hxvlc)
+* iFlicky — composer of Psync, Tea Time and some sound effects
+* KadeDev — chart editor fixes and other PRs
+* superpowers04 — Lua JIT fork
+* CheemsAndFriends — creator of FlxAnimate
+* Ezhalt — Pessy's easter egg jingle
+* MaliciousBunny — video for the Final Update
 
-## Greate new Freatures FE brought to u
-* We add more and more in game hud stuffs or custom settings like note holdcover and msTexts.
- * Hope they would bring a lot of fun to u!
- ![More Hud Stuffs](docs/img/Skins.png)
-* We rebuild a new freeplay. It's now a complex menu with many great QOL Improvments.
- ![Freeplay](docs/img/greatFreeplay.png)
- ![Replay](docs/img/ReplayShit.png)
- ![ModSelecter](docs/img/ModFolderShit.png)
- ![MusicPlayer](docs/img/MusicPlayer.png)
-## Other gameplay features:
-* When the enemy hits a note, their strum note also glows.
-* Lag doesn't impact the camera movement and player icon scaling anymore.
-* Some stuff based on Week 7's changes has been put in (Background colors on Freeplay, Note splashes)
-* You can reset your Score on Freeplay/Story Mode by pressing Reset button.
-* You can listen to a song or adjust Scroll Speed/Damage taken/etc. on Freeplay by pressing Space.
-* You can enable "Combo Stacking" in Gameplay Options. This causes the combo sprites to just be one sprite with an animation rather than sprites spawning each note hit.
+**Frozen Engine**
+* TieGao (Ice_Axe) — creator and maintainer
+* Everyone who reported bugs, sent charts and put up with the experimental builds
 
+---
 
-#### Psych Engine by ShadowMario, Friday Night Funkin' by ninjamuffin99, Frozen Engine by Ice_Axe
+*JUST ENJOY THE ENGINE LOL <3*

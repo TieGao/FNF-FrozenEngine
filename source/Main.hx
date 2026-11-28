@@ -427,6 +427,16 @@ class Main extends Sprite
 		catch (e:Dynamic) {}
 
 		// ---- 3. Flixel 逻辑画布尺寸（这一步失败必须让上层知道）----
+		// FlxG.resizeGame 只是按当前 scaleMode 重新 measure 一次，真正决定画布大小的是
+		// FlxG.initialWidth/Height（BaseScaleMode.onMeasure 每次都拿它复位 FlxG.width/height）。
+		// 只在启动时由 FlxGame 构造参数设一次，运行中改分辨率 / 切宽屏不跟着改的话，
+		// 画布还是开机那套比例，而窗口已拉成 21:9 → RatioScaleMode 只能两侧留大黑边。
+		try
+		{
+			@:privateAccess FlxG.initialWidth = stageW;
+			@:privateAccess FlxG.initialHeight = stageH;
+		}
+		catch (e:Dynamic) {}
 		FlxG.resizeGame(stageW, stageH);
 
 		// ---- 4. 缩放模式 ----

@@ -133,8 +133,8 @@ GC 四口径 / RSS / **独占显存 + 预载判定** / 贴图张数与 CPU·GPU 
 ## 6. 文档索引
 
 ```
-docs/HANDOVER.md                        ← 本文件（先读这个）
-docs/memory-research/
+docs/DevelopDocs/HANDOVER.md                        ← 本文件（先读这个）
+docs/DevelopDocs/memory-research/
 ├── 00-总览.md                          ← 五路外部调查的结论 + 三个已修 bug + 跨平台矩阵
 ├── 01-openfl-gpu-caching.md            ← BitmapData 五态状态机、唯一释放路径、10 条硬规则
 ├── 02-novaflare-impostor.md            ← NovaFlare / Impostor 实现拆解 + 移植清单
@@ -142,7 +142,7 @@ docs/memory-research/
 ├── 04-other-engines.md                 ← Codename 代际 GC / 图集拆分 / "Vulkan 分支"真相
 ├── 05-flixel-graphics.md               ← useCount / cacheFrameMatrix / GPU-only 风险清单
 └── 06-novaflare-lime-fork.md           ← lime fork 的解码期降采样（setMaxTextureSize + graphicScale）
-docs/memory-optimization-handover.md    ← 过程记录（按时间堆的，查细节用）
+docs/DevelopDocs/memory-optimization-handover.md    ← 过程记录（按时间堆的，查细节用）
 ```
 
 参考源都在 `D:/funkin-sources/`（Psych 各版本、官方 Funkin、Codename、NMV、Impostor 等）。

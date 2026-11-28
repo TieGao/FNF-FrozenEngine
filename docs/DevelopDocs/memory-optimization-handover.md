@@ -21,7 +21,7 @@ release 构建全过（2026-11-11 01:03），实机未验**。
   改不动绘制的顶点矩阵（`FlxFrame.cacheFrameMatrix()` 在构建时定死、外部调不到），实机「角色全炸」。
   复盘见 §2.4.1。P3 余项（LRU 预算、预加载窗口）与 P4（拆图/压缩纹理）未做。
 - 回退前的完整 P3 源码存在 `.workbuddy-ai/backup/2026-11-12-p3-downscale/`（9 个文件的 `.bak`），要重做可直接取。
-- **五路外部调查已完成（2026-11-12）**：结论汇总在 `docs/memory-research/00-总览.md`，
+- **五路外部调查已完成（2026-11-12）**：结论汇总在 `docs/DevelopDocs/memory-research/00-总览.md`，
   明细 `01` openfl 机制 / `02` NovaFlare+Impostor / `03` Psych+官方 Funkin / `04` 其他引擎 / `05` flixel 语义。
   三个最重要的产出：① `createRectangleTexture` 第 4 参传 `true` 导致每张图多一套 FBO+depth（≈+100% 显存）；
   ② `LoadingState` 预载默认 `allowGPU=true`，`full` 模式预载即上传；③ 降采样/显存预算/角色懒加载在
@@ -33,8 +33,8 @@ release 构建全过（2026-11-11 01:03），实机未验**。
 
 | 文档 | 内容 |
 |---|---|
-| `docs/memory-texture-report-2026-11-09.md` | 完整调查报告：根因、量级、openfl/lime/hxcpp 源码证据、其他引擎对比、P0–P4 方案 |
-| `docs/fatal-finale-memory-baseline.md` | 极限用例 Fatal Finale 的静态基线 + 13 次实测 + A/B（GPU caching 开/关） |
+| `docs/DevelopDocs/memory-texture-report-2026-11-09.md` | 完整调查报告：根因、量级、openfl/lime/hxcpp 源码证据、其他引擎对比、P0–P4 方案 |
+| `docs/DevelopDocs/fatal-finale-memory-baseline.md` | 极限用例 Fatal Finale 的静态基线 + 13 次实测 + A/B（GPU caching 开/关） |
 | 本文 | 交接：改了哪些代码、怎么验、下一步从哪下手 |
 
 工具：`tools/atlas_memory_audit.py`（PNG 解码体积静态审计）、`source/backend/MemoryStats.hx`（运行期快照，F9 导出）。
@@ -139,7 +139,7 @@ LuaScriptPreload 抽出来的舞台图也一起生效（不需要改 LuaScriptPr
 
 ### 2.4.1a GPU 上传路径重写（2026-11-12 15:12 构建）
 
-五路外部调查（`docs/memory-research/`）之后的三个修复，全部已验证类型检查 + 构建：
+五路外部调查（`docs/DevelopDocs/memory-research/`）之后的三个修复，全部已验证类型检查 + 构建：
 
 | 文件 | 改动 |
 |---|---|
@@ -148,7 +148,7 @@ LuaScriptPreload 抽出来的舞台图也一起生效（不需要改 LuaScriptPr
 | `LoadingState.checkLoaded` | 预载改 `cacheBitmap(key, null, bitmap, false)` —— 预载阶段不上传显存 |
 | `MemoryStats` | 新增 `hasGpuTexture()`：判活从 `__texture != null` 改成 `__texture.__textureID != null` |
 
-**为什么这么改（三条，都有源码证据，详见 `docs/memory-research/01`）：**
+**为什么这么改（三条，都有源码证据，详见 `docs/DevelopDocs/memory-research/01`）：**
 
 1. `createRectangleTexture` 第 4 参 `optimizeForRenderToTexture` 传 `true` 会触发
    `RectangleTexture.hx:39` 的 `__getGLFramebuffer(true, 0, 0)` → 每张图额外一套 FBO +
@@ -169,7 +169,7 @@ LuaScriptPreload 抽出来的舞台图也一起生效（不需要改 LuaScriptPr
 新设置项 `preloadTextureToVRAM`：`auto`（默认，独占显存 >= 10GB 才在预载时上传）/ `on` / `off`。
 F9 报告的「显卡」段会显示独占显存和当前判定。探测失败返回 0 → auto 退化为 off。
 
-⚠️ 已知边界（`docs/memory-research/00` §一）：GPU-only 的图没有 CPU 像素，
+⚠️ 已知边界（`docs/DevelopDocs/memory-research/00` §一）：GPU-only 的图没有 CPU 像素，
 `getPixel32` 返 0、`copyPixels`（`FlxFrame.paint`）静默空白、`draw`/`fillRect` 会写穿共享纹理。
 所以 `full` 只适用于「纯显示、绝不二次加工」的图；像素判定 / 抠帧 / `stamp` / `drawLine` 需要 CPU 像素。
 
@@ -359,7 +359,7 @@ haxelib run lime build windows
 
 ## 9. 下一个对话的开场建议
 
-> 「继续 J:/FNF-FrozenEngine 的贴图内存优化。先读 docs/memory-optimization-handover.md。
+> 「继续 J:/FNF-FrozenEngine 的贴图内存优化。先读 docs/DevelopDocs/memory-optimization-handover.md。
 > P1/P1.5 已实机验证，P2 已构建待验 —— 我要先看连续切歌时 RSS 有没有锯齿；然后开始 P3（降采样）。」
 
 如果 P1 实机出问题，回滚点：`Paths.image()`/`cacheBitmap()` 回到上下文键 + `LoadingState.preloadGraphic` 用 `requestKey`，

@@ -1,4 +1,4 @@
-# Psych Engine Build Instructions
+# Frozen Engine Build Instructions
 
 * [Dependencies](#dependencies)
 * [Building](#building)
@@ -8,9 +8,11 @@
 # Dependencies
 
 - `git`
-- (Windows only) Microsoft Visual Studio Community 2022
+- (Windows only) Microsoft Visual Studio Community 2022 with the C++ workload
 - (Linux only) VLC
 - Haxe (4.3.4 or greater)
+
+Frozen Engine pins forked versions of `flixel`, `lime`, `openfl`, `hxcpp` and several libraries. **Always use the setup scripts in `setup/`** — installing libraries by hand or updating them will break the build.
 
 ---
 
@@ -83,17 +85,27 @@ Head into the `setup` folder located in the root directory of this repository, a
 
 ### "Which setup file?"
 
-It depends on your operating system. For Windows, run `windows.bat`, for anything else, run `unix.sh`.
+- `windows.bat` — standard Windows toolchain
+- `windows-msvc.bat` / `windows11-msvc.bat` — pinned MSVC toolchain, use these if the standard one can't find your compiler
+- `unix.sh` — Linux and macOS
 
 Sit back, relax, and wait for haxelib to do its magic. You will be done when you see the word "**Finished!**"
 
-To build the game, run `lime test cpp`.
+To build the game:
+
+```bash
+lime test windows      # Windows
+lime test linux        # Linux
+lime test macos        # macOS
+```
+
+Add `-release` for an optimized build.
 
 ---
 
 ### "It's taking a while, should I be worried?"
 
-No, it's completely normal. When you compile HaxeFlixel games for the first time, it usually takes around 5 to 10 minutes. It depends on how powerful your hardware is.
+No, it's completely normal. The first build compiles hxcpp and the whole engine from scratch — expect 20 to 40 minutes depending on your hardware. Later builds only recompile what changed.
 
 ### "I had an error relating to g++ on Linux!"
 
@@ -103,6 +115,6 @@ e.g: Fedora is `gcc-c++`, Gentoo is `sys-devel/gcc`, and so on.
 
 ### "I have an error saying ApplicationMain.exe : fatal error LNK1120: 1 unresolved externals!"
 
-Run `lime test cpp -clean` again, or delete the export folder and compile again.
+Run `lime test windows -clean` again, or delete the `export/` folder and compile again.
 
 ---

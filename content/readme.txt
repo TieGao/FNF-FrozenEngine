@@ -1,24 +1,47 @@
-FE's content/ folder.
+Frozen Engine's content/ folder.
 
-Custom charts go here, one folder per category:
+Direct children are categories, not packs:
 
-	content/CustomCharts/<category>/<song>/<song>.json
-	content/CustomCharts/<category>/<song>/Inst.ogg(also can be audio.ogg (osu default))
-	content/Customcharts/<category>/<song>/Voices.ogg(or vocals/vocal.ogg(camellia2.7.5default))
+	content/CustomCharts/   player charts
+	content/VanillaSongs/   official extra song sets (Erect / PicoMix / BFMix / Collab)
+	content/NMVMODS/        NightmareVision mods (NMV build only)
 
-And FE Vanilla Songs Package should be right here:
+1) CustomCharts — one folder per category, one per song:
 
-	content/VanillaSongs/BFMix
-	content/VanillaSongs/Collab
-	content/VanillaSongs/Erect
-	content/VanillaSongs/PicoMix
+	content/CustomCharts/<category>/<song>/<song>.json   (must match folder name)
+	content/CustomCharts/<category>/<song>/Inst.ogg      (audio.ogg also works)
+	content/CustomCharts/<category>/<song>/Voices.ogg    (vocals.ogg / vocal.ogg also work)
 
-The Freeplay "CONTENT" menu lists every category found under content/CustomCharts/.
+   Extra difficulties: <song>-<difficulty>.json (lowercase), e.g. MySong-hard.json
+   Appears in Freeplay -> source filter -> CustomCharts.
 
-Note: this is NOT the same as mods/. Charts placed here show up in the CONTENT
-browser; mods/ is for overriding engine assets.
+2) VanillaSongs — official packs, shipped as separate zips.
+   Just extract one into the folder that contains the executable; the archive
+   already carries its content/VanillaSongs/<Pack>/ path. Don't dig into it.
+   PicoMix needs Erect installed AND enabled.
+   Each pack carries a pack.json with its own version (e.g. "version": "1.0.0").
+   Mods menu -> CONTENT shows it under the pack name; updating a pack means
+   overwriting the whole folder, pack.json included.
+   Appears in Freeplay -> source filter -> Vanilla.
+
+3) NMVMODS — NightmareVision mods, one mod per folder, NMV build only:
+
+	content/NMVMODS/<mod>/meta.json
+	content/NMVMODS/<mod>/data/weeks/*.json
+	content/NMVMODS/<mod>/songs/<song>/
+
+   Copy the mod's content/<mod>/ tree from the NMV release in here.
+   Appears in Freeplay -> source filter -> NMVMODS.
+
+Toggling: Mods menu -> CONTENT tab. No restart. Written to contentList.txt.
+
+This is NOT the same as mods/. Content here never overrides engine assets;
+mods/ is for that, and mods need a restart.
+
+Full guide: docs/tutorials/content-packs-EN.md
+中文教程:   docs/tutorials/content-packs-ZH.md
 
 maybe u can put sth more interesting here :D
 也许未来还有更多更好玩的东西呢:D
 
-如果你是下载的VanillaSongs 请直接把里面的文件夹拖拽出来放到这里
+如果你下载的是额外包压缩包，直接解压到游戏根目录即可，不用手动整理目录。

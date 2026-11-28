@@ -2,7 +2,7 @@
 
 > 对象：`export/release/windows/bin/mods/Fatal Finale`（只读分析，未改动任何文件）
 > 日期：2026-11-10
-> 配套：`docs/memory-texture-report-2026-11-09.md`
+> 配套：`docs/DevelopDocs/memory-texture-report-2026-11-09.md`
 
 ## 1. 这个 mod 为什么适合当极限用例
 
