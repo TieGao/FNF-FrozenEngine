@@ -144,7 +144,7 @@ class GameplaySettingsSubState extends BaseOptionsMenu
 
 		// Note sustains offset (来自 KEOptions)
 		var option:Option = new Option('Note Sustains Offset',
-			'Adjust the timing offset for note sustains.',
+			'How much of the sustain trail is swallowed when hit; higher = caught earlier, more length eaten',
 			'noteSustainsOffset',
 			FLOAT);
 		option.scrollSpeed = 1.0;

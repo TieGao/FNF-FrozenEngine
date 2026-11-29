@@ -1335,8 +1335,7 @@ class KEOptionsMenu extends MusicBeatState
 			KEOption.create("Rating Offset", "Adjust note hit timing", "ratingOffset", "int", 0, -100, 100, 1),
 			windowSettings,
 			KEOption.create("Show Stage", "Show the stage", "showStage", "bool"),
-			KEOption.create("Note Sustains Offset", "Adjust the timing offset for note sustains", "noteSustainsOffset", "float", 0, 0, 1, 0.05),
-			KEOption.create("KE Style Sustains", "Enable KE style note sustains", "keLike", "bool")
+			KEOption.create("Note Sustains Offset", "How much of the sustain trail is swallowed when hit; higher = caught earlier, more length eaten", "noteSustainsOffset", "float", 0, 0, 1, 0.05)
 		];
 	}
 
@@ -1349,6 +1348,8 @@ class KEOptionsMenu extends MusicBeatState
 				KEOption.create("Note Skins" , "Select your preferred Note skin", "noteSkin","string" , notes),
 				KEOption.create("Note Splashes", "Select your preferred Note Splash variation","splashSkin","string", splashes),
 				KEOption.create("Note HoldCover", "Select your preferred Note Hold Cover","holdCoverSkin","string", holdCovers),
+				KEOption.create("KE Style Sustains", "Enable KE style note sustains", "keLike", "bool"),
+				KEOption.create("Sustains Behind Strums", "Draw sustain trails underneath the strum receptors instead of on top", "sustainBehindStrums", "bool"),
 				KEOption.create("Judgements Style", "Select your preferred judgements Image","customUI","string", ratings),
 				KEOption.create("Judgement Popup Position", "Where the judgement popup is drawn: fixed on the UI, following BF/GF in the scene, or the stage center", "judgementPopupPos", "string", ['UI', 'BF', 'GF', 'Stage']),
 				KEOption.create("Note Opacity", "Note transparency", "noteAlpha", "float", 0.9, 0, 1, 0.1),

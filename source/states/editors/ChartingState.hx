@@ -193,6 +193,16 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 	var events:Array<EventMetaNote> = [];
 	var notes:Array<MetaNote> = [];
 
+	/**
+	 * 从外置 events 文件并进来、只用于显示的事件数组（按引用识别）。
+	 * PlayState 现在内嵌与外置都读，这些事件绝不能写回谱面，否则同一事件触发两次。
+	 */
+	var externalEventData:Array<Dynamic> = [];
+	/** 本次编辑的谱面所对应的事件文件后缀（'pico' / 'erect' / 'bf' …）；null = base 的 events.json */
+	var eventsSuffix:String = null;
+	var eventsSuffixResolved:Bool = false;
+	var externalEventsMerged:Bool = false;
+
 	var behindRenderedNotes:FlxTypedGroup<MetaNote> = new FlxTypedGroup<MetaNote>();
 	var curRenderedNotes:FlxTypedGroup<MetaNote> = new FlxTypedGroup<MetaNote>();
 	var movingNotes:FlxTypedGroup<MetaNote> = new FlxTypedGroup<MetaNote>();
@@ -2181,6 +2191,11 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 	function loadChart(song:SwagSong)
 	{
 		PlayState.SONG = song;
+		// 换谱面就作废外置事件的缓存与后缀解析（Song.chartPath 通常在本函数之后才更新，解析是懒的，不影响）
+		eventsSuffixResolved = false;
+		eventsSuffix = null;
+		externalEventData = [];
+		externalEventsMerged = false;
 		Paths.currentChartInstPath = null;
 		Paths.currentChartVocalsPaths.clear();
 		updateColumnConfig(song);
@@ -2188,45 +2203,188 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		Conductor.bpm = PlayState.SONG.bpm;
 	}
 
+	/** 当前编辑谱面所在目录（末尾不带斜杠）；未保存的新谱面返回 null */
+	function currentChartDir():String
+	{
+		var path:String = (Song.chartPath != null) ? Song.chartPath.replace('\\', '/') : null;
+		if (path == null || path.length < 1) return null;
+		var slash:Int = path.lastIndexOf('/');
+		return (slash > 0) ? path.substr(0, slash) : null;
+	}
+
+	/**
+	 * 解析本次编辑的谱面所对应的事件文件后缀（'pico' / 'erect' / 'bf' …），null = base 的 events.json。
+	 *
+	 * 只看谱面自己（所在目录 + 文件名 + 同目录的 events-*.json），**不看** Difficulty.getAudioVariant()：
+	 * 后者取的是全局 Paths.currentContentVariant / PlayState.storyDifficulty，而编辑器从来没设置过它们，
+	 * 直接打开变体谱面时会拿到上一次游玩残留的难度，把别变体的事件并进来（还会连带写错保存目标）。
+	 */
+	function resolveEventsSuffix():String
+	{
+		if (eventsSuffixResolved) return eventsSuffix;
+		eventsSuffixResolved = true;
+		eventsSuffix = null;
+
+		if (PlayState.SONG == null) return eventsSuffix;
+		var dir:String = currentChartDir();
+		if (dir == null) return eventsSuffix;
+
+		var stem:String = Song.chartPath.replace('\\', '/');
+		stem = stem.substring(stem.lastIndexOf('/') + 1).toLowerCase();
+		if (stem.endsWith('.json')) stem = stem.substr(0, stem.length - 5);
+
+		// 同目录里的 events-<变体>.json 就是候选变体集合（没有候选 = base 谱面）
+		var candidates:Array<String> = [];
+		try
+		{
+			for (file in FileSystem.readDirectory(dir))
+			{
+				var lower:String = file.toLowerCase();
+				if (!lower.startsWith('events-') || !lower.endsWith('.json')) continue;
+				var name:String = lower.substring(7, lower.length - 5);
+				if (name.length > 0 && !candidates.contains(name)) candidates.push(name);
+			}
+		}
+		catch (e:Dynamic) {}
+
+		if (candidates.length > 0)
+		{
+			// 谱面名 = <歌目录名><-变体>[-难度]；目录名对不上时退一步用歌名去对
+			var rest:String = stem;
+			var dirName:String = dir.substr(dir.lastIndexOf('/') + 1).toLowerCase();
+			if (dirName.length > 0 && rest.startsWith(dirName)) rest = rest.substr(dirName.length);
+			else
+			{
+				var songName:String = Paths.formatToSongPath(PlayState.SONG.song);
+				if (songName.length > 0 && rest.startsWith(songName)) rest = rest.substr(songName.length);
+			}
+
+			candidates.sort(function(a:String, b:String) return b.length - a.length); // 长名优先，别让短名截胡
+			for (name in candidates)
+				if (rest.startsWith('-' + name)) return eventsSuffix = name;
+
+			// nightmare 与 erect 共用同一套事件（与 Difficulty.getAudioVariant 同一条规则）
+			if ((rest.startsWith('-nightmare') || rest.startsWith('-hmnf')) && candidates.contains('erect'))
+				return eventsSuffix = 'erect';
+		}
+
+		// 谱面就在当前内容包根下、文件名却没带变体（罕见）：用包变体兜底
+		var root:String = Paths.currentContentRoot;
+		var packVariant:String = Paths.currentContentVariant;
+		if (root != null && root.length > 0 && packVariant != null && packVariant.length > 0)
+		{
+			var full:String = Song.chartPath.replace('\\', '/').toLowerCase();
+			var normRoot:String = root.replace('\\', '/').toLowerCase();
+			if (full.startsWith(normRoot + '/')) return eventsSuffix = packVariant.toLowerCase();
+		}
+		return eventsSuffix;
+	}
+
+	/** 读谱面同目录下的事件文件；suffix = null 读 events.json。文件不存在/解析失败返回 null */
+	function readEventsFile(dir:String, suffix:String):SwagSong
+	{
+		var file:String = dir + '/' + ((suffix != null) ? 'events-$suffix' : 'events') + '.json';
+		try
+		{
+			if (!FileSystem.exists(file)) return null;
+			var chart:SwagSong = Song.parseJSON(File.getContent(file), file);
+			return (chart != null && chart.events != null) ? chart : null;
+		}
+		catch (e:Dynamic) {}
+		return null;
+	}
+
 	/**
 	 * 变体谱面（bopeebo-pico-normal.json 等）的内嵌 events 一律为空，事件放在外置
-	 * events-<变体>.json 里，PlayState 在 generateSong 时会按变体后缀去找。
-	 * 编辑器之前只读谱面本体，导致从暂停菜单进编辑器或直接打开变体谱面时事件栏是空的。
-	 * 这里复刻 PlayState 的查找顺序：events-<变体>.json 优先，读不到再回退 events.json。
-	 * 只在谱面内嵌事件为空时合并，避免与已嵌入的事件叠加。
+	 * events-<变体>.json 里，PlayState 在 generateSong 里会一并读（与 PE 1.0.4 同口径）。
+	 * 编辑器也要显示它们，否则事件栏是空的。
+	 *
+	 * ⚠️ 并进来的数组只用于显示，记在 externalEventData 里，updateChartData() 保存谱面时会剔掉：
+	 * 引擎内嵌与外置都读，两边各存一份 = 同一事件触发两次。
 	 */
 	function mergeExternalEvents(song:SwagSong)
 	{
-		if(song == null || song.events == null || song.events.length > 0) return;
+		if (song == null) return;
+		if (song.events == null) song.events = [];
 
-		var eventsChart:SwagSong = null;
-		var eventVariant:String = Difficulty.getAudioVariant();
-		var eventSuffix:String = (eventVariant != null && eventVariant.length > 0) ? '-' + eventVariant.toLowerCase() : null;
-		if (eventSuffix != null)
+		// reloadNotes() 会被反复调用：谱面里还留着上次并进来的就直接复用；
+		// 被 updateChartData() 剔过（保存之后）就用内存里这份补回去 —— 不重读文件，
+		// 否则还没写回外置文件的编辑会被盘上的旧内容覆盖
+		if (externalEventsMerged && externalEventData.length > 0)
 		{
-			// getChart 对缺失文件是抛异常，两段 try 分开写才能正常回退
-			try { eventsChart = Song.getChart('events' + eventSuffix, song.song); }
-			catch (e:Dynamic) {}
-		}
-		if (eventsChart == null)
-		{
-			try { eventsChart = Song.getChart('events', song.song); }
-			catch (e:Dynamic) {}
-		}
+			var stillThere:Int = 0;
+			for (event in externalEventData)
+				if (song.events.contains(event)) stillThere++;
+			if (stillThere >= externalEventData.length) return;
 
-		if(eventsChart != null && eventsChart.events != null && eventsChart.events.length > 0)
+			for (event in externalEventData)
+				if (!song.events.contains(event)) song.events.push(event);
+			return;
+		}
+		externalEventsMerged = true;
+		externalEventData = [];
+
+		var dir:String = currentChartDir();
+		if (dir == null) return;
+
+		// 查找顺序与 PlayState 一致：变体文件存在（哪怕为空）就用它，不存在才回退 base
+		var suffix:String = resolveEventsSuffix();
+		var eventsChart:SwagSong = (suffix != null) ? readEventsFile(dir, suffix) : null;
+		if (eventsChart == null) eventsChart = readEventsFile(dir, null);
+
+		if (eventsChart == null || eventsChart.events == null || eventsChart.events.length < 1) return;
+
+		// 谱面内嵌事件里已经有的（同毫秒 + 同事件名 + 同 v1/v2）不再并进来：
+		// 引擎两边都会读，编辑器里也不该显示两份（spaghetti 的 events.json 就是内嵌那 468 条的副本）
+		var existing:Map<String, Bool> = new Map<String, Bool>();
+		for (entry in song.events)
 		{
-			var count:Int = 0;
-			for (event in eventsChart.events)
+			if (entry == null || entry.length < 2 || !Std.isOfType(entry[1], Array)) continue;
+			for (sub in (cast entry[1]:Array<Dynamic>))
 			{
-				if(event == null) continue;
-				song.events.push(event);
-				count++;
+				if (sub == null || !Std.isOfType(sub, Array) || sub.length < 1) continue;
+				existing.set(PlayState.eventSignature(entry[0], Std.string(sub[0]), Std.string(sub[1]), Std.string(sub[2])), true);
 			}
-			var msg:String = 'Merged $count event(s) from external events file${eventSuffix != null ? ' (variant$eventSuffix)' : ''}.';
-			if(outputTxt != null) showOutput(msg);
-			else trace(msg);
 		}
+
+		var count:Int = 0;
+		var skipped:Int = 0;
+		for (event in eventsChart.events)
+		{
+			if (event == null) continue;
+
+			var subs:Array<Dynamic> = Std.isOfType(event[1], Array) ? cast event[1] : null;
+			var known:Bool = (subs != null && subs.length > 0);
+			if (known)
+			{
+				for (sub in subs)
+				{
+					if (sub == null || !Std.isOfType(sub, Array) || sub.length < 1)
+					{
+						known = false;
+						break;
+					}
+					if (!existing.exists(PlayState.eventSignature(event[0], Std.string(sub[0]), Std.string(sub[1]), Std.string(sub[2]))))
+					{
+						known = false;
+						break;
+					}
+				}
+			}
+			if (known)
+			{
+				skipped++;
+				continue;
+			}
+
+			song.events.push(event);
+			externalEventData.push(event);
+			count++;
+		}
+		var msg:String = 'Merged $count event(s) from ${(suffix != null) ? 'events-$suffix.json' : 'events.json'}'
+			+ (skipped > 0 ? ' ($skipped already embedded in the chart)' : '') + '.';
+		if (outputTxt != null) showOutput(msg);
+		else trace(msg);
 	}
 
 	function loadMusic(?killAudio:Bool = false)
@@ -2381,7 +2539,9 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 					notes.push(createNote(note, secNum));
 
 		for (eventNum => event in PlayState.SONG.events)
-			if(event != null && (cachedSectionTimes.length < 1 || event[0] < cachedSectionTimes[cachedSectionTimes.length-1])) //dont spawn events over the time limit
+			// 外置文件并进来的事件跳过节尾限制：它们在谱面最后一节之后也有（转 V-Slice 时按音轨长度排的），
+			// 被这里筛掉就等于看不见、也存不回去（Save Events 读的是事件栏这份）
+			if(event != null && (cachedSectionTimes.length < 1 || externalEventData.contains(event) || event[0] < cachedSectionTimes[cachedSectionTimes.length-1])) //dont spawn events over the time limit
 				events.push(createEvent(event));
 
 		notes.sort(PlayState.sortByTime);
@@ -4258,9 +4418,28 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			{
 				if(!fileDialog.completed) return;
 				upperBox.isMinimized = true;
-	
-				updateChartData();
-				fileDialog.save('events.json', PsychJsonPrinter.print({events: PlayState.SONG.events, format: 'psych_v1'}, ['events']),
+
+				// 变体谱面的事件属于 events-<变体>.json —— 固定写 events.json 会把 pico/erect 的事件
+				// 灌进 base 那份，直接把别的变体的时间轴覆盖掉。
+				var suffix:String = resolveEventsSuffix();
+				var fileName:String = (suffix != null) ? 'events-$suffix.json' : 'events.json';
+
+				// 存事件栏里看到的那份（含外置并进来的），不取 SONG.events —— 后者已经剔掉了外置事件
+				var eventsToSave:Array<Dynamic> = [];
+				var inlineCount:Int = 0;
+				for (event in events)
+				{
+					if (event == null) continue;
+					eventsToSave.push(event.songData);
+					if (!externalEventData.contains(event.songData)) inlineCount++;
+				}
+				eventsToSave.sort(PlayState.sortByTime);
+
+				// 谱面内嵌事件会和外置文件一起触发：不提示的话用户很容易在这里存出一份重复
+				if (inlineCount > 0)
+					showOutput('Warning: this chart also has $inlineCount embedded event(s) - they will fire in addition to $fileName.', true);
+
+				fileDialog.save(fileName, PsychJsonPrinter.print({events: eventsToSave, format: 'psych_v1'}, ['events']),
 					function() showOutput('Events saved successfully to: ${fileDialog.path}'), null,
 					function() showOutput('Error on saving events!', true));
 			}, btnWid);
@@ -5388,9 +5567,30 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		}
 
 		events.sort(PlayState.sortByTime);
+
+		// 编辑器里删掉的外置事件要从 externalEventData 里摘掉，否则下次 reloadNotes 补回时会被复活
+		if (externalEventData.length > 0)
+		{
+			var alive:Array<Dynamic> = [];
+			for (data in externalEventData)
+				for (event in events)
+					if (event != null && event.songData == data)
+					{
+						alive.push(data);
+						break;
+					}
+			externalEventData = alive;
+		}
+
 		PlayState.SONG.events = [];
 		for (event in events)
+		{
+			if (event == null) continue;
+			// 外置事件文件并进来的那些不写回谱面：PlayState 内嵌与外置都读（PE 1.0.4 口径），
+			// 两边各存一份会让同一事件触发两次。它们由「Save Events...」单独写回外置文件。
+			if (externalEventData.length > 0 && externalEventData.contains(event.songData)) continue;
 			PlayState.SONG.events.push(event.songData);
+		}
 		
 		// 确保 mania 信息被正确保存
 		// 根据当前 GRID_COLUMNS_PER_PLAYER 更新 mania 字段
@@ -5430,6 +5630,11 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 				{
 					var newPath:String = fileDialog.path;
 					Song.chartPath = newPath.replace('\\', '/');
+					// 另存到了别的目录/变体：事件后缀和合并状态全部作废，下次 reloadNotes 按新路径重解
+					eventsSuffixResolved = false;
+					eventsSuffix = null;
+					externalEventsMerged = false;
+					externalEventData = [];
 					reloadNotesDropdowns();
 					showOutput('Chart saved successfully to: $newPath');
 

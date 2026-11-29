@@ -954,6 +954,7 @@ class NewPauseSubState extends MusicBeatSubstate
 	{
 		closeMenu();
 		PlayState.instance.notes.clear();
+		if (PlayState.instance.sustainLayer != null) PlayState.instance.sustainLayer.clear();
 		PlayState.instance.unspawnNotes = [];
 		PlayState.instance.finishSong(true);
 	}

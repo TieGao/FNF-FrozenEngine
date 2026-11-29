@@ -45,6 +45,8 @@ class SkinData
         sub.add(new Option('Note Skins', 'Select your preferred Note skin', 'noteSkin', STRING, notes));
         sub.add(new Option('Note Splashes', 'Select your preferred Note Splash variation', 'splashSkin', STRING, splashes));
         sub.add(new Option('Note HoldCover', 'Select your preferred Note Hold Cover', 'holdCoverSkin', STRING, holdCovers));
+        sub.add(new Option('KE Style Sustains', 'Enable KE style note sustains', 'keLike', BOOL));
+        sub.add(new Option('Sustains Behind Strums', 'Draw sustain trails underneath the strum receptors instead of on top', 'sustainBehindStrums', BOOL));
 
         var noteAlpha = new Option('Note Opacity', 'Note transparency', 'noteAlpha', FLOAT);
         noteAlpha.minValue = 0;

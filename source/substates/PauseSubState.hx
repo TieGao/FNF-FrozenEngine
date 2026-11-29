@@ -515,6 +515,7 @@ class PauseSubState extends MusicBeatSubstate
 			case 'End Song':
 				close();
 				PlayState.instance.notes.clear();
+				if (PlayState.instance.sustainLayer != null) PlayState.instance.sustainLayer.clear();
 				PlayState.instance.unspawnNotes = [];
 				PlayState.instance.finishSong(true);
 			case 'Toggle Botplay':

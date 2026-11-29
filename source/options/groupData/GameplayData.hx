@@ -44,14 +44,12 @@ class GameplayData
         ratingOffset.changeValue = 1;
         sub.add(ratingOffset);
 
-        var noteSustainsOffset = new Option('Note Sustains Offset', 'Adjust the timing offset for note sustains', 'noteSustainsOffset', FLOAT);
+        var noteSustainsOffset = new Option('Note Sustains Offset', 'How much of the sustain trail is swallowed when hit; higher = caught earlier, more length eaten', 'noteSustainsOffset', FLOAT);
         noteSustainsOffset.minValue = 0;
         noteSustainsOffset.maxValue = 1;
         noteSustainsOffset.changeValue = 0.05;
         noteSustainsOffset.decimals = 2;
         sub.add(noteSustainsOffset);
-
-        sub.add(new Option('KE Style Sustains', 'Enable KE style note sustains', 'keLike', BOOL));
 
         var sub1 = cat.section('Window', 'Window Settings');
 

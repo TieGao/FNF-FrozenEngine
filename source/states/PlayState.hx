@@ -166,9 +166,13 @@ class PlayState extends MusicBeatState
 	public var gf:Character = null;
 	public var boyfriend:Character = null;
 
-	public var notes:FlxTypedGroup<Note>;
+	public var notes:NoteRenderLayer;
+	public var sustainLayer:NoteRenderLayer; // sustain 的绘制镜像层（仅 sustainBehindStrums 开启时创建）
 	public var unspawnNotes:Array<Note> = [];
 	public var eventNotes:Array<EventNote> = [];
+	/** 已收进 eventNotes 的事件签名，用于折叠「内嵌 + 外置文件」里完全相同的条目（见 makeEvent） */
+	private var eventKeys:Map<String, Bool> = new Map<String, Bool>();
+	private var eventDuplicates:Int = 0;
 
 	public var camFollow:FlxObject;
 	private static var prevCamFollow:FlxObject;
@@ -886,6 +890,16 @@ class PlayState extends MusicBeatState
 
 		strumGuideLine = new StrumGuideLine();
 		uiGroup.insert(0,strumGuideLine);
+		// 长条画在 strum 判定键下面（参考 NF 的 sustainLayer）：单开一层插在 strums 之前，
+		// 只持有 sustain 的引用用于绘制，逻辑更新仍由 notes 组负责。
+		if (ClientPrefs.data.sustainBehindStrums)
+		{
+			sustainLayer = new NoteRenderLayer();
+			sustainLayer.drawTaps = false;
+			sustainLayer.driveUpdate = false;
+			sustainLayer.ownsMembers = false;
+			noteGroup.add(sustainLayer);
+		}
 		noteGroup.add(strumLineNotes);
 
 		if(ClientPrefs.data.timeBarType == 'Song Name')
@@ -2041,7 +2055,8 @@ public function reloadCounterColors()
 		catch (e:Dynamic) {}
 		FlxG.sound.list.add(inst);
 
-		notes = new FlxTypedGroup<Note>();
+		notes = new NoteRenderLayer();
+		if (ClientPrefs.data.sustainBehindStrums) notes.drawSustains = false; // sustain 交给 sustainLayer 画
 		noteGroup.add(notes);
 
 		noteHoldCover = new NoteHoldCover();
@@ -2066,9 +2081,12 @@ public function reloadCounterColors()
 			try { eventsChart = Song.getChart('events', songName); }
 			catch (e:Dynamic) {}
 		}
-		// 编辑器保存的谱面会把事件内嵌进 chart json；内嵌非空时以谱面为准、跳过外置文件，
-		// 否则同一事件会在这里和下方 songData.events 各触发一次。
-		if(eventsChart != null && (PlayState.SONG.events == null || PlayState.SONG.events.length < 1))
+		// 读取口径对齐 PE 1.0.4：外置文件无条件读，内嵌事件在下方 songData.events 再读一次。
+		// 两边同时有条目时，完全相同的（同毫秒 + 同事件名 + 同 v1/v2）在 makeEvent 里折叠成一条，
+		// 避免同一事件触发两次（镜头叠加、音效叠放、脚本 onEvent 跑两遍）。
+		eventKeys = new Map<String, Bool>();
+		eventDuplicates = 0;
+		if(eventsChart != null)
 			for (event in eventsChart.events) //Event Notes
 				for (i in 0...event[1].length)
 					makeEvent(event, i);
@@ -2235,6 +2253,9 @@ public function reloadCounterColors()
 			for (i in 0...event[1].length)
 				makeEvent(event, i);
 
+		if (eventDuplicates > 0)
+			trace('["${SONG.song.toUpperCase()}" EVENT INFO]: Duplicated events collapsed: $eventDuplicates');
+
 		unspawnNotes.sort(sortByTime);
 		generatedMusic = true;
 	}
@@ -2299,13 +2320,37 @@ public function reloadCounterColors()
 	public static function sortByTime(Obj1:Dynamic, Obj2:Dynamic):Int
 		return FlxSort.byValues(FlxSort.ASCENDING, Obj1.strumTime, Obj2.strumTime);
 
+	/**
+	 * 事件去重签名：毫秒（取整到 1ms）+ 事件名 + value1 + value2。
+	 * 供 PlayState 折叠内嵌/外置重复条目，编辑器合并外置事件时也用同一套判断。
+	 */
+	public static function eventSignature(strumTime:Float, eventName:String, value1:String, value2:String):String
+		return '${Math.round(strumTime * 1000)}|$eventName|$value1|$value2';
+
 	function makeEvent(event:Array<Dynamic>, i:Int)
 	{
+		var strumTime:Float = event[0] + ClientPrefs.data.noteOffset;
+		var eventName:String = event[1][i][0];
+		var value1:String = event[1][i][1];
+		var value2:String = event[1][i][2];
+
+		// 同一条事件既内嵌在谱面里、又出现在外置 events 文件里时只留一条。
+		// 实例：spaghetti 的 events.json 与谱面内嵌的 468 条完全一致（它只是 V-Slice 导入时
+		// 顺手导出的副本），不折叠的话 468 条全部触发两次 —— ZoomCamera 会套两层 tween、
+		// sserafim 那套灯光/换色事件会跑两遍。
+		var key:String = eventSignature(strumTime, eventName, value1, value2);
+		if (eventKeys.exists(key))
+		{
+			eventDuplicates++;
+			return;
+		}
+		eventKeys.set(key, true);
+
 		var subEvent:EventNote = {
-			strumTime: event[0] + ClientPrefs.data.noteOffset,
-			event: event[1][i][0],
-			value1: event[1][i][1],
-			value2: event[1][i][2]
+			strumTime: strumTime,
+			event: eventName,
+			value1: value1,
+			value2: value2
 		};
 		eventNotes.push(subEvent);
 		eventPushed(subEvent);
@@ -2634,6 +2679,7 @@ public function reloadCounterColors()
 			{
 				var dunceNote:Note = unspawnNotes[0];
 				notes.insert(0, dunceNote);
+				if (sustainLayer != null && dunceNote.isSustainNote) sustainLayer.insert(0, dunceNote);
 				dunceNote.spawned = true;
 
 				callOnLuas('onSpawnNote', [notes.members.indexOf(dunceNote), dunceNote.noteData, dunceNote.noteType, dunceNote.isSustainNote, dunceNote.strumTime]);
@@ -3945,15 +3991,18 @@ public function reloadCounterColors()
 
 	/**
 	 * 同步判定弹窗组（comboGroup）的相机与绘制层级。
+	 * 只在 create 里调用一次：判定弹窗归属哪台相机由设置项决定，游戏中不会变；
+	 * lua 改 camGame 的滚动位置时，挂在 camGame 上的 comboGroup 自然跟着走。
+	 * 精灵的 x / y 仍然在 popUpScore 里按判定实时计算，与这里无关。
 	 *
 	 * 画在 camGame 时必须把整组提到 state 成员末尾：comboGroup 是在角色之前 add 的，
 	 * 不挪就会被 BF / GF 以及舞台 createPost() 加的前景道具盖住。
 	 * camHUD 与 camGame 是两台独立相机、绘制互不影响，UI 模式下挪不挪观感一致，所以不挪。
 	 */
-	private function syncJudgementPopupLayer(?cam:FlxCamera):Void
+	private function syncJudgementPopupLayer():Void
 	{
 		if (comboGroup == null || camHUD == null || camGame == null) return;
-		if (cam == null) cam = resolveJudgementPopupCamera();
+		var cam:FlxCamera = resolveJudgementPopupCamera();
 
 		var cams:Array<FlxCamera> = comboGroup.cameras;
 		// 目标相机变了才重设：FlxSpriteGroup.set_cameras 会逐个子元素传播（池里已 kill 的也一并同步）
@@ -3973,30 +4022,31 @@ public function reloadCounterColors()
 
 	/**
 	 * 判定弹窗的定位基准：x 对应原版的 placement，y 对应 screenCenter() 给出的纵向基准。
-	 *   'UI'      : camHUD，x = 屏幕 35%（双人分屏玩家侧 80%），y = 屏幕中线
-	 *   'BF'/'GF' : camGame，x / y = 角色世界中点（弹窗钉在场景里，随镜头滚动）
-	 *   'Stage'   : camGame，按 PE 0.4.2 的取法 —— FlxG.width * 0.55 + 屏幕中线（世界坐标）
+	 *   'UI'      : x = 屏幕 35%（双人分屏玩家侧 80%），y = 屏幕中线
+	 *   'BF'/'GF' : x / y = 角色世界中点（弹窗钉在场景里，随镜头滚动）
+	 *   'Stage'   : 按 PE 0.4.2 的取法 —— FlxG.width * 0.55 + 屏幕中线（世界坐标）
 	 * 角色缺失（自定义谱面把 BF / GF 关掉）时退回 'Stage' 的基准，避免弹窗跑到 (0, 0)。
+	 * 相机不在这里处理：comboGroup.cameras 已在 create 里设好，lua 动镜头时弹窗自然跟随。
 	 */
-	private function getJudgementPopupBase(side:String):{x:Float, y:Float, cam:FlxCamera}
+	private function getJudgementPopupBase(side:String):{x:Float, y:Float}
 	{
 		var mode:String = ClientPrefs.data.judgementPopupPos;
 
 		if (mode == 'BF' && boyfriend != null)
 		{
 			var mid:FlxPoint = boyfriend.getMidpoint();
-			return {x: mid.x, y: mid.y, cam: camGame};
+			return {x: mid.x - 200, y: mid.y - 200};
 		}
 		if (mode == 'GF' && gf != null)
 		{
 			var gfMid:FlxPoint = gf.getMidpoint();
-			return {x: gfMid.x, y: gfMid.y, cam: camGame};
+			return {x: gfMid.x - 200, y: gfMid.y - 200};
 		}
 		if (mode == 'Stage' || mode == 'BF' || mode == 'GF')
-			return {x: FlxG.width * 0.55, y: FlxG.height * 0.5, cam: camGame};
+			return {x: FlxG.width * 0.55, y: FlxG.height * 0.5};
 
 		var uiX:Float = (side == "player" && isSplitCoopMode()) ? FlxG.width * 0.8 : FlxG.width * 0.35;
-		return {x: uiX, y: FlxG.height * 0.5, cam: camHUD};
+		return {x: uiX, y: FlxG.height * 0.5};
 	}
 
     private function popUpScore(note:Note = null, rawNoteDiff:Null<Float> = null, ?side:String):Void 
@@ -4060,10 +4110,9 @@ public function reloadCounterColors()
             }
         }
         
-        // 判定评级
-		// 判定弹窗位置（UI / 跟随 BF·GF / 场景中心）：先定相机与基准点
+		// 判定评级
+		// 判定弹窗位置（UI / 跟随 BF·GF / 场景中心）：只算 x / y 基准，相机已在 create 里设好
 		var popupBase = getJudgementPopupBase(side);
-		syncJudgementPopupLayer(popupBase.cam);
 		var placement:Float = popupBase.x;
 		var daRating:Rating = Conductor.judgeNote(ratingsData, noteDiff / playbackRate);
 		if (!note.ratingDisabled)
@@ -5272,6 +5321,7 @@ public function reloadCounterColors()
 	public function invalidateNote(note:Note):Void {
 		note.kill();
 		notes.remove(note, true); // KillNotes 的 while 依赖这里让 notes.length 递减，必须保留
+		if (sustainLayer != null) sustainLayer.remove(note, true); // 绘制镜像层同步移出，否则会画出已销毁的 note
 		discardNote(note);
 	}
 
