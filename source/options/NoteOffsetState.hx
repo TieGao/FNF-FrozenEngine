@@ -92,6 +92,7 @@ class NoteOffsetState extends MusicBeatState
 
 		// Combo stuff
 		coolText = new FlxText(0, 0, 0, '', 32);
+		coolText.antialiasing = ClientPrefs.data.antialiasing;
 		coolText.screenCenter();
 		coolText.x = FlxG.width * 0.35;
 
@@ -159,6 +160,7 @@ class NoteOffsetState extends MusicBeatState
 		add(beatText);
 		
 		timeTxt = new FlxText(0, 600, FlxG.width, "", 32);
+		timeTxt.antialiasing = ClientPrefs.data.antialiasing;
 		timeTxt.setFormat(Paths.font("vcr.ttf"), 32, FlxColor.WHITE, CENTER, OUTLINE, FlxColor.BLACK);
 		timeTxt.scrollFactor.set();
 		timeTxt.borderSize = 2;
@@ -183,6 +185,7 @@ class NoteOffsetState extends MusicBeatState
 		};
 
 		timeBar.valueText = new FlxText(0, timeTxt.y + timeTxt.height + 10, FlxG.width, "", 24);
+		timeBar.valueText.antialiasing = ClientPrefs.data.antialiasing;
 		timeBar.valueText.setFormat(Paths.font("vcr.ttf"), 24, FlxColor.WHITE, CENTER, OUTLINE, FlxColor.BLACK);
 		timeBar.valueText.scrollFactor.set();
 		timeBar.valueText.visible = false;
@@ -207,6 +210,7 @@ class NoteOffsetState extends MusicBeatState
 		add(blackBox);
 
 		changeModeText = new FlxText(0, 4, FlxG.width, "", 32);
+		changeModeText.antialiasing = ClientPrefs.data.antialiasing;
 		changeModeText.setFormat(Paths.font("vcr.ttf"), 32, FlxColor.WHITE, CENTER);
 		changeModeText.scrollFactor.set();
 		changeModeText.cameras = [camHUD];
@@ -708,6 +712,7 @@ class NoteOffsetState extends MusicBeatState
 	function createTestTexts():Void
 	{
 		testInfoText = new FlxText(0, 0, FlxG.width, '', 20);
+		testInfoText.antialiasing = ClientPrefs.data.antialiasing;
 		testInfoText.setFormat(Paths.font('vcr.ttf'), 20, FlxColor.WHITE, CENTER, OUTLINE, FlxColor.BLACK);
 		testInfoText.borderSize = 2;
 		testInfoText.scrollFactor.set();
@@ -715,6 +720,7 @@ class NoteOffsetState extends MusicBeatState
 		add(testInfoText);
 
 		testHintText = new FlxText(0, 0, FlxG.width, '', 16);
+		testHintText.antialiasing = ClientPrefs.data.antialiasing;
 		testHintText.setFormat(Paths.font('vcr.ttf'), 16, FlxColor.fromRGB(190, 190, 190), CENTER, OUTLINE, FlxColor.BLACK);
 		testHintText.borderSize = 2;
 		testHintText.scrollFactor.set();
@@ -940,7 +946,7 @@ class NoteOffsetState extends MusicBeatState
 		{
 			if (!JudgementCounter.isRowVisible(spec.key, mode)) continue;
 
-			var text:FlxText = new FlxText(0, 0, JudgementCounter.TEXT_WIDTH, JudgementCounter.format(mode, spec.label, sampleValue(spec.key)), JudgementCounter.TEXT_SIZE);
+			var text:FlxText = new FlxText(0, 0, JudgementCounter.TEXT_WIDTH, JudgementCounter.format(mode, spec.label, sampleValue(spec.key), sampleTotal(spec.key)), JudgementCounter.TEXT_SIZE);
 			text.setFormat(Paths.font("vcr.ttf"), JudgementCounter.TEXT_SIZE,
 				JudgementCounter.isBaseColored(spec.key) ? baseColor : spec.color, LEFT, OUTLINE, FlxColor.BLACK);
 			text.antialiasing = ClientPrefs.data.antialiasing;
@@ -968,6 +974,11 @@ class NoteOffsetState extends MusicBeatState
 			case 'shit': 1;
 			default: 4;
 		}
+	}
+
+	function sampleTotal(key:String):Null<Int>
+	{
+		return key == 'tnh' ? 2048 : null;
 	}
 
 	function updateCounterPreviewPosition():Void

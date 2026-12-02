@@ -47,6 +47,18 @@ class PhillyStreets extends BaseStage
 	var abot:ABotSpeaker;
 
 	/**
+	 * ABot 音箱相对 stage json 的 girlfriend 落点（`gfGroup`）的偏移，`[0, 550]` 就是 Psych 原版
+	 * `new ABotSpeaker(gfGroup.x, gfGroup.y + 550)` 的值。
+	 *
+	 * 这是音箱**自己的**旋钮，专门用来做「音箱相对 nene 再偏一点」的微调：
+	 * 基准是舞台落点 `gfGroup`，不吃 nene 角色 json 的 position；
+	 * 子类 `PhillyStreetsErect` 会再叠一层 nene 的座位补偿（`NENE_OFFSET`），
+	 * 让音箱跟着 nene 一起平移（nene 是坐在音箱上的）。
+	 * 实机若音箱整体偏高/偏低/偏左右，只改这两个数。
+	 */
+	public static var ABOT_OFFSET:Array<Float> = [0, 550];
+
+	/**
 	 * 舞台道具。erect 变体（`PhillyStreetsErect`）整体替换这一段 —— art 路径和坐标都不一样。
 	 */
 	function createStageProps():Void
@@ -146,7 +158,7 @@ class PhillyStreets extends BaseStage
 		if (gfChar == null || gfChar.length < 1) gfChar = 'gf';
 		if (gfChar.toLowerCase().startsWith('nene'))
 		{
-			abot = new ABotSpeaker(gfGroup.x, gfGroup.y + 550);
+			abot = new ABotSpeaker(gfGroup.x + ABOT_OFFSET[0], gfGroup.y + ABOT_OFFSET[1]);
 			updateABotEye(true);
 			add(abot);
 		}

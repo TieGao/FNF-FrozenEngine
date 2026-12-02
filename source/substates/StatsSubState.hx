@@ -32,8 +32,6 @@ class StatsSubState extends MusicBeatSubstate
         add(bg);
         
         statsContainer = new FlxTypedGroup<FlxText>();
-        for (text in statsContainer.members)
-            text.antialiasing = ClientPrefs.data.antialiasing;
         add(statsContainer);
         
         titleText = new FlxText(0, 20, FlxG.width, 
@@ -118,6 +116,7 @@ class StatsSubState extends MusicBeatSubstate
                 // 分隔线
                 var separator:FlxText = new FlxText(leftX, startY + (i * lineHeight), maxWidth, "------------------------", 22);
                 separator.antialiasing = ClientPrefs.data.antialiasing;
+                separator.antialiasing = ClientPrefs.data.antialiasing;
                 separator.setFormat(Paths.font("vcr.ttf"), 22, FlxColor.GRAY, LEFT);
                 separator.scrollFactor.set();
                 separator.alpha = 0.0;
@@ -125,6 +124,7 @@ class StatsSubState extends MusicBeatSubstate
                 FlxTween.tween(separator, { alpha: 0.6 }, 0.4, { ease: FlxEase.sineIn, startDelay: 0.1 + (i * 0.03) });
             } else {
                 var statText:FlxText = new FlxText(leftX, startY + (i * lineHeight), maxWidth, displayText, 22);
+                statText.antialiasing = ClientPrefs.data.antialiasing;
                 statText.antialiasing = ClientPrefs.data.antialiasing;
                 statText.setFormat(Paths.font("vcr.ttf"), 22, FlxColor.WHITE, LEFT);
                 statText.scrollFactor.set();
@@ -137,6 +137,7 @@ class StatsSubState extends MusicBeatSubstate
         // 添加页面指示器
         var pageText:FlxText = new FlxText(0, FlxG.height - 65, FlxG.width, 
             Language.getPhrase('stats_page', 'Page') + " " + (currentPage + 1) + "/" + totalPages, 18);
+        pageText.antialiasing = ClientPrefs.data.antialiasing;
         pageText.antialiasing = ClientPrefs.data.antialiasing;
         pageText.setFormat(Paths.font("vcr.ttf"), 18, FlxColor.CYAN, CENTER);
         pageText.scrollFactor.set();

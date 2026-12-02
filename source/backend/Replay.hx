@@ -380,7 +380,10 @@ class Replay
         if (playState != null && PlayState.SONG != null) {
             replay.songName = PlayState.SONG.song;
             replay.songDiff = PlayState.storyDifficulty;
-            replay.difficultyName = Difficulty.getString();
+            // 存**原始**难度名（不翻译）：replay 是跨语言 / 跨客户端共用的存档，
+            // 存译文会让 zh-CN 录的档在 en-US 下找不到谱面（'简单' → song-简单.json）。
+            // 显示时再由 Language.getPhrase('difficulty_<名>') 本地化。
+            replay.difficultyName = Difficulty.getString(null, false);
             replay.noteSpeed = roundToTwo(PlayState.SONG.speed);
             replay.isDownscroll = ClientPrefs.data.downScroll;
             replay.opponentMode = Std.string(playState.opponentMode);

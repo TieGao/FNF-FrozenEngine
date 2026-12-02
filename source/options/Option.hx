@@ -302,6 +302,9 @@ class Option implements options.objects.backend.IStringValueSource
 	{
 		if (value == null) return '';
 		var raw:String = Std.string(value);
+		// hitsound 的原始值是带目录的路径（hitsounds/vanilla），语言键按裸名存
+		if (variable == 'hitsound' && raw.startsWith('hitsounds/'))
+			raw = raw.substring('hitsounds/'.length);
 		return Language.getPhrase('setting_$_translationKey-${raw}', raw);
 	}
 

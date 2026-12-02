@@ -142,6 +142,7 @@ class ToolBar extends FlxSpriteGroup
         
         // 创建文本显示（作为备用）
         textDisplay = new FlxText(0, background.y + 4, width, "", 16);
+        textDisplay.antialiasing = ClientPrefs.data.antialiasing;
         textDisplay.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, CENTER);
         textDisplay.scrollFactor.set();
         textDisplay.visible = false;

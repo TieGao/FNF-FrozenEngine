@@ -40,11 +40,13 @@ class BiosDateDisplay extends FlxSpriteGroup
 	{
 		// 创建日期时间文本
 		dateText = new FlxText(0, 0, 0, "", fontSize);
+		dateText.antialiasing = ClientPrefs.data.antialiasing;
 		dateText.setFormat(Paths.font("vcr.ttf"), fontSize, textColor, LEFT, OUTLINE, shadowColor);
 		dateText.borderSize = 1;
 		dateText.scrollFactor.set();
 		
 		timeText = new FlxText(0, 0, 0, "", fontSize);
+		timeText.antialiasing = ClientPrefs.data.antialiasing;
 		timeText.setFormat(Paths.font("vcr.ttf"), fontSize, textColor, LEFT, OUTLINE, shadowColor);
 		timeText.borderSize = 1;
 		timeText.scrollFactor.set();

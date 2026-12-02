@@ -95,6 +95,7 @@ class DialogueBoxPsych extends FlxSpriteGroup
 		add(daText);
 
 		skipText = new FlxText(FlxG.width - 320, FlxG.height - 30, 300, Language.getPhrase('dialogue_skip', 'Press BACK to Skip'), 16);
+		skipText.antialiasing = ClientPrefs.data.antialiasing;
 		skipText.setFormat(null, 16, FlxColor.WHITE, RIGHT, OUTLINE_FAST, FlxColor.BLACK);
 		skipText.borderSize = 2;
 		add(skipText);

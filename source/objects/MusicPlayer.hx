@@ -51,16 +51,19 @@ class MusicPlayer extends FlxGroup
 		add(playbackBG);
 
 		songTxt = new FlxText(FlxG.width * 0.7, 5, 0, "", 32);
+		songTxt.antialiasing = ClientPrefs.data.antialiasing;
 		songTxt.setFormat(Paths.font("vcr.ttf"), 32, FlxColor.WHITE, RIGHT);
 		add(songTxt);
 
 		timeTxt = new FlxText(xPos, songTxt.y + 60, 0, "", 32);
+		timeTxt.antialiasing = ClientPrefs.data.antialiasing;
 		timeTxt.setFormat(Paths.font("vcr.ttf"), 32, FlxColor.WHITE, RIGHT);
 		add(timeTxt);
 
 		for (i in 0...2)
 		{
 			var text:FlxText = new FlxText();
+			text.antialiasing = ClientPrefs.data.antialiasing;
 			text.setFormat(Paths.font('vcr.ttf'), 32, FlxColor.WHITE, CENTER);
 			text.text = '^';
 			if (i == 1)
@@ -75,6 +78,7 @@ class MusicPlayer extends FlxGroup
 		add(progressBar);
 
 		playbackTxt = new FlxText(FlxG.width * 0.6, 20, 0, "", 32);
+		playbackTxt.antialiasing = ClientPrefs.data.antialiasing;
 		playbackTxt.setFormat(Paths.font("vcr.ttf"), 32, FlxColor.WHITE);
 		add(playbackTxt);
 

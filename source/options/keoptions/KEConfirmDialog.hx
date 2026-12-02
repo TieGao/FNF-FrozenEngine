@@ -34,11 +34,13 @@ class KEConfirmDialog extends MusicBeatSubstate
 		var pw:Int = Std.int(Math.min(560, FlxG.width * 0.55));
 
 		titleText = new FlxText(0, 0, pw - 40, title, 28);
+		titleText.antialiasing = ClientPrefs.data.antialiasing;
 		titleText.setFormat(Paths.font("vcr.ttf"), 28, FlxColor.WHITE, CENTER, OUTLINE, FlxColor.BLACK);
 		titleText.borderSize = 2;
 		titleText.scrollFactor.set();
 
 		bodyText = new FlxText(0, 0, pw - 48, body, 20);
+		bodyText.antialiasing = ClientPrefs.data.antialiasing;
 		bodyText.setFormat(Paths.font("vcr.ttf"), 20, 0xFFCCCCCC, CENTER, OUTLINE, FlxColor.BLACK);
 		bodyText.borderSize = 2;
 		bodyText.scrollFactor.set();
@@ -61,6 +63,7 @@ class KEConfirmDialog extends MusicBeatSubstate
 		add(bodyText);
 
 		yesText = new FlxText(0, py + ph - 54, 0, backend.Language.getPhrase('yes', 'Yes'), 28);
+		yesText.antialiasing = ClientPrefs.data.antialiasing;
 		yesText.setFormat(Paths.font("vcr.ttf"), 28, FlxColor.WHITE, CENTER, OUTLINE, FlxColor.BLACK);
 		yesText.borderSize = 2;
 		yesText.scrollFactor.set();
@@ -70,6 +73,7 @@ class KEConfirmDialog extends MusicBeatSubstate
 		add(yesText);
 
 		noText = new FlxText(0, py + ph - 54, 0, backend.Language.getPhrase('no', 'No'), 28);
+		noText.antialiasing = ClientPrefs.data.antialiasing;
 		noText.setFormat(Paths.font("vcr.ttf"), 28, FlxColor.WHITE, CENTER, OUTLINE, FlxColor.BLACK);
 		noText.borderSize = 2;
 		noText.scrollFactor.set();

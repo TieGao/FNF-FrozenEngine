@@ -27,6 +27,7 @@ class KEOptionCata extends FlxSprite
 
 		var localizedTitle = Language.getPhrase(title, title);
 		titleObject = new FlxText(x, y + 8, 0, localizedTitle);
+		titleObject.antialiasing = ClientPrefs.data.antialiasing;
 		titleObject.setFormat(Paths.font("vcr.ttf"), 28, FlxColor.WHITE, CENTER, OUTLINE, FlxColor.BLACK);
 		titleObject.borderSize = 2;
 		titleObject.scrollFactor.set();

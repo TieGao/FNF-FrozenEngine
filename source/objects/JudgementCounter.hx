@@ -61,6 +61,8 @@ class JudgementCounter
 	var rows:Array<{key:String, label:String, block:String, text:FlxText}> = [];
 	var mode:String = '';
 	var font:String;
+	/** Total Notes Hit 的分母：谱面里该侧实心 note 数的快照。 */
+	var totalNotes:Int = 0;
 
 	public function new(state:PlayState, ?side:String)
 	{
@@ -69,6 +71,7 @@ class JudgementCounter
 		if (!ClientPrefs.data.Counter) return;
 
 		font = GameFont.resolve('vcr.ttf');
+		totalNotes = countTotalNotes();
 		build();
 	}
 
@@ -85,6 +88,20 @@ class JudgementCounter
 	inline function useOffset():Bool
 	{
 		return !state.isSplitCoopMode();
+	}
+
+	/** 谱面生成后、note 开始出屏前取快照；长条尾巴不计，与 songHits 的计数口径一致。 */
+	function countTotalNotes():Int
+	{
+		var countOpponent:Bool = side == 'opponent' && state.isSplitCoopMode();
+		var count:Int = 0;
+		for (note in state.unspawnNotes)
+		{
+			if (note == null || note.isSustainNote) continue;
+			if (note.mustPress == countOpponent) continue;
+			count++;
+		}
+		return count;
 	}
 
 	/** 行是否出现在给定布局里（split 不显示 Highest Combo / Misses）。 */
@@ -122,7 +139,7 @@ class JudgementCounter
 		{
 			if (!isRowVisible(spec.key, mode)) continue;
 
-			var t:FlxText = new FlxText(0, 0, TEXT_WIDTH, format(mode, spec.label, 0), TEXT_SIZE);
+			var t:FlxText = new FlxText(0, 0, TEXT_WIDTH, format(mode, spec.label, 0, spec.key == 'tnh' ? totalNotes : null), TEXT_SIZE);
 			t.antialiasing = ClientPrefs.data.antialiasing;
 			t.setFormat(font, TEXT_SIZE, isBaseColored(spec.key) ? color : spec.color, LEFT, OUTLINE, FlxColor.BLACK);
 			t.scrollFactor.set(0, 0);
@@ -203,7 +220,8 @@ class JudgementCounter
 		var changed:Bool = false;
 		for (row in rows)
 		{
-			var value:String = format(mode, row.label, valueOf(row.key, hits, highestCombo, comboValue, ratings, misses));
+			var total:Null<Int> = row.key == 'tnh' ? totalNotes : null;
+			var value:String = format(mode, row.label, valueOf(row.key, hits, highestCombo, comboValue, ratings, misses), total);
 			if (row.text.text != value)
 			{
 				row.text.text = value;
@@ -256,10 +274,11 @@ class JudgementCounter
 		];
 	}
 
-	/** Right 模式数值在前（靠右对齐时数字才对得上），其余模式标签在前。 */
-	public static function format(mode:String, label:String, value:Int):String
+	/** Right 模式数值在前（靠右对齐时数字才对得上），其余模式标签在前。total 只给 tnh 用。 */
+	public static function format(mode:String, label:String, value:Int, ?total:Null<Int>):String
 	{
-		return mode == POS_RIGHT ? value + ' ' + label : label + ': ' + value;
+		var v:String = (total != null) ? value + '/' + total : Std.string(value);
+		return mode == POS_RIGHT ? v + ' ' + label : label + ': ' + v;
 	}
 
 	/**

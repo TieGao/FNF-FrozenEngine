@@ -73,6 +73,7 @@ class NewMusicPlayer extends FlxGroup
 
         // Now Playing 文本 - 基准元素 (字号20)
         songTxt = new FlxText(baseX, baseY, 500, "", 20);
+        songTxt.antialiasing = ClientPrefs.data.antialiasing;
         songTxt.setFormat(Paths.font("vcr.ttf"), 20, FlxColor.WHITE, LEFT);
         add(songTxt);
 
@@ -83,6 +84,7 @@ class NewMusicPlayer extends FlxGroup
 
         // 播放模式文本 - 右侧 (字号16)
         modeTxt = new FlxText(baseX + 425, baseY - 3, 150, "INST+VOX", 16);
+        modeTxt.antialiasing = ClientPrefs.data.antialiasing;
         modeTxt.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, CENTER);
         add(modeTxt);
         
@@ -92,6 +94,7 @@ class NewMusicPlayer extends FlxGroup
 
         // 时间显示 - 在Now Playing下面 (字号16)
         timeTxt = new FlxText(baseX +50 , baseY + 30, 480, "0:00 / 0:00", 16);
+        timeTxt.antialiasing = ClientPrefs.data.antialiasing;
         timeTxt.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, CENTER);
         add(timeTxt);
 
@@ -107,6 +110,7 @@ class NewMusicPlayer extends FlxGroup
 
         // 播放速度文本 - 在进度条下面 (字号16)
         playbackTxt = new FlxText(baseX + 250, baseY + 85, 100, "1.00x", 16);
+        playbackTxt.antialiasing = ClientPrefs.data.antialiasing;
         playbackTxt.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, CENTER);
         add(playbackTxt);
 

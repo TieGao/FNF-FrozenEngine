@@ -1486,6 +1486,8 @@ class KEOptionsMenu extends MusicBeatState
 			KEOption.create("Hide HUD", "Hide most HUD elements", "hideHud", "bool"),
 			KEOption.create("In-Game Font Follows Language", "HUD and Lua/HScript text use the language font",
 				"gameFontFollowLanguage", "bool", null, 0, 100, 1, 50, false, "", "game_font_follow_language"),
+			KEOption.create("HUD Translations", "Translate in-game HUD text (score, rating); always on when the game font follows language",
+				"hudTranslations", "bool", null, 0, 100, 1, 50, false, "", "hud_translation"),
 			KEOption.create("Flashing Lights", "Enable screen flashes", "flashing", "bool"),
 			KEOption.create("Camera Zooms", "Zoom camera on beat", "camZooms", "bool"),
 			KEOption.create("Center Pause", "Center pause menu", "centerPause", "bool"),

@@ -2,85 +2,11 @@ package backend;
 
 import openfl.utils.Assets;
 import lime.utils.Assets as LimeAssets;
-import openfl.events.Event;
-import openfl.events.IOErrorEvent;
-import openfl.events.SecurityErrorEvent;
-import openfl.net.URLLoader;
-import openfl.net.URLLoaderDataFormat;
-import openfl.net.URLRequest;
 import flixel.FlxBasic;
 import flixel.FlxObject;
 
 class CoolUtil
 {
-	static inline var UPDATE_URL:String = "https://raw.githubusercontent.com/TieGao/FNF-FrozenEngine/main/gitVersion.txt";
-	static inline var UPDATE_URL_BETA:String = "https://raw.githubusercontent.com/TieGao/FNF-FrozenEngine/main/gitBeta.txt";
-
-	/** 正在进行的更新请求。持住引用，避免加载途中被 GC 回收 */
-	static var updateLoader:URLLoader = null;
-
-	/**
-	 * 检查更新，返回本地版本号；线上版本严格新于本地时才通过 `onResult` 异步回调。
-	 *
-	 * 走 lime 的 URLLoader 而不是 `haxe.Http`：后者在 cpp 上是同步阻塞的，
-	 * 会卡住调用帧（进主菜单时明显顿一下）；URLLoader 在原生平台由线程池里的
-	 * curl 完成，事件回到主线程，主循环不受影响。
-	 */
-	public static function checkForUpdates(url:String = null, ?onResult:String->Void):String
-	{
-		var version:String = states.MainMenuState.frozenEngineVersion.trim();
-		if (!ClientPrefs.data.checkForUpdates) return version;
-		if (updateLoader != null) return version; // 已有请求在跑，不重复发
-
-		if (url == null || url.length == 0)
-			url = ClientPrefs.data.betaUpdates ? UPDATE_URL_BETA : UPDATE_URL;
-
-		trace('checking for updates...');
-
-		var loader = new URLLoader();
-		loader.dataFormat = URLLoaderDataFormat.TEXT;
-		updateLoader = loader;
-
-		loader.addEventListener(Event.COMPLETE, function(_) {
-			updateLoader = null;
-			var data:String = Std.string(loader.data);
-			var newVersion:String = data.split('\n')[0].trim();
-			// gitVersion.txt 若带 UTF-8 BOM，trim 不掉 BOM 字符
-			if (newVersion.length > 0 && newVersion.charCodeAt(0) == 0xFEFF)
-				newVersion = newVersion.substr(1).trim();
-			trace('version online: $newVersion, your version: $version');
-			if (isNewerVersion(newVersion, version))
-			{
-				trace('online version is newer, please update');
-				if (onResult != null) onResult(newVersion);
-			}
-			else
-				trace('local version is same or ahead, skip update prompt');
-		});
-		loader.addEventListener(IOErrorEvent.IO_ERROR, function(e) {
-			updateLoader = null;
-			trace('update check error: ${e.text}');
-		});
-		loader.addEventListener(SecurityErrorEvent.SECURITY_ERROR, function(e) {
-			updateLoader = null;
-			trace('update check security error: ${e.text}');
-		});
-
-		loader.load(new URLRequest(url));
-		return version;
-	}
-
-	/**
-	 * 只有线上返回合法版本号且严格新于本地时才提示更新。
-	 * 数字段比较交给 `ContentPacks.compareVersions`，'0.6.12P' / 'v0.6.13-beta'
-	 * 这类带后缀的号按数字段比；404 页面等非版本文本直接忽略。
-	 */
-	static function isNewerVersion(online:String, local:String):Bool
-	{
-		if (online == null || local == null) return false;
-		if (!~/^[vV]?\d+\.\d+(\.\d+)*[0-9A-Za-z._+-]*$/.match(online)) return false;
-		return ContentPacks.compareVersions(online, local) > 0;
-	}
 	inline public static function quantize(f:Float, snap:Float){
 		// changed so this actually works lol
 		var m:Float = Math.fround(f * snap);

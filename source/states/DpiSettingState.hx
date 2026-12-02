@@ -30,6 +30,7 @@ class DpiSettingState extends MusicBeatState
 
 		var warnText:FlxText = new FlxText(0, 0, FlxG.width,
 			"Game has detected a high DPI display\nand you have set a custom render resolution.\nDo you want to keep the current DPI scaling\nand disable custom resolution?");
+		warnText.antialiasing = ClientPrefs.data.antialiasing;
 		warnText.setFormat(Paths.font("vcr.ttf"), 28, FlxColor.WHITE, CENTER);
 		warnText.screenCenter(Y);
 		texts.add(warnText);
@@ -37,6 +38,7 @@ class DpiSettingState extends MusicBeatState
 		final keys = ["Yes", "No"];
 		for (i in 0...keys.length) {
 			final button = new FlxText(0, 0, FlxG.width, keys[i]);
+			button.antialiasing = ClientPrefs.data.antialiasing;
 			button.setFormat(Paths.font("vcr.ttf"), 32, FlxColor.WHITE, CENTER);
 			button.y = (warnText.y + warnText.height) + 24;
 			button.x += (128 * i) - 80;

@@ -85,18 +85,12 @@ class KEKeyBindMenu extends MusicBeatSubstate
         add(bg);
         
         grpHeaders = new FlxTypedGroup<FlxText>();
-        for (text in grpHeaders.members)
-            text.antialiasing = ClientPrefs.data.antialiasing;
         add(grpHeaders);
         
         grpOptions = new FlxTypedGroup<FlxText>();
-        for (text in grpOptions.members)
-            text.antialiasing = ClientPrefs.data.antialiasing;
         add(grpOptions);
         
         grpBinds = new FlxTypedGroup<FlxText>();
-        for (text in grpBinds.members)
-            text.antialiasing = ClientPrefs.data.antialiasing;
         add(grpBinds);
         
         selectSpr = new FlxSprite().makeGraphic(150, 40, FlxColor.WHITE);
@@ -231,6 +225,7 @@ class KEKeyBindMenu extends MusicBeatSubstate
             if (type == "header")
             {
                 var header:FlxText = new FlxText(headerStartX, mouseOptionStartY + i * mouseOptionHeight, 0, keyText[i], 32);
+                header.antialiasing = ClientPrefs.data.antialiasing;
                 header.setFormat(Paths.font("vcr.ttf"), 32, FlxColor.YELLOW, LEFT, OUTLINE, FlxColor.BLACK);
                 header.borderSize = 2;
                 header.alpha = 0; // 初始透明，动画中渐变显示
@@ -244,6 +239,7 @@ class KEKeyBindMenu extends MusicBeatSubstate
             {
                 // Option name
                 var option:FlxText = new FlxText(headerStartX, mouseOptionStartY + i * mouseOptionHeight, 0, keyText[i], 28);
+                option.antialiasing = ClientPrefs.data.antialiasing;
                 option.setFormat(Paths.font("vcr.ttf"), 28, FlxColor.WHITE, LEFT, OUTLINE, FlxColor.BLACK);
                 option.borderSize = 2;
                 option.ID = i;
@@ -255,6 +251,7 @@ class KEKeyBindMenu extends MusicBeatSubstate
                 {
                     var keyName:String = getBindDisplay(i, n);
                     var bind:FlxText = new FlxText(bindStartX + n * 150, mouseOptionStartY + i * mouseOptionHeight, 0, keyName, 28);
+                    bind.antialiasing = ClientPrefs.data.antialiasing;
                     bind.setFormat(Paths.font("vcr.ttf"), 28, FlxColor.WHITE, LEFT, OUTLINE, FlxColor.BLACK);
                     bind.borderSize = 2;
                     bind.ID = i * 2 + n;
@@ -363,6 +360,7 @@ class KEKeyBindMenu extends MusicBeatSubstate
         bindingText = new FlxText(0, FlxG.height * 0.3, FlxG.width, 
             'Press any key for ${optionName} (${curAlt ? "Alt" : "Main"})',
             32);
+        bindingText.antialiasing = ClientPrefs.data.antialiasing;
         bindingText.setFormat(Paths.font("vcr.ttf"), 32, FlxColor.WHITE, CENTER, OUTLINE, FlxColor.BLACK);
         bindingText.borderSize = 2;
         add(bindingText);
@@ -370,6 +368,7 @@ class KEKeyBindMenu extends MusicBeatSubstate
         bindingText2 = new FlxText(0, FlxG.height * 0.5, FlxG.width, 
             'Hold ESC to Cancel • Hold BACKSPACE to Clear',
             24);
+        bindingText2.antialiasing = ClientPrefs.data.antialiasing;
         bindingText2.setFormat(Paths.font("vcr.ttf"), 24, FlxColor.WHITE, CENTER, OUTLINE, FlxColor.BLACK);
         bindingText2.borderSize = 2;
         add(bindingText2);

@@ -951,6 +951,7 @@ class ResultsScreen extends MusicBeatSubstate
     function showError(message:String):Void
     {
         var errorText = new FlxText(0, FlxG.height / 2 - 20, FlxG.width, message, 24);
+        errorText.antialiasing = ClientPrefs.data.antialiasing;
         errorText.setFormat(Paths.font("vcr.ttf"), 24, FlxColor.RED, CENTER, OUTLINE, FlxColor.BLACK);
         errorText.borderSize = 2;
         errorText.screenCenter(X);

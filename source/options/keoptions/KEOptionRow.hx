@@ -60,6 +60,7 @@ class KEOptionRow
 		leaves.push(indicator);
 
 		nameText = new FlxText(KEOptionsMenu.OPTION_LEFT_MARGIN, 0, 0, "", 28);
+		nameText.antialiasing = ClientPrefs.data.antialiasing;
 		nameText.setFormat(Paths.font("vcr.ttf"), 28, FlxColor.WHITE, LEFT, OUTLINE, FlxColor.BLACK);
 		nameText.borderSize = 2;
 		nameText.borderQuality = 1;
@@ -109,6 +110,7 @@ class KEOptionRow
 			}
 
 			valueText = new FlxText(0, 0, 0, "", (isNumeric || isGroup) ? 20 : 32);
+			valueText.antialiasing = ClientPrefs.data.antialiasing;
 			valueText.setFormat(Paths.font("vcr.ttf"), (isNumeric || isGroup) ? 20 : 32, FlxColor.WHITE, LEFT, OUTLINE, FlxColor.BLACK);
 			valueText.borderSize = 2;
 			valueText.borderQuality = 1;

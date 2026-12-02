@@ -8,7 +8,10 @@ import options.psychoptions.PsychOptionsState;
 import options.OptionsState;
 import options.keoptions.KEOptionsMenu;
 import backend.Highscore;
+import backend.UpdateChecker;
+import backend.UpdateChecker.UpdateAnnouncement;
 import objects.MessageBox;
+import substates.AnnouncementSubState;
 
 enum MainMenuColumn {
 	LEFT;
@@ -167,11 +170,11 @@ class MainMenuState extends MusicBeatState
 		#end
 
 		#if CHECK_FOR_UPDATES
-		// 非阻塞通知：右上角 toast 提示有新版本，点一下才跳 releases；游戏照常进行
+		// 非阻塞通知：右上角 toast 提示有更新，点一下才展开公告；游戏照常进行
 		if (showOutdatedWarning && ClientPrefs.data.checkForUpdates)
 		{
 			showOutdatedWarning = false;
-			CoolUtil.checkForUpdates(null, onUpdateAvailable);
+			UpdateChecker.check(onUpdatesChecked);
 		}
 		#end
 
@@ -179,15 +182,47 @@ class MainMenuState extends MusicBeatState
 	}
 
 	#if CHECK_FOR_UPDATES
-	function onUpdateAvailable(newVersion:String):Void
+	/**
+	 * 检查结果统一走这条：引擎更新与内容包更新合并成一条 toast，
+	 * 点开是先看公告（substates.AnnouncementSubState），公告底部才是「前往下载 / 跳过」。
+	 */
+	function onUpdatesChecked(result:UpdateCheckResult):Void
 	{
-		MessageBox.show(
-			Language.getPhrase('update.available.title', 'Update Available'),
-			Language.getPhrase('update.available.body', 'A new version ({1}) is available.\nClick to open the downloads page.', [newVersion]),
-			ACTION,
-			function() CoolUtil.browserLoad('https://github.com/TieGao/FNF-FrozenEngine/releases'),
-			8.0
-		);
+		if (result == null) return;
+
+		var entries:Array<UpdateAnnouncement> = [];
+		if (result.engine != null) entries.push(result.engine);
+		for (pack in result.packs) entries.push(pack);
+		if (entries.length < 1) return;
+
+		var hasEngine:Bool = result.engine != null;
+		var packCount:Int = result.packs.length;
+
+		var title:String;
+		var body:String;
+		if (hasEngine && packCount > 0)
+		{
+			title = Language.getPhrase('update.available.title', 'Update Available');
+			body = Language.getPhrase('update.toast.both',
+				'Found v{1}, plus {2} content pack update(s). Click to read the notes.',
+				[result.engine.version, Std.string(packCount)]);
+		}
+		else if (hasEngine)
+		{
+			title = Language.getPhrase('update.available.title', 'Update Available');
+			body = Language.getPhrase('update.toast.engine',
+				'Found v{1}. Click to read the notes.',
+				[result.engine.version]);
+		}
+		else
+		{
+			title = Language.getPhrase('update.toast.pack_title', 'Content Pack Updates');
+			body = Language.getPhrase('update.toast.pack',
+				'{1} content pack(s) have a new version. Click to read the notes.',
+				[Std.string(packCount)]);
+		}
+
+		MessageBox.show(title, body, ACTION, function() AnnouncementSubState.show(entries), 12.0);
 	}
 	#end
 

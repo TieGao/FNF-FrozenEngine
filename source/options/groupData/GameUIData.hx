@@ -16,6 +16,9 @@ class GameUIData
         sub.add(new Option('In-Game Font Follows Language',
             'HUD and Lua/HScript text use the language font',
             'gameFontFollowLanguage', BOOL, null, 'game_font_follow_language'));
+        sub.add(new Option('HUD Translations',
+            'Translate in-game HUD text (score, rating); always on when the game font follows language',
+            'hudTranslations', BOOL, null, 'hud_translation'));
         sub.add(new Option('Flashing Lights', 'Enable screen flashes', 'flashing', BOOL));
         sub.add(new Option('Camera Zooms', 'Zoom camera on beat', 'camZooms', BOOL));
         sub.add(new Option('Custom Color', 'Color most things by opponent', 'customColor', BOOL));

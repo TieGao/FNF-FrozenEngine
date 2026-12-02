@@ -72,9 +72,6 @@ class AboutSubState extends MusicBeatSubstate
         // 信息容器
         infoContainer = new FlxTypedGroup<FlxText>();
 
-        for (text in infoContainer.members)
-            text.antialiasing = ClientPrefs.data.antialiasing;
-        
         add(infoContainer);
 
         var startY:Float = line.y + 18;
@@ -202,6 +199,7 @@ class AboutSubState extends MusicBeatSubstate
     {
         if (width == null) width = 0;
         var txt = new FlxText(x, y, width, text, size);
+        txt.antialiasing = ClientPrefs.data.antialiasing;
         txt.setFormat(Paths.font("vcr.ttf"), size, color, align, OUTLINE, FlxColor.BLACK);
         txt.borderSize = 1.5;
         txt.scrollFactor.set();

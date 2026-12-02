@@ -189,12 +189,13 @@ class PlayState extends MusicBeatState
 	private var curSong:String = "";
 
 	public var gfSpeed:Int = 1;
-	private var _health:Float = 1;
+	// 血条本体完全沿用 PE 1.0.4：0~2、初始 1、setter 内直接写 backing field。
+	// split coop 的双血条是独立 HUD（见 playerHealth/opponentHealth），绝不接管 health，
+	// 否则脚本读 ps.health 会读到 side 的 0~1 值（Nene 的 25% 抬刀就是这么被误触发的）。
+	public var health(default, set):Float = 1;
+	/** split coop 专用 HUD 数值：每侧各自 0~2（与 health 同尺度），只影响显示，不参与死亡判定 */
 	public var playerHealth:Float = 1;
 	public var opponentHealth:Float = 1;
-	public var playerDead:Bool = false;
-	public var opponentDead:Bool = false;
-	@:isVar public var health(get, set):Float;
 	public var combo:Int = 0;
 	public var highestCombo:Int = 0;
 
@@ -932,13 +933,13 @@ class PlayState extends MusicBeatState
 
 		if (isSplitCoopMode())
 		{
-			playerHealth = 0.5;
-			opponentHealth = 0.5;
-			playerDead = false;
-			opponentDead = false;
+			// 双血条只是 HUD：两侧各自 0~2，初始 1（半满，与原版总血条一致）。
+			// 死亡判定仍走原版 health（见 doDeathCheck），这里不做任何劫持。
+			playerHealth = 1;
+			opponentHealth = 1;
 
 			var healthY:Float = FlxG.height * (!ClientPrefs.data.downScroll ? 0.79 : 0.21);
-			healthBarP1 = new Bar(0, healthY, 'healthBar', function() return playerHealth, 0, 1);
+			healthBarP1 = new Bar(0, healthY, 'healthBar', function() return playerHealth, 0, 2);
 			healthBarP1.x = FlxG.width - 20 - healthBarP1.width;
 			healthBarP1.leftToRight = false;
 			healthBarP1.scrollFactor.set();
@@ -946,7 +947,7 @@ class PlayState extends MusicBeatState
 			healthBarP1.alpha = ClientPrefs.data.healthBarAlpha;
 			uiGroup.add(healthBarP1);
 
-			healthBarP2 = new Bar(20, healthY, 'healthBar', function() return opponentHealth, 0, 1);
+			healthBarP2 = new Bar(20, healthY, 'healthBar', function() return opponentHealth, 0, 2);
 			healthBarP2.leftToRight = true;
 			healthBarP2.scrollFactor.set();
 			healthBarP2.visible = !ClientPrefs.data.hideHud;
@@ -993,7 +994,7 @@ class PlayState extends MusicBeatState
 		scoreTxt.antialiasing = ClientPrefs.data.antialiasing;
 		uiGroup.add(scoreTxt);
 
-		botplayTxt = new FlxText(400, healthBar.y - 90, FlxG.width - 800, Language.getPhrase("Botplay").toUpperCase(), 32);
+		botplayTxt = new FlxText(400, healthBar.y - 90, FlxG.width - 800, (GameFont.usesTranslations() ? Language.getPhrase("Botplay") : "Botplay").toUpperCase(), 32);
 		botplayTxt.setFormat(GameFont.resolve("vcr.ttf"), 32, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		botplayTxt.scrollFactor.set();
 		botplayTxt.borderSize = 1.25;
@@ -1002,6 +1003,7 @@ class PlayState extends MusicBeatState
 		uiGroup.add(botplayTxt);
 
 		frameReplayTxt = new FlxText(400, healthBar.y - 90, FlxG.width - 800, "REPLAY", 32);
+		frameReplayTxt.antialiasing = ClientPrefs.data.antialiasing;
 		frameReplayTxt.setFormat(GameFont.resolve("vcr.ttf"), 32, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		frameReplayTxt.scrollFactor.set();
 		frameReplayTxt.borderSize = 1.25;
@@ -1828,17 +1830,26 @@ class PlayState extends MusicBeatState
 	public dynamic function updateScoreText()
 	{
 		var percent:Float = CoolUtil.floorDecimal(ratingPercent * 100, 2);
-		var str:String = Language.getPhrase('rating_$ratingName', ratingName) ;
-		var impstr:String = Language.getPhrase('rating_$ratingName', ratingName) ;
+		// HUD 走不走译文由「HUD 使用翻译 / 游戏内字体跟随语言」决定（字体没有 CJK 字形时硬上译文只会变方块）
+		var tr:Bool = GameFont.usesTranslations();
+		var str:String = tr ? Language.getPhrase('rating_$ratingName', ratingName) : ratingName;
+		var impstr:String = str;
 		if(totalPlayed != 0)
 		{
-			str += ' (${percent}%) - ' + Language.getPhrase(ratingFC);
-			impstr = '${percent}%' + ' [${Language.getPhrase(ratingFC)}]';
+			var fc:String = tr ? Language.getPhrase(ratingFC) : ratingFC;
+			str += ' (${percent}%) - ' + fc;
+			impstr = '${percent}%' + ' [$fc]';
 		}
 
 		var tempScore:String;
-		if(!instakillOnMiss) tempScore = Language.getPhrase('score_text', 'Score: {1} | Combo Breaks: {2} | Accuracy: {3}', [songScore, songMisses, impstr]);
-		else tempScore = Language.getPhrase('score_text_instakill', 'Score: {1} | Rating: {2}', [songScore, str]);
+		if(!instakillOnMiss)
+			tempScore = tr
+				? Language.getPhrase('score_text', 'Score: {1} | Combo Breaks: {2} | Accuracy: {3}', [songScore, songMisses, impstr])
+				: 'Score: $songScore | Combo Breaks: $songMisses | Accuracy: $impstr';
+		else
+			tempScore = tr
+				? Language.getPhrase('score_text_instakill', 'Score: {1} | Rating: {2}', [songScore, str])
+				: 'Score: $songScore | Rating: $str';
 		scoreTxt.text = tempScore;
 	}
 
@@ -2901,11 +2912,10 @@ public function reloadCounterColors()
 	public var isDead:Bool = false; //Don't mess with this on Lua!!!
 	public var gameOverTimer:FlxTimer;
 	function doDeathCheck(?skipHealthCheck:Bool = false) {
-		var shouldDie:Bool = false;
-	if (!isSplitCoopMode())
-		shouldDie = ((skipHealthCheck && instakillOnMiss) || health <= 0);
-	else
-		shouldDie = ((skipHealthCheck && instakillOnMiss) || (playerHealth <= 0 && opponentHealth <= 0));
+		// 与原版 PE 1.0.4 完全一致：只看总 health。
+		// split coop 的 side 血量是纯 HUD，绝不能参与死亡判定（旧实现里某侧见底 + 另一侧也见底
+		// 会在 Fatal Finale 这类长曲里被误判成直接死亡）。
+		var shouldDie:Bool = ((skipHealthCheck && instakillOnMiss) || health <= 0);
 
 	if (shouldDie && !practiceMode && !isDead && gameOverTimer == null && !ClientPrefs.data.skipDeath)
 		{
@@ -4266,6 +4276,7 @@ public function reloadCounterColors()
         if (!ClientPrefs.data.hideHud && ClientPrefs.data.showMS && !ClientPrefs.data.msInErrorBar)
         {
             msText = new FlxText(0, 0, 0, "", 16);
+            msText.antialiasing = ClientPrefs.data.antialiasing;
 			msText.setFormat(GameFont.resolve('pixel-latin.ttf'), 16, FlxColor.WHITE, CENTER, OUTLINE, FlxColor.BLACK);
             
 			var msTiming:Float = Math.round(effectiveNoteDiff * 100) / 100;
@@ -5027,8 +5038,11 @@ public function reloadCounterColors()
 		combo = 0;
 
 		var healthLossAmount:Float = subtract * healthLoss;
+		// 总血量永远按原版走（判定 / 脚本 / 事件都以 health 为准）
+		health -= healthLossAmount;
 		if (isSplitCoopMode())
 		{
+			// side 血量只同步 HUD，不再反过来接管 health
 			var damageSide:String = "player";
 			if (note != null && noteShouldUseOpponentSide(note)) damageSide = "opponent";
 			addSideHealth(damageSide, -healthLossAmount);
@@ -5037,10 +5051,6 @@ public function reloadCounterColors()
 				if (damageSide == "opponent") opponentSongMisses++;
 				else playerSongMisses++;
 			}
-		}
-		else
-		{
-			health -= healthLossAmount;
 		}
 		songScore -= 10;
 		if(!endingSong) songMisses++;
@@ -5266,14 +5276,12 @@ public function reloadCounterColors()
 			if (guitarHeroSustains && note.isSustainNote) gainHealth = false;
 			if (gainHealth)
 			{
+				// 与 miss 同策略：总血量走原版，split coop 额外同步自己那侧的 HUD
+				health += note.hitHealth * healthGain;
 				if (isSplitCoopMode())
 				{
 					var gainSide:String = noteShouldUseOpponentSide(note) ? "opponent" : "player";
 					addSideHealth(gainSide, note.hitHealth * healthGain);
-				}
-				else
-				{
-					health += note.hitHealth * healthGain;
 				}
 			}
 
@@ -6035,17 +6043,11 @@ public function reloadCounterColors()
 		return note != null && !noteIsHuman(note);
 	}
 
-	private function get_health():Float
+	// 血条 setter：结构照搬 PE 1.0.4（(default, set) → setter 内 health = value 写的是 backing field，
+	// 不会递归）。唯一新增：split coop 下图标帧交给各自 side 的双血条决定，避免被总血条覆盖。
+	function set_health(value:Float):Float // You can alter how icon animations work here
 	{
-		return isSplitCoopMode() ? Math.min(playerHealth, opponentHealth) : _health;
-	}
-
-	private function set_health(value:Float):Float
-	{
-		value = FlxMath.roundDecimal(value, 5);
-		if (!isSplitCoopMode())
-		{
-			_health = value;
+		value = FlxMath.roundDecimal(value, 5); //Fix Float imprecision
 		if(!iconsAnimations || healthBar == null || !healthBar.enabled || healthBar.valueFunction == null)
 		{
 			health = value;
@@ -6056,6 +6058,13 @@ public function reloadCounterColors()
 		health = value;
 		var newPercent:Null<Float> = FlxMath.remapToRange(FlxMath.bound(healthBar.valueFunction(), healthBar.bounds.min, healthBar.bounds.max), healthBar.bounds.min, healthBar.bounds.max, 0, 100);
 		healthBar.percent = (newPercent != null ? newPercent : 0);
+
+		if (isSplitCoopMode())
+		{
+			refreshSplitCoopIconFrames();
+			return health;
+		}
+
 		if (isOpponentMode())
 		{
 			iconP1.animation.curAnim.curFrame = (healthBar.percent > 80) ? 1 : 0; //If health is under 20%, change player icon to frame 1 (losing icon), otherwise, frame 0 (normal)
@@ -6066,42 +6075,32 @@ public function reloadCounterColors()
 			iconP1.animation.curAnim.curFrame = (healthBar.percent < 20) ? 1 : 0; //If health is under 20%, change player icon to frame 1 (losing icon), otherwise, frame 0 (normal)
 			iconP2.animation.curAnim.curFrame = (healthBar.percent > 80) ? 1 : 0; //If health is over 80%, change opponent icon to frame 1 (losing icon), otherwise, frame 0 (normal)
 		}
-			return _health;
-		}
-
-
-		var delta:Float = value - _health;
-		if (delta < 0)
-		{
-			addSideHealth("player", delta);
-			addSideHealth("opponent", delta);
-		}
-		else if (delta > 0)
-		{
-			addSideHealth("player", delta);
-			addSideHealth("opponent", delta);
-		}
-		_health = value;
-		return _health;
+		return health;
 	}
 
+	/**
+	 * split coop 的每侧 HUD 血量（0~2，与 health 同尺度）。
+	 * 只做显示：clamp 到 0~2，见底也不触发任何死亡逻辑 —— 死亡只认原版 health。
+	 */
 	private function addSideHealth(side:String, amount:Float):Void
 	{
 		if (side == "player")
 		{
-			if (playerDead && amount > 0) return;
-			playerHealth = FlxMath.bound(playerHealth + amount, 0, 1);
-			if (playerHealth <= 0) playerDead = true;
-			var newPercent:Null<Float> = FlxMath.remapToRange(FlxMath.bound(healthBarP1.valueFunction(), healthBarP1.bounds.min, healthBarP1.bounds.max), healthBarP1.bounds.min, healthBarP1.bounds.max, 0, 100);
-			healthBarP1.percent = (newPercent != null ? newPercent : 0);
+			playerHealth = FlxMath.bound(playerHealth + amount, 0, 2);
+			if (healthBarP1 != null)
+			{
+				var p1:Null<Float> = FlxMath.remapToRange(playerHealth, healthBarP1.bounds.min, healthBarP1.bounds.max, 0, 100);
+				healthBarP1.percent = (p1 != null ? p1 : 0);
+			}
 		}
 		else
 		{
-			if (opponentDead && amount > 0) return;
-			opponentHealth = FlxMath.bound(opponentHealth + amount, 0, 1);
-			if (opponentHealth <= 0) opponentDead = true;
-			var newPercent:Null<Float> = FlxMath.remapToRange(FlxMath.bound(healthBarP2.valueFunction(), healthBarP2.bounds.min, healthBarP2.bounds.max), healthBarP2.bounds.min, healthBarP2.bounds.max, 0, 100);
-			healthBarP2.percent = (newPercent != null ? newPercent : 0);
+			opponentHealth = FlxMath.bound(opponentHealth + amount, 0, 2);
+			if (healthBarP2 != null)
+			{
+				var p2:Null<Float> = FlxMath.remapToRange(opponentHealth, healthBarP2.bounds.min, healthBarP2.bounds.max, 0, 100);
+				healthBarP2.percent = (p2 != null ? p2 : 0);
+			}
 		}
 
 		refreshSplitCoopIconFrames();
@@ -6111,8 +6110,10 @@ public function reloadCounterColors()
 	{
 		if (iconP1 != null && iconP2 != null && healthBarP1 != null && healthBarP2 != null)
 		{
-			iconP1.animation.curAnim.curFrame = (healthBarP1.percent < 20) ? 1 : 0;
-			iconP2.animation.curAnim.curFrame = (healthBarP2.percent < 20) ? 1 : 0;
+			if (iconP1.animation.curAnim != null)
+				iconP1.animation.curAnim.curFrame = (healthBarP1.percent < 20) ? 1 : 0;
+			if (iconP2.animation.curAnim != null)
+				iconP2.animation.curAnim.curFrame = (healthBarP2.percent < 20) ? 1 : 0;
 		}
 	}
 

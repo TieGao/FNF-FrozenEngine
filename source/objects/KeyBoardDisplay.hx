@@ -101,6 +101,7 @@ class KeyboardDisplay extends FlxSpriteGroup
         {
             var keyX = i * (keySize + keySpacing);
             var keyLabel = new FlxText(keyX, 0, keySize, labelArray[i]);
+            keyLabel.antialiasing = ClientPrefs.data.antialiasing;
             keyLabel.setFormat(Paths.font("vcr.ttf"), 24, textColor, CENTER);
             keyLabel.y = (keySize - keyLabel.height) / 2;
             keyLabel.alpha = displayAlpha;

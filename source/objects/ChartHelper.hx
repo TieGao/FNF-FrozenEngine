@@ -53,10 +53,22 @@ class ChartHelper
 		bpmMin = bpmMax = 0;
 		if (state != null && PlayState.SONG != null) computeBpmRange(PlayState.SONG);
 
-		phraseNps = Language.getPhrase('chart_helper_nps', 'NPS: {1} ({2})');
-		phraseBpm = Language.getPhrase('chart_helper_bpm', 'BPM: {1}');
-		phraseSection = Language.getPhrase('chart_helper_section', 'Section: {1}');
-		phraseStep = Language.getPhrase('chart_helper_step', 'Step: {1}');
+		// 与 PlayState 的 HUD 同口径：只有「HUD 使用翻译 / 游戏内字体跟随语言」开着才取译文，
+		// 否则固定英文模板（字体不含 CJK 时硬上译文只会变方块）。
+		if (GameFont.usesTranslations())
+		{
+			phraseNps = Language.getPhrase('chart_helper_nps', 'NPS: {1} ({2})');
+			phraseBpm = Language.getPhrase('chart_helper_bpm', 'BPM: {1}');
+			phraseSection = Language.getPhrase('chart_helper_section', 'Section: {1}');
+			phraseStep = Language.getPhrase('chart_helper_step', 'Step: {1}');
+		}
+		else
+		{
+			phraseNps = 'NPS: {1} ({2})';
+			phraseBpm = 'BPM: {1}';
+			phraseSection = 'Section: {1}';
+			phraseStep = 'Step: {1}';
+		}
 
 		build();
 		refresh();

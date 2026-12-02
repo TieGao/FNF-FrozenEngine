@@ -177,6 +177,14 @@ class VisualsSettingsSubState extends BaseOptionsMenu
 			null,
 			'game_font_follow_language');
 		addOption(option);
+
+		var option:Option = new Option('HUD Translations',
+			'Translate in-game HUD text (score, rating); always on when the game font follows language',
+			'hudTranslations',
+			BOOL,
+			null,
+			'hud_translation');
+		addOption(option);
 		
 		var option:Option = new Option('Time Bar:',
 			"What should the Time Bar display?",

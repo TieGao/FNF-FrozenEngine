@@ -639,7 +639,7 @@ class LoadReplaySubState extends MusicBeatSubstate
     function buildInfoText(entry:ReplayEntry):String
     {
         var lines:Array<String> = [];
-        var diffLine:String = 'Difficulty: ' + entry.difficultyName;
+        var diffLine:String = 'Difficulty: ' + Language.getPhrase('difficulty_${entry.difficultyName}', entry.difficultyName);
         if (entry.isCustomChart) diffLine += '   [Custom Chart]';
         lines.push(diffLine);
         lines.push('Time: ' + entry.dateTimeStr);
@@ -1232,6 +1232,7 @@ class ReplayItem extends FreeplayListItem
         // 准确率显示在进度条上
         var accStr:String = FlxMath.roundDecimal(accuracy, 2) + '%';
         progressText = new FlxText(15, 44, WIDTH - 130, accStr, 11);
+        progressText.antialiasing = ClientPrefs.data.antialiasing;
         progressText.setFormat(Paths.font("vcr.ttf"), 11, FlxColor.WHITE, CENTER, OUTLINE, FlxColor.BLACK);
         progressText.borderSize = 1;
         progressText.x = 15 + (WIDTH - 130) / 2 - progressText.width / 2;
@@ -1245,6 +1246,7 @@ class ReplayItem extends FreeplayListItem
             if (slash >= 0) displayMod = displayMod.substring(slash + 1);
             if (displayMod.length > 8) displayMod = displayMod.substr(0, 6) + "..";
             modTag = new FlxText(WIDTH - 55, 30, 50, displayMod, 11);
+            modTag.antialiasing = ClientPrefs.data.antialiasing;
             modTag.setFormat(Paths.font("vcr.ttf"), 11, FlxColor.YELLOW, RIGHT, OUTLINE, FlxColor.BLACK);
             modTag.borderSize = 1;
             content.add(modTag);

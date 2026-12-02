@@ -65,6 +65,8 @@ import states.TitleState;
 	public var hideHud:Bool = false;
 	// 游戏内 HUD / Lua 文本是否跟随语言字体（默认否，见 backend.GameFont）
 	public var gameFontFollowLanguage:Bool = false;
+	// HUD 文本是否使用译文；开启「游戏内字体跟随语言」时自动视为开启（见 backend.GameFont.usesTranslations）
+	public var hudTranslations:Bool = false;
 	public var showMS:Bool = true;
 	public var oldFreeplay:Bool = false;
 	public var skipDeath:Bool = false;
@@ -132,6 +134,11 @@ import states.TitleState;
 	public var hitsound:String = 'hitsound';
 	public var pauseMusic:String = 'Tea Time';
 	public var checkForUpdates:Bool = true;
+	/**
+	 * 已经点过「跳过」的更新公告 key（`engine:<版本>` / `pack:<包路径>:<版本>`）。
+	 * 同一条公告只烦玩家一次；换版本 key 变了，自然会重新提示。
+	 */
+	public var skippedUpdateAnnouncements:Array<String> = [];
 	public var comboStacking:Bool = true;
 	/**
 	 * 判定弹窗（rating / combo / 数字 / 毫秒文本）画在哪：

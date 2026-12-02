@@ -22,4 +22,15 @@ class GameFont
 	{
 		return Paths.font(key, !followsLanguage());
 	}
+
+	/**
+	 * HUD 文本是否用译文。
+	 * 开启「游戏内字体跟随语言」就认为要用翻译 —— 字体本来就能显示 CJK 时不必让用户再点一次。
+	 */
+	public static function usesTranslations():Bool
+	{
+		var d = ClientPrefs.data;
+		if (d == null) return false;
+		return d.gameFontFollowLanguage || d.hudTranslations;
+	}
 }

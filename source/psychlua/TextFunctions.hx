@@ -101,14 +101,14 @@ class TextFunctions
 			FunkinLua.luaTrace("setTextColor: Object " + tag + " doesn't exist!", false, false, FlxColor.RED);
 			return false;
 		});
-		Lua_helper.add_callback(lua, "setTextFont", function(tag:String, newFont:String, ?followLanguage:Bool = false) {
+		Lua_helper.add_callback(lua, "setTextFont", function(tag:String, newFont:String, ?followLanguage:Null<Bool> = null) {
 			var split:Array<String> = tag.split('.');
 			var obj:FlxText = split.length > 1 ? (LuaUtils.getVarInArray(LuaUtils.getPropertyLoop(split), split[split.length-1])) : LuaUtils.getObjectDirectly(split[0]);
 			if(obj != null)
 			{
-				// followLanguage 传 true 才走语言字体（需要 CJK 的 mod 用得上）；
-				// 其余情况（含 Lua 显式传 nil）都走游戏内通道，用 != true 兜住 null。
-				obj.font = Paths.font(newFont, followLanguage != true);
+				// 不传 = 跟着「游戏内字体跟随语言」设置走（GameFont 体系）；
+				// 显式传 true / false 仍然强制走 / 不走语言字体，老脚本行为不变。
+				obj.font = followLanguage == null ? GameFont.resolve(newFont) : Paths.font(newFont, !followLanguage);
 				return true;
 			}
 			FunkinLua.luaTrace("setTextFont: Object " + tag + " doesn't exist!", false, false, FlxColor.RED);

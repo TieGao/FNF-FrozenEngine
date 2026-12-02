@@ -18,8 +18,22 @@ class PhillyStreetsErect extends PhillyStreets
 	 * 偏移打在角色身上（不是 group），所以镜头跟随会一起跟。
 	 */
 	static var BF_OFFSET:Array<Float> = [-200, 0]; // 玩家（pico-playable）：偏右 → 往左拉
-	static var GF_OFFSET:Array<Float> = [0, 0]; // nene
+	static var GF_OFFSET:Array<Float> = [0, 0]; // girlfriend 通用微调（普通 gf 也吃）
 	static var DAD_OFFSET:Array<Float> = [0, -100]; // 丹尼尔：偏下 → 往上提
+
+	/**
+	 * nene 专属微调（只有 girlfriend 名字以 nene 开头时才叠加，普通 gf 不吃）。
+	 *
+	 * nene 是**坐在 ABot 音箱上**的，所以音箱算是她的凳子：这里的位移会同步平移音箱
+	 * （见 applyCharacterOffsets 里 abot 那一段），不会出现「人上去了、凳子留在原地」。
+	 * 只想单独挪音箱，请改父类的 `PhillyStreets.ABOT_OFFSET`。
+	 *
+	 * 历史：2026-11-08 这里曾写死一句 `gf.y -= 200`，位置写在 abot 的位移之前、
+	 * 而 abot 只抄 GF_OFFSET，结果只有 nene 上移 200、音箱原地不动 ——
+	 * 两者相对距离从 Psych 原版的 350 被拉成 550，实机看着就是错位。
+	 * 现在把这段挪进 NENE_OFFSET 并由 abot 一并吃下，相对关系恢复 350。
+	 */
+	static var NENE_OFFSET:Array<Float> = [0, -200]; // 实机调过的 nene 高度（stage json 425 + json position 200 - 200）
 
 	/** 雾带配置：6 组 × 3 张，同组互相追尾、出屏后绕回队尾。 */
 	static var MIST_IMAGE:Array<String> = ['mistMid', 'mistMid', 'mistBack', 'mistMid', 'mistBack', 'mistMid'];
@@ -152,7 +166,11 @@ class PhillyStreetsErect extends PhillyStreets
 		applyCharacterOffsets();
 	}
 
-	/** 把 BF_OFFSET / GF_OFFSET / DAD_OFFSET 套到三个角色身上（角色已创建，createPost 里调用一次）。 */
+	/**
+	 * 把各套偏移套到对应对象上（角色已创建，createPost 里调用一次）。
+	 * nene 本体吃 GF_OFFSET + NENE_OFFSET；ABot 音箱吃 ABOT_OFFSET + NENE_OFFSET（凳子跟着人走）。
+	 * 想让音箱不跟 nene 走，就改 ABOT_OFFSET 把差值补回来。
+	 */
 	function applyCharacterOffsets():Void
 	{
 		if (boyfriend != null)
@@ -165,22 +183,33 @@ class PhillyStreetsErect extends PhillyStreets
 			dad.x += DAD_OFFSET[0];
 			dad.y += DAD_OFFSET[1];
 		}
+
+		var gfChar:String = PlayState.SONG.gfVersion;
+		if (gfChar == null || gfChar.length < 1) gfChar = 'gf';
+		var isNene:Bool = gfChar.toLowerCase().startsWith('nene');
+
 		if (gf != null)
 		{
 			gf.x += GF_OFFSET[0];
 			gf.y += GF_OFFSET[1];
+			if (isNene) // nene 专属补丁，只动本体
+			{
+				gf.x += NENE_OFFSET[0];
+				gf.y += NENE_OFFSET[1];
+			}
 		}
-		var gfChar:String = PlayState.SONG.gfVersion;
-		if (gfChar == null || gfChar.length < 1) gfChar = 'gf';
-		if (gfChar.toLowerCase().startsWith('nene'))
+
+		if (abot != null)
 		{
-			gf.y -= 200;
-		}
-		
-		if (abot != null) // nene 的音箱跟着 gf 走
-		{
-			abot.x += GF_OFFSET[0];
-			abot.y += GF_OFFSET[1];
+			// 基准是舞台落点 gfGroup（= stage json 的 girlfriend），不跟 nene 角色 json 的 position 走；
+			// 再叠 ABOT_OFFSET 做「音箱相对 nene 单独偏一点」的微调。
+			abot.x = gfGroup.x + PhillyStreets.ABOT_OFFSET[0];
+			abot.y = gfGroup.y + PhillyStreets.ABOT_OFFSET[1];
+			if (isNene) // 音箱是 nene 的凳子：人挪，凳子跟着挪
+			{
+				abot.x += NENE_OFFSET[0];
+				abot.y += NENE_OFFSET[1];
+			}
 		}
 	}
 

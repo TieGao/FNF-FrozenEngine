@@ -111,6 +111,7 @@ class ChartSourceSelectSubstate extends MusicBeatSubstate
 		add(panel);
 
 		titleText = new FlxText(panel.x, panel.y + 6, panel.width, Language.getPhrase('chart_source_title', 'Select Chart Source'), 28);
+		titleText.antialiasing = ClientPrefs.data.antialiasing;
 		titleText.setFormat(Paths.font('vcr.ttf'), 28, FlxColor.WHITE, CENTER);
 		titleText.scrollFactor.set();
 		add(titleText);
@@ -159,6 +160,7 @@ class ChartSourceSelectSubstate extends MusicBeatSubstate
 
 		// 底栏
 		statusText = new FlxText(panel.x + 20, panel.y + panel.height - 46, 600, '', 18);
+		statusText.antialiasing = ClientPrefs.data.antialiasing;
 		statusText.setFormat(Paths.font('vcr.ttf'), 18, FlxColor.GRAY, LEFT);
 		statusText.scrollFactor.set();
 		add(statusText);
@@ -526,6 +528,7 @@ class ChartSourceSelectSubstate extends MusicBeatSubstate
 				? Language.getPhrase('chart_source_no_match', 'No results for "{1}".', [searchedText.trim()])
 				: Language.getPhrase('chart_source_empty_dir', 'No chart files found in this folder.');
 			emptyText = new FlxText(listX + 12, listY + 12, listW - 24, msg, 18);
+			emptyText.antialiasing = ClientPrefs.data.antialiasing;
 			emptyText.setFormat(Paths.font('vcr.ttf'), 18, FlxColor.GRAY, LEFT);
 			emptyText.scrollFactor.set();
 			add(emptyText);
@@ -1297,6 +1300,7 @@ class VSliceDifficultySelectSubstate extends MusicBeatSubstate
 
 		// 标题
 		titleText = new FlxText(0, panel.y + 20, panelWid, 'SELECT DIFFICULTY', 26);
+		titleText.antialiasing = ClientPrefs.data.antialiasing;
 		titleText.setFormat(Paths.font('vcr.ttf'), 26, FlxColor.WHITE, CENTER);
 		titleText.scrollFactor.set();
 		add(titleText);
