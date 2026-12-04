@@ -35,7 +35,7 @@ class JudgementCounter
 	public static inline var BLOCK_STATS:String = 'stats';
 	public static inline var BLOCK_RATINGS:String = 'ratings';
 
-	public static inline var TEXT_WIDTH:Float = 280;
+	public static inline var TEXT_WIDTH:Float = 450;
 	public static inline var LINE_HEIGHT:Float = 24;
 	public static inline var TEXT_SIZE:Int = 20;
 	// 贴左 / 贴右模式与屏幕左右沿的留白

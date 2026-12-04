@@ -104,6 +104,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 	public static var GRID_COLUMNS_PER_PLAYER = 4;
 	public static var GRID_PLAYERS = 2;
 	public static var GRID_SIZE = 40;
+	static inline var MIDI_LIVE_NOTE_ID:Int = 0x4D494449; // 'MIDI'，标记实时面板写入的音符
 	final BACKUP_EXT = '.bkp';
 
 	public var quantizations:Array<Int> = [
@@ -205,7 +206,11 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 
 	var behindRenderedNotes:FlxTypedGroup<MetaNote> = new FlxTypedGroup<MetaNote>();
 	var curRenderedNotes:FlxTypedGroup<MetaNote> = new FlxTypedGroup<MetaNote>();
+	var midiGhostNotes:FlxTypedGroup<FlxSprite> = new FlxTypedGroup<FlxSprite>();
 	var movingNotes:FlxTypedGroup<MetaNote> = new FlxTypedGroup<MetaNote>();
+
+	var midiLiveSession:MidiLiveSession = null;
+	var midiLivePanel:MidiLivePanel = null;
 	var eventLockOverlay:FlxSprite;
 	var vortexIndicator:FlxSprite;
 	var strumLineNotes:FlxTypedGroup<StrumNote> = new FlxTypedGroup<StrumNote>();
@@ -333,6 +338,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 
 		add(behindRenderedNotes);
 		add(curRenderedNotes);
+		add(midiGhostNotes);
 		add(movingNotes);
 
 		eventLockOverlay = new FlxSprite(gridBg.x, 0).makeGraphic(1, 1, FlxColor.BLACK);
@@ -1094,7 +1100,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 						if(time > 0) time += 0.000001; //goes at the start of a section more properly
 						FlxG.sound.music.time = time;
 					}
-					else
+					else if(midiLivePanel == null || !midiLivePanel.mouseOverPanel())
 					{
 						var speedMult:Float = (FlxG.keys.pressed.SHIFT ? 4 : 1) * (FlxG.mouse.wheel != 0 ? 4 : 1) / (holdingAlt ? 4 : 1);
 						if(FlxG.keys.pressed.W || FlxG.mouse.wheel > 0)
@@ -1370,6 +1376,9 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			ignoreClickForThisFrame = true;
 		// 谱面缩略图上的点击不能落到网格上（放/删 note）
 		else if(FlxG.mouse.justPressed && chartMinimap != null && chartMinimap.mouseOver)
+			ignoreClickForThisFrame = true;
+		// MIDI Live 面板的点击不能在谱面上落音符 / 清选中
+		else if(FlxG.mouse.justPressed && midiLivePanel != null && midiLivePanel.mouseOverPanel())
 			ignoreClickForThisFrame = true;
 
 		var minX:Float = gridBg.x;
@@ -2161,7 +2170,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			// 注意别用 remove(x) + add(x) 挪层级：add() 会先填回刚腾出的空槽，位置根本不动。
 			var stack:Array<flixel.FlxBasic> = [waveformSpriteInst, waveformSprite, waveformSpriteOpp,
 				dummyArrow, vortexIndicator, strumLineNotes,
-				behindRenderedNotes, curRenderedNotes, movingNotes];
+				behindRenderedNotes, curRenderedNotes, midiGhostNotes, movingNotes];
 			var nextIndex:Int = members.indexOf(gridBg) + 1;
 			for(obj in stack)
 			{
@@ -2848,6 +2857,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			}
 		}
 		if(!onlyCurrent) updateNotePreviewStrip();
+		refreshMidiPreview();
 	}
 
 	function getMinNoteTime(sec:Int)
@@ -6426,6 +6436,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 									showOutput('Chart loaded from: ' + savePath
 										+ (res.anyImported ? ' (audio imported)' : (res.hasInst ? ' (audio detected)' : ' (no audio)'))
 										+ audioWizardSuffix(res));
+									maybeOpenMidiLivePanel(filePath, midiPartIds, midiLaneMode, targetKeys, funkinKeys);
 								};
 
 								var afterWarn:Void->Void = function()
@@ -6498,6 +6509,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 							showOutput('${targetKeys}K chart loaded from: ' + filePath
 								+ (res.anyImported ? ' (audio imported)' : (res.hasInst ? ' (audio detected)' : ' (no audio)'))
 								+ audioWizardSuffix(res));
+							maybeOpenMidiLivePanel(filePath, midiPartIds, midiLaneMode, targetKeys, funkinKeys);
 						};
 						loadChartOrWarnNoInst(loadedChart, res, proceed, managedDir);
 					});
@@ -6515,6 +6527,127 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			trace(e);
 		}
 	}
+	/** MIDI 导入完成后才打开实时面板；其他格式一律不创建会话 */
+	function maybeOpenMidiLivePanel(path:String, ?ids:Array<Int>, laneMode:String = 'range', keys:Int = 4, funkinKeys:Bool = false)
+	{
+		if(ChartConverter.detectFormat(path) != 'mid') return;
+		closeMidiLivePanel();
+		try
+		{
+			var session:MidiLiveSession = new MidiLiveSession(path, ids, laneMode, keys, funkinKeys);
+			if(session.parts.length <= 0) return;
+			// 导入生成的谱面里只有这批音符，后续 Apply 按 midi_live 标记替换它们
+			for(note in notes) note.ID = MIDI_LIVE_NOTE_ID;
+
+			midiLiveSession = session;
+			midiLivePanel = new MidiLivePanel(session, camUI);
+			midiLivePanel.onOptionsChanged = refreshMidiPreview;
+			midiLivePanel.onApply = applyMidiLiveNotes;
+			midiLivePanel.onClose = closeMidiLivePanel;
+			add(midiLivePanel);
+			refreshMidiPreview();
+			showOutput('MIDI Live panel opened - tune tracks, then Apply to chart');
+		}
+		catch(e:Dynamic)
+		{
+			showOutput('Error: Unable to open MIDI Live panel: ${Std.string(e)}', true);
+		}
+	}
+
+	function closeMidiLivePanel()
+	{
+		if(midiLivePanel != null)
+		{
+			remove(midiLivePanel);
+			midiLivePanel.destroy();
+			midiLivePanel = null;
+		}
+		midiLiveSession = null;
+		refreshMidiPreview();
+	}
+
+	/** ghost 只画当前节，不进 notes、不吃点击，也不依赖当前谱面列数（切键数时预览立即对齐） */
+	function refreshMidiPreview()
+	{
+		if(midiGhostNotes == null) return;
+		for(ghost in midiGhostNotes.members.copy())
+		{
+			midiGhostNotes.remove(ghost, true);
+			ghost.destroy();
+		}
+		if(midiLiveSession == null || midiLivePanel == null || !midiLivePanel.previewEnabled) return;
+		if(PlayState.SONG == null || cachedSectionTimes.length < 2) return;
+
+		var minTime:Float = getMinNoteTime(curSec);
+		var maxTime:Float = getMaxNoteTime(curSec);
+		var size:Int = Std.int(GRID_SIZE * 0.7);
+		for(data in midiLiveSession.buildSongData())
+		{
+			var t:Float = data[0];
+			if(t < minTime || t >= maxTime) continue;
+			var lane:Int = Std.int(data[1]);
+			var ghost:FlxSprite = new FlxSprite().makeGraphic(size, size, FlxColor.fromString('0xFF66FF66'), true);
+			ghost.alpha = 0.55;
+			ghost.scrollFactor.x = 0;
+			ghost.x = gridBg.x + (SHOW_EVENT_COLUMN ? GRID_SIZE : 0) + lane * GRID_SIZE + (GRID_SIZE - size) / 2;
+			var noteY:Float = ((t - cachedSectionTimes[curSec]) / cachedSectionCrochets[curSec]) * GRID_SIZE * 4 * curZoom
+				+ cachedSectionRow[curSec] * GRID_SIZE * curZoom;
+			ghost.y = noteY + (GRID_SIZE - size) / 2;
+			midiGhostNotes.add(ghost);
+		}
+	}
+
+	/** 用当前选择替换谱面里上一次 MIDI Live 写入的音符；不改 BPM / section，不重置播放位置 */
+	function applyMidiLiveNotes()
+	{
+		if(midiLiveSession == null || PlayState.SONG == null || cachedSectionTimes.length < 2) return;
+
+		var wantCols:Int = midiLiveSession.funkinKeys ? 4 : midiLiveSession.keys;
+		if(wantCols != GRID_COLUMNS_PER_PLAYER)
+		{
+			GRID_COLUMNS_PER_PLAYER = wantCols;
+			Reflect.setField(PlayState.SONG, 'mania', wantCols - 1);
+			Reflect.setField(PlayState.SONG, 'keyCount', wantCols);
+			Reflect.setField(PlayState.SONG, 'keycount', wantCols);
+			rebuildChartLayout();
+			for(note in notes) positionNoteXByData(note);
+		}
+
+		var lastEnd:Float = cachedSectionTimes[cachedSectionTimes.length - 1] - 0.001;
+		var fresh:Array<MetaNote> = [];
+		for(data in midiLiveSession.buildSongData())
+		{
+			var t:Float = data[0];
+			if(t < 0) t = 0;
+			if(t > lastEnd) continue; // _cacheSections 会把越界 note 夹回节末并写回，这里直接丢弃
+			var secNum:Int = 0;
+			for(i in 0...(cachedSectionTimes.length - 1))
+			{
+				if(cachedSectionTimes[i + 1] > t) { secNum = i; break; }
+			}
+			var note:MetaNote = createNote([t, data[1], data[2]], secNum);
+			note.ID = MIDI_LIVE_NOTE_ID;
+			fresh.push(note);
+		}
+
+		var old:Array<MetaNote> = [];
+		for(note in notes)
+			if(note != null && note.ID == MIDI_LIVE_NOTE_ID) old.push(note);
+		for(note in old)
+		{
+			notes.remove(note);
+			selectedNotes.remove(note);
+			curRenderedNotes.remove(note);
+		}
+		for(note in fresh) notes.push(note);
+		notes.sort(PlayState.sortByTime);
+		addUndoAction(MOVE_NOTE, {originalNotes: old, movedNotes: fresh, originalEvents: [], movedEvents: []});
+
+		updateChartData();
+		softReloadNotes();
+		showOutput('MIDI applied: ${fresh.length} notes (Ctrl+Z to undo)');
+	}
+
 	function loadFileList(mainFolder:String, ?optionalList:String = null, ?fileTypes:Array<String> = null)
 	{
 		if(fileTypes == null) fileTypes = ['.json'];

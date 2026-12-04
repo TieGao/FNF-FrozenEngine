@@ -546,6 +546,15 @@ class Note extends FlxSprite
 
 	var _lastNoteOffX:Float = 0;
 	static var _lastValidChecked:String; //optimization
+	/** (texture|postfix) → 皮肤解算结果。对齐 NF 的 Note.loadedNote，见 reloadNote 里的三级回退。 */
+	public static var loadedNote:Map<String, {skin:String, styleBase:String, skinPostfix:String}> = new Map();
+
+	/** 换皮肤 / 换场时要丢：noteTheme 改了但 postfix 没变，键会撞上旧解算。 */
+	public static function resetSkinCache():Void
+	{
+		loadedNote.clear();
+		_lastValidChecked = '';
+	}
 	public var originalHeight:Float = 6;
 	public var correctionOffset:Float = 0; //dont mess with this
 	public function reloadNote(texture:String = '', postfix:String = '') {
@@ -566,26 +575,43 @@ class Note extends FlxSprite
 			}
 		}
 
-		var skin:String = (texture.length < 1) ? getNoteSkinPath(postfix) : texture + postfix;
-		// 玩家皮肤后缀叠加前的基础贴图：体系判定 / 三级回退的层级都按它认，别用叠过后缀的路径去比对
-		var styleBase:String = skin;
+		var skin:String = null;
+		var styleBase:String = null;
+		var skinPostfix:String = null;
+
+		// 皮肤解析缓存（对齐 NF 的 loadedNote）：getNoteSkinPath 里的三级回退靠
+		// NoteSkinStyle.exists → Paths.fileExists 现查文件，auto / legacy 体系下每个 note
+		// 都要跑数次 stat。同一次面里 (texture, postfix) 的解算结果恒定，缓存一份。
+		var loadKey:String = texture + '|' + postfix;
+		var cachedLoad = loadedNote.get(loadKey);
+		if (cachedLoad == null)
+		{
+			var baseSkin:String = (texture.length < 1) ? getNoteSkinPath(postfix) : texture + postfix;
+			var newPostfix:String = getNoteSkinPostfix();
+			var customSkin:String = baseSkin + newPostfix;
+			var path:String = PlayState.isPixelStage ? 'pixelUI/' : '';
+			var finalSkin:String = baseSkin;
+			if(customSkin == _lastValidChecked || Paths.fileExists('images/' + path + customSkin + '.png', IMAGE))
+			{
+				finalSkin = customSkin;
+				_lastValidChecked = customSkin;
+			}
+			else newPostfix = '';
+
+			cachedLoad = {skin: finalSkin, styleBase: baseSkin, skinPostfix: newPostfix};
+			loadedNote.set(loadKey, cachedLoad);
+		}
+		skin = cachedLoad.skin;
+		styleBase = cachedLoad.styleBase;
+		skinPostfix = cachedLoad.skinPostfix;
 
 		var animName:String = null;
 		if(animation.curAnim != null) {
 			animName = animation.curAnim.name;
 		}
 
-		var skinPixel:String = skin;
+		var skinPixel:String = styleBase;
 		var lastScaleY:Float = scale.y;
-		var skinPostfix:String = getNoteSkinPostfix();
-		var customSkin:String = skin + skinPostfix;
-		var path:String = PlayState.isPixelStage ? 'pixelUI/' : '';
-		if(customSkin == _lastValidChecked || Paths.fileExists('images/' + path + customSkin + '.png', IMAGE))
-		{
-			skin = customSkin;
-			_lastValidChecked = customSkin;
-		}
-		else skinPostfix = '';
 
 		// 贴图定下来了：记下实际用的皮肤、判定着色体系（RGB 掩码贴图 / 烤色 legacy 贴图）
 		skinPath = skin;
@@ -872,94 +898,57 @@ class Note extends FlxSprite
 {
     if (ClientPrefs.data.keLike && isSustainNote)
     {
-        if ((mustPress || !ignoreNote) && (wasGoodHit || (prevNote.wasGoodHit && !canBeHit)))
+        // KE 风格：段被判定消费（wasGoodHit）后整段消失，视觉与判定同步。
+        // 不能加 prevNote.wasGoodHit && !canBeHit —— 那会让还没判定的段提前消失，
+        // 造成「视觉已断、判定还在」的错位。
+        if ((mustPress || !ignoreNote) && wasGoodHit)
         {
-            // 1. 获取判定线的核心位置（使用长条的中心偏移）
             var strumCenter:Float = myStrum.y + Note.swagWidth / 2;
-            
-            // 2. 创建裁剪矩形
             var swagRect:FlxRect = clipRect;
-
-            if (swagRect == null) swagRect = new FlxRect(0, 0, frameWidth, frameHeight); // 复用同一份裁剪矩形：仅首次分配，之后每帧只改字段
-
+            if (swagRect == null) swagRect = new FlxRect(0, 0, frameWidth, frameHeight);
             swagRect.x = 0;
-
             swagRect.width = frameWidth;
-            
-            // 计算长条的实际Y位置（考虑偏移）
+
             var actualY:Float = y + offset.y * scale.y;
             var actualHeight:Float = height;
 
-            // ----- 下滚 (DownScroll) 模式 -----
             if (myStrum.downScroll)
             {
-                // 计算从判定线到长条顶部的距离
                 var distanceToCenter:Float = actualY + actualHeight - strumCenter;
-                
-                // 判断长条是否已经跨越判定线
                 if (distanceToCenter > 0)
                 {
-                    // 计算可见部分的高度（从底部到判定线）
                     var visibleHeight:Float = distanceToCenter / scale.y;
-                    
-                    // 限制可见高度不超过纹理高度
                     if (visibleHeight > frameHeight) visibleHeight = frameHeight;
                     if (visibleHeight < 0) visibleHeight = 0;
-                    
-                    // 裁剪：从纹理底部开始保留 visibleHeight 高度
                     swagRect.y = frameHeight - visibleHeight;
                     swagRect.height = visibleHeight;
                     swagRect.width = frameWidth;
-                    
-                    // 锁定长条底部位置到判定线（+1像素防止闪烁）
                     y = strumCenter - actualHeight;
-					alpha = 0;
+                    alpha = 0;
                 }
-                else
-                {
-                    // 长条还未到达判定线，不裁剪
-                    swagRect.height = 0;
-                }
+                else swagRect.height = 0;
             }
-            // ----- 上滚 (UpScroll) 模式 -----
             else
             {
-                // 计算从判定线到长条底部的距离
                 var distanceToCenter:Float = strumCenter - actualY;
-                
-                // 判断长条是否已经跨越判定线
                 if (distanceToCenter > 0)
                 {
-                    // 计算可见部分的高度（从顶部到判定线）
                     var visibleHeight:Float = distanceToCenter / scale.y;
-                    
-                    // 限制可见高度不超过纹理高度
                     if (visibleHeight > frameHeight) visibleHeight = frameHeight;
                     if (visibleHeight < 0) visibleHeight = 0;
-                    
-                    // 裁剪：从纹理顶部开始保留 visibleHeight 高度
                     swagRect.y = 0;
                     swagRect.height = visibleHeight;
                     swagRect.width = frameWidth;
-                    
-                    // 锁定长条顶部位置到判定线（-1像素防止闪烁）
                     y = strumCenter;
-					alpha = 0;
+                    alpha = 0;
                 }
-                else
-                {
-                    // 长条还未到达判定线，不裁剪
-                    swagRect.height = 0;
-                }
+                else swagRect.height = 0;
             }
-            
-            // 应用裁剪（swagRect 即 clipRect 本身，字段已就地更新，无需重新分配）
-
             clipRect = swagRect;
         }
         return;
     }
-    
+
     // ===== PSYCH ENGINE STYLE CLIPPING (原有代码保持不变) =====
     var center:Float = myStrum.y + offsetY + Note.swagWidth / 2;
     if((mustPress || !ignoreNote) && (wasGoodHit || (prevNote.wasGoodHit && !canBeHit)))

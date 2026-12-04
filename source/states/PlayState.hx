@@ -2020,6 +2020,9 @@ public function reloadCounterColors()
 	private function generateSong():Void
 	{
 		// FlxG.log.add(ChartParser.parse());
+		// 皮肤解算结果按 (texture|postfix) 缓存了一整局：换歌前清掉，避免 noteTheme / 谱面
+		// arrowSkin 变了还命中旧结果（postfix 不变时键会撞）。
+		Note.resetSkinCache();
 		refreshColumnCount();
 		songSpeed = PlayState.SONG.speed;
 		songSpeedType = ClientPrefs.getGameplaySetting('scrolltype');
@@ -2131,6 +2134,11 @@ public function reloadCounterColors()
 		}
 		
 		var ghostNotesCaught:Int = 0;
+		// 幽灵音清理索引：列|是否玩家|类型|时间 → 已生成的 note。
+		// 原实现是「每个 note 都全量扫 unspawnNotes」的 O(n²)：Malody 转换出来的谱面会把
+		// 整首歌塞进一个 section（ex9 单 section 14199 个 note → 约 1 亿次比较），
+		// 移动端直接卡死在 generateSong 里（主版也要 5 秒）。
+		var ghostIndex:Map<String, Note> = new Map();
 		var daBpm:Float = Conductor.bpm;
 	
 		for (section in sectionsData)
@@ -2153,22 +2161,24 @@ public function reloadCounterColors()
 
 				var gottaHitNote:Bool = (noteData < totalColumns);
 
-				if (i != 0) {
-					// CLEAR ANY POSSIBLE GHOST NOTES
-					for (evilNote in unspawnNotes) {
-						var matches: Bool = (noteColumn == evilNote.noteData && gottaHitNote == evilNote.mustPress && evilNote.noteType == noteType);
-						if (matches && Math.abs(spawnTime - evilNote.strumTime) < flixel.math.FlxMath.EPSILON) {
-							if (evilNote.tail.length > 0)
-								for (tail in evilNote.tail)
-								{
-									tail.destroy();
-									unspawnNotes.remove(tail);
-								}
-							evilNote.destroy();
-							unspawnNotes.remove(evilNote);
-							ghostNotesCaught++;
-							//continue;
-						}
+				// CLEAR ANY POSSIBLE GHOST NOTES
+				// 语义与原全量扫描一致：同列 + 同阵营 + 同类型 + 时间完全相等（原来用
+				// |diff| < FlxMath.EPSILON，等价于精确相等）就删掉旧的。索引只留最近一个 ——
+				// 同一个键本来就不可能同时存在两个（上一个已经在生成时就删了）。
+				var ghostKey:String = '$noteColumn|${gottaHitNote ? 1 : 0}|$noteType|$spawnTime';
+				if (i != 0)
+				{
+					var evilNote:Note = ghostIndex.get(ghostKey);
+					if (evilNote != null && unspawnNotes.remove(evilNote))
+					{
+						if (evilNote.tail.length > 0)
+							for (tail in evilNote.tail)
+							{
+								tail.destroy();
+								unspawnNotes.remove(tail);
+							}
+						evilNote.destroy();
+						ghostNotesCaught++;
 					}
 				}
 
@@ -2183,6 +2193,7 @@ public function reloadCounterColors()
 	
 				swagNote.scrollFactor.set();
 				unspawnNotes.push(swagNote);
+				ghostIndex.set(ghostKey, swagNote);
 
 				var curStepCrochet:Float = 60 / daBpm * 1000 / 4.0;
 				final roundSus:Int = Math.round(swagNote.sustainLength / curStepCrochet);

@@ -60,11 +60,34 @@ class Cache {
 
 	public static function getFrame(key:String):FlxFramesCollection
 	{
+		if (currentTrackedFrames.get(key) == null) return null;
 		if (currentTrackedFrames.get(key).frame != null) {
 			return currentTrackedFrames.get(key).frame;
 		} else if (currentTrackedFrames.get(key).graphic != null) {
 			return currentTrackedFrames.get(key).graphic.imageFrame;
 		}
 		return null;
+	}
+
+	/**
+	 * 图被销毁时把挂在它上面的帧集合一起丢掉。
+	 *
+	 * `currentTrackedFrames` 存的是带 parent 的 FlxFramesCollection，框架本身会攥住
+	 * FlxGraphic 引用 —— 不主动清的话，Paths 那边 `releaseUnusedTrackedAssets` 判"还有人用"
+	 * 就会一直留着，贴图只涨不跌。graphic 为 null 的条目（手工 setFrame）一并清掉，
+	 * 因为它们的有效期只能靠调用方保证。
+	 */
+	public static function dropGraphic(graphic:FlxGraphic):Void
+	{
+		if (graphic == null) return;
+
+		var stale:Array<String> = [];
+		for (key in currentTrackedFrames.keys())
+		{
+			var data = currentTrackedFrames.get(key);
+			if (data == null || data.graphic == null || data.graphic == graphic)
+				stale.push(key);
+		}
+		for (key in stale) currentTrackedFrames.remove(key);
 	}
 }

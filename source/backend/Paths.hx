@@ -140,6 +140,10 @@ class Paths
 		// 新一代从这里开始：上一代请求过的东西都算「待释放候选」
 		assetEpoch++;
 
+		// 路径解析缓存带 mod / 内容包 / 层级上下文，这里整体丢掉最省心：
+		// 一次场景只重建几十条，换来「重载 mod 后新图立刻可见」。
+		imageResolveCache = new Map();
+
 		// FlxG.bitmap 里不属于 Paths 记账的图（makeGraphic / FlxG.bitmap.create 现画的）：
 		// 有 sprite 还在用就留到下一次，别在别人的 update/draw 中间把它抽掉。
 		// 先把 key 拷出来：releaseGraphic 失败路径会改 _cache。
@@ -377,6 +381,10 @@ class Paths
 	{
 		if (graphic == null || graphic.isDestroyed)
 			return;
+
+		// 帧缓存攥着 FlxAtlasFrames，而它持有 parent 引用 —— 不清掉的话这张图会被钉住，
+		// releaseUnusedTrackedAssets / GC 都收不回来。
+		Cache.dropGraphic(graphic);
 
 		// free some gpu memory
 		if (graphic.bitmap != null && graphic.bitmap.__texture != null)
@@ -989,12 +997,41 @@ class Paths
 	 */
 	public static function resolveImage(fullKey:String, ?parentFolder:String):ImageResolve
 	{
+		// 路径解析缓存：Android 的数据根在 /storage/emulated/0（FUSE / sdcardfs），
+		// getPath 每次要连做 4~8 次 FileSystem.exists，单次 stat 5~20ms。
+		// generateSong 给每个 note 解析一次皮肤图集，一万多 note 就是几万次 stat →
+		// 整局卡在 create 里黑屏（0.6.14 / ex9 实测）。解析成功一次就记住。
+		// 只缓存「确实找到文件」的结果：找不到的照旧每次重试，mod 补上文件能立刻生效。
+		var cacheKey:String = resolveCacheKey(fullKey, parentFolder);
+		var cached:ImageResolve = imageResolveCache.get(cacheKey);
+		if (cached != null) return cached;
+
 		var file:String = getPath(fullKey, IMAGE, parentFolder, true);
 		#if sys
 		if (file != null && FileSystem.exists(file))
-			return {key: file, file: file};
+		{
+			var resolved:ImageResolve = {key: file, file: file};
+			imageResolveCache.set(cacheKey, resolved);
+			return resolved;
+		}
 		#end
 		return {key: contextCacheKey(fullKey), file: file};
+	}
+
+	/** resolveImage 的解析结果缓存（键含 mod / 内容包 / 层级上下文，切歌切包天然失效） */
+	static var imageResolveCache:Map<String, ImageResolve> = new Map();
+
+	static function resolveCacheKey(fullKey:String, parentFolder:String):String
+	{
+		var k:String = (parentFolder == null ? '' : parentFolder + '|') + fullKey;
+		#if MODS_ALLOWED
+		k += '|' + (Mods.currentModDirectory == null ? '' : Mods.currentModDirectory);
+		#end
+		k += '|' + (currentLevel == null ? '' : currentLevel);
+		k += '|' + (currentContentRoot == null ? '' : currentContentRoot);
+		if (currentContentDependencyRoots != null && currentContentDependencyRoots.length > 0)
+			k += '|' + currentContentDependencyRoots.join(':');
+		return k;
 	}
 
 	/** 旧式上下文缓存键，只在文件解析失败时兜底 */
@@ -1297,6 +1334,17 @@ class Paths
 	{
 		if(key.contains('psychic')) trace(key, parentFolder, allowGPU);
 		var imageLoaded:FlxGraphic = image(key, parentFolder, allowGPU);
+
+		// 图集帧缓存：这批帧的解析 + XML 读取原来在每个 Note 构造时都重做一遍
+		// （14199 note 的谱面 = 14199 次读 XML + FlxAtlasFrames.fromSparrow）。
+		// image() 仍然照常调用 —— 显存模式（gpuCaching）与 markAssetUsed 的代际记账都在里面，
+		// 只是跳过 XML 与帧重建。缓存走 backend.Cache，图被销毁时由 destroyGraphic → dropGraphic 清掉。
+		var cacheKey:String = (parentFolder == null ? '' : parentFolder + '|') + key;
+		var cachedData = Cache.currentTrackedFrames.get(cacheKey);
+		if (cachedData != null && cachedData.frame != null && imageLoaded != null
+			&& cachedData.graphic == imageLoaded && !imageLoaded.isDestroyed)
+			return cast cachedData.frame;
+
 		var xmlText:String = assetText(getPath(Language.getFileTranslation('images/$key') + '.xml', TEXT, parentFolder));
 		if (xmlText == null)
 		{
@@ -1304,6 +1352,7 @@ class Paths
 			return null;
 		}
 		var frames:FlxAtlasFrames = FlxAtlasFrames.fromSparrow(imageLoaded, xmlText);
+		if (frames != null) Cache.setFrame(cacheKey, {graphic: imageLoaded, frame: frames});
 		return frames;
 	}
 

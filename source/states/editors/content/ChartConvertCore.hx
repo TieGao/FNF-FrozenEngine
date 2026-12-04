@@ -531,11 +531,16 @@ class ChartConvertCore
 		return selected;
 	}
 
-	static function buildMidiBasic(data:{info:ChartImportInfo, reader:MidiTrackReader, parts:Array<MidiPart>}, keys:Int,
-			?ids:Array<Int>, laneMode:String = MIDI_LANE_RANGE):BasicChart
+	/**
+	 * MIDI 音符 → BasicNote。实时预览与正式导入共用这一套换算，避免两边行为漂移。
+	 * @param parts 已按优先级排好（reader.sortedParts()）
+	 * @param ids 选中的声部 id；null / 空 = 只取优先级最高的那条
+	 */
+	public static function midiNotes(parts:Array<MidiPart>, reader:MidiTrackReader, keys:Int,
+			?ids:Array<Int>, laneMode:String = MIDI_LANE_RANGE):Array<BasicNote>
 	{
-		var selected:Array<MidiPart> = selectMidiParts(data.parts, ids);
-		var minTickLength:Float = data.reader.division / 4;
+		var selected:Array<MidiPart> = selectMidiParts(parts, ids);
+		var minTickLength:Float = reader.division / 4;
 		var notes:Array<BasicNote> = [];
 
 		for(part in selected)
@@ -553,12 +558,19 @@ class ChartConvertCore
 				var tickLength:Int = note.endTick - note.startTick;
 				var length:Float = 0;
 				if(tickLength > minTickLength)
-					length = data.reader.msAt(note.endTick) - data.reader.msAt(note.startTick);
+					length = reader.msAt(note.endTick) - reader.msAt(note.startTick);
 
-				notes.push({time: data.reader.msAt(note.startTick), lane: lane, length: length, type: ''});
+				notes.push({time: reader.msAt(note.startTick), lane: lane, length: length, type: ''});
 			}
 		}
 		Timing.sortNotes(notes);
+		return notes;
+	}
+
+	static function buildMidiBasic(data:{info:ChartImportInfo, reader:MidiTrackReader, parts:Array<MidiPart>}, keys:Int,
+			?ids:Array<Int>, laneMode:String = MIDI_LANE_RANGE):BasicChart
+	{
+		var notes:Array<BasicNote> = midiNotes(data.parts, data.reader, keys, ids, laneMode);
 
 		var diffs:Map<String, Array<BasicNote>> = new Map();
 		diffs.set('MIDI', notes);

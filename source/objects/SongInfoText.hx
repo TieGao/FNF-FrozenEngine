@@ -30,7 +30,9 @@ class SongInfoText extends FlxText {
         
         // 根据设置决定是否添加难度（使用 " - " 连接）
         if (ClientPrefs.data.showDifficulty) {
-            songPart += ' - ' + Difficulty.getString();
+            // 本文本固定走 GameFont.resolve("vcr.ttf")：字体不跟随语言时这份 ttf 没有 CJK 字形，
+            // 硬上译文难度名只会显示成方块 → 回退 Difficulty.list 里的英文原名。
+            songPart += ' - ' + Difficulty.getString(null, GameFont.followsLanguage());
         }
         textParts.push(songPart);
         
