@@ -89,13 +89,6 @@ class GraphicsData
         idleFps.minValue = 5; idleFps.maxValue = 60; idleFps.changeValue = 1;
         sub.add(idleFps);
 
-        var sub2 = cat.section('FPSCounter', 'FPS Counter');
-        sub2.add(new Option('FPS Counter', 'Show FPS counter', 'showFPS', BOOL));
-        sub2.add(new Option('Show OS', 'Show operating system in FPS Counter', 'showOS', BOOL));
-        sub2.add(new Option('Show API', 'Show graphics API in FPS Counter', 'showApi', BOOL));
-        sub2.add(new Option('Show TPS', 'Show ticks per second in FPS Counter', 'showTPS', BOOL));
-        sub2.add(new Option('Show Memory Peak', 'Show peak memory usage in FPS Counter', 'showMEMPeak', BOOL));
-
         // 首次构建时同步一次，并确保初始状态被应用
         _syncResolutionOptions();
 

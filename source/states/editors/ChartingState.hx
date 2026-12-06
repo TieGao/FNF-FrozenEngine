@@ -151,6 +151,15 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 	var chartMinimap:ChartMinimap;
 	var notePreviewStrip:FlxSprite;
 	var notePreviewEnabled:Bool = true;
+	/** 预览条只在谱面或选中变化时重建；换节不重建（它是全曲概览，与当前节无关） */
+	var previewStripDirty:Bool = true;
+	var previewStripCooldown:Float = 0;
+
+	// ---- 性能探针（F3 开关，默认关闭）：按阶段累计耗时，每 60 帧输出一次 ----
+	var profOn:Bool = false;
+	var profAcc:Map<String, Float> = new Map();
+	var profFrames:Int = 0;
+	var profT:Float = 0;
 	var overlappingNotes:Map<MetaNote, Bool> = new Map();
 	/** 拖拽缩略图前音频是否在播放：松手后只恢复本来就在播的情况 */
 	var minimapWasPlaying:Bool = false;
@@ -537,6 +546,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			"Left Bracket / Right Bracket - Change Song Playback Rate",
 			"ALT + Left Bracket / Right Bracket - Reset Song Playback Rate",
 			#end
+			"G - Switch Right Panel Tab",
 			"",
 			"Ctrl + Z - Undo",
 			"Ctrl + Y - Redo",
@@ -832,6 +842,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 	var lastBeatHit:Int = 0;
 	override function update(elapsed:Float)
 	{
+		if(profOn) profT = haxe.Timer.stamp();
 		if(!fileDialog.completed)
 		{
 			lastFocus = PsychUIInputText.focusOn;
@@ -940,6 +951,18 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 				{
 					var vis:Bool = !fullTipText.visible;
 					tipBg.visible = tipBg.active = fullTipText.visible = fullTipText.active = vis;
+				}
+				else if(FlxG.keys.justPressed.F3)
+				{
+					profOn = !profOn;
+					profAcc.clear();
+					profFrames = 0;
+					showOutput('Perf probe: ' + (profOn ? 'ON (F3 to stop)' : 'OFF'));
+				}
+				else if(FlxG.keys.justPressed.G)
+				{
+					// G：循环切右上角大分类页签（原来这个键在编辑器里是空的）
+					cycleMainBoxTab();
 				}
 
 				var goingBack:Bool = false;
@@ -1123,6 +1146,19 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		}
 
 		super.update(elapsed);
+		if(profOn)
+		{
+			profAcc.set('ui', (profAcc.get('ui') ?? 0) + (haxe.Timer.stamp() - profT) * 1000);
+			profT = haxe.Timer.stamp();
+		}
+
+		// 预览条：谱面或选中变化后最多 0.15 秒重建一次，拖动时不会每帧重扫全谱
+		previewStripCooldown -= elapsed;
+		if(previewStripDirty && previewStripCooldown <= 0)
+		{
+			previewStripCooldown = 0.15;
+			updateNotePreviewStrip();
+		}
 		
 		if(songFinished)
 		{
@@ -1706,6 +1742,32 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		outputTxt.visible = (outputAlpha > 0);
 		FlxG.camera.scroll.y = scrollY;
 		lastFocus = PsychUIInputText.focusOn;
+		if(profOn) profAcc.set('rest', (profAcc.get('rest') ?? 0) + (haxe.Timer.stamp() - profT) * 1000);
+	}
+
+	override function draw()
+	{
+		if(!profOn)
+		{
+			super.draw();
+			return;
+		}
+
+		var t:Float = haxe.Timer.stamp();
+		super.draw();
+		profAcc.set('draw', (profAcc.get('draw') ?? 0) + (haxe.Timer.stamp() - t) * 1000);
+
+		profFrames++;
+		if(profFrames >= 60)
+		{
+			var parts:Array<String> = [];
+			for(k in profAcc.keys())
+				parts.push('$k=${Math.round(profAcc.get(k) / profFrames * 100) / 100}');
+			var fps:Int = (FlxG.elapsed > 0) ? Std.int(1 / FlxG.elapsed) : 0;
+			trace('[prof] fps=$fps ' + parts.join('ms ') + 'ms');
+			profAcc.clear();
+			profFrames = 0;
+		}
 	}
 
 	function moveSelectedNotes(noteData:Int = 0, lastY:Float) //This turns selected notes into moving notes
@@ -1811,39 +1873,56 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 	/** 给缩略图提供每个 section 的数据：时间用 cachedSectionTimes，note 数现场从 notes[] 按轨道统计 */
 	function buildMinimapSections():Array<ChartMinimapSection>
 	{
-		var out:Array<ChartMinimapSection> = [];
-		if(PlayState.SONG == null || PlayState.SONG.notes == null || cachedSectionTimes == null) return out;
+		if(PlayState.SONG == null || PlayState.SONG.notes == null || cachedSectionTimes == null) return [];
 
+		var secCount:Int = PlayState.SONG.notes.length;
 		var songLen:Float = (FlxG.sound.music != null && FlxG.sound.music.length > 0) ? FlxG.sound.music.length : 0;
-		for (i in 0...PlayState.SONG.notes.length)
+
+		// 复用上一轮的对象：这个函数每 0.4 秒跑一次，长曲目重建整首歌的节数据会持续制造垃圾
+		var out:Array<ChartMinimapSection> = (chartMinimap != null) ? chartMinimap.sections : null;
+		if(out == null) out = [];
+		while(out.length > secCount) out.pop();
+		while(out.length < secCount) out.push({time: 0, endTime: 0, bpm: 0, noteCount: 0, sideNotes: [for (p in 0...GRID_PLAYERS) 0]});
+
+		for (i in 0...secCount)
 		{
 			var st:Null<Float> = cast cachedSectionTimes[i];
-			if(st == null) break;
+			if(st == null)
+			{
+				out.resize(i);
+				return out;
+			}
 			var et:Float = (i + 1 < cachedSectionTimes.length) ? cachedSectionTimes[i + 1] : Math.max(songLen, st + 1);
-			var bpm:Float = (i < cachedSectionBPMs.length) ? cachedSectionBPMs[i] : PlayState.SONG.bpm;
-			out.push({time: st, endTime: et, bpm: bpm, noteCount: 0, sideNotes: [for (p in 0...GRID_PLAYERS) 0]});
+			var sec:ChartMinimapSection = out[i];
+			sec.time = st;
+			sec.endTime = et;
+			sec.bpm = (i < cachedSectionBPMs.length) ? cachedSectionBPMs[i] : PlayState.SONG.bpm;
+			sec.noteCount = 0;
+			if(sec.sideNotes.length != GRID_PLAYERS)
+				sec.sideNotes = [for (p in 0...GRID_PLAYERS) 0];
+			else
+				for (p in 0...GRID_PLAYERS) sec.sideNotes[p] = 0;
 		}
 		if(out.length == 0) return out;
 
-		// 现场编辑的真数据源是 notes[]（MetaNote）：按时间归节，按 songData[1] / 每轨轨道数 归轨道
+		// notes[] 已按 strumTime 排序：递增指针扫一遍即可 O(N + S)，不再对每个 note 从第 0 节找
 		var cols:Int = GRID_COLUMNS_PER_PLAYER;
+		var last:Int = out.length - 1;
+		var j:Int = 0;
 		for (note in notes)
 		{
 			if(note == null || note.isEvent) continue;
 			var t:Float = note.strumTime;
+			// 拖动中的 note 可能暂时乱序，允许指针回退，避免统计错节
+			while(j > 0 && t < out[j].time) j--;
+			while(j < last && t >= out[j].endTime) j++;
+
 			var side:Int = Std.int(note.songData[1] / cols);
 			if(side < 0) side = 0;
 			else if(side >= GRID_PLAYERS) side = GRID_PLAYERS - 1;
 
-			for (j in 0...out.length)
-			{
-				if(t < out[j].endTime || j == out.length - 1)
-				{
-					out[j].noteCount++;
-					out[j].sideNotes[side]++;
-					break;
-				}
-			}
+			out[j].noteCount++;
+			out[j].sideNotes[side]++;
 		}
 		return out;
 	}
@@ -1955,7 +2034,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			value2InputText.text = '';
 		}
 		forceDataUpdate = true;
-		updateNotePreviewStrip();
+		previewStripDirty = true;
 	}
 
 	function updateSelectedEventText()
@@ -2489,6 +2568,52 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		if(opponentVocals != null) opponentVocals.volume = EditorAudioState.effectiveVolume(EditorAudioState.CH_OPPONENT);
 	}
 
+	/**
+	 * 从预览（EditorPlayState）回到编辑器时把人声接回来。
+	 *
+	 * 预览借用的就是编辑器这组 FlxSound，它会改 volume / play / time；更要命的是
+	 * FlxSound.startSound() 在 Sound.play() 返回 null（OpenFL 活跃声道打满）时会把 exists 置 false，
+	 * 之后该对象所有 play() 都直接早退 —— 症状就是「从预览回来只剩伴奏，得重开编辑器或点 Reload Audio」。
+	 * 所以除了还原音量，还要把死掉的 FlxSound 复活，并把时间对回音乐。
+	 */
+	function restoreVocalsAfterPreview():Void
+	{
+		updateAudioVolume();
+		if(FlxG.sound.music == null) return;
+
+		// 预览退出时 endSong() 已经把两边时间写成同一个值；这里只在音乐没在播时再对一次，
+		// 免得从别的子状态（缩略图设置之类）回来时把正在播的人声重启一遍
+		if(!FlxG.sound.music.playing)
+			vocals.time = opponentVocals.time = FlxG.sound.music.time;
+
+		reviveVocals(vocals, 1);
+		reviveVocals(opponentVocals, 2);
+
+		setPitch();
+		updateAudioVolume();
+	}
+
+	/** exists=false 的 FlxSound 只能重新 load / init 才能再播（play() 会直接早退） */
+	function reviveVocals(snd:FlxSound, playerIndex:Int):Void
+	{
+		if(snd == null || snd.exists) return;
+
+		// 优先按角色 postfix 重新取一次：_sound 可能已经被资源释放 dispose 掉，光 init 救不回来
+		if(PlayState.SONG.needsVoices)
+		{
+			var postfix:String = (playerIndex == 1) ? characterData.vocalsP1 : characterData.vocalsP2;
+			if(postfix == null || postfix.length < 1) postfix = (playerIndex == 1) ? 'Player' : 'Opponent';
+			var sound:Sound = Paths.voices(PlayState.SONG.song, postfix);
+			if(sound != null)
+			{
+				snd.load(sound);
+				return;
+			}
+		}
+
+		@:privateAccess snd.init(false, false, null);
+	}
+
 	var playbackRate:Float = 1;
 	function setPitch(?value:Null<Float>)
 	{
@@ -2534,6 +2659,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 
 	function reloadNotes()
 	{
+		var reloadStart:Float = haxe.Timer.stamp();
 		mergeExternalEvents(PlayState.SONG);
 		selectedNotes = [];
 		for (note in notes) if(note != null) note.destroy();
@@ -2558,6 +2684,8 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 
 		trace('Note count: ${notes.length}');
 		trace('Events count: ${events.length}');
+		trace('Notes built in ${Std.int((haxe.Timer.stamp() - reloadStart) * 1000)}ms');
+		previewStripDirty = true;
 		loadSection();
 	}
 
@@ -2783,6 +2911,35 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		updateWaveform();
 	}
 
+	/** notes[] 始终按 strumTime 排序（所有增删改点末尾都会 sort）：二分找第一个 >= time 的下标 */
+	function lowerBoundNoteIndex(time:Float):Int
+	{
+		var lo:Int = 0;
+		var hi:Int = notes.length;
+		while(lo < hi)
+		{
+			var mid:Int = (lo + hi) >> 1;
+			var n:MetaNote = notes[mid];
+			if(n != null && n.strumTime < time) lo = mid + 1;
+			else hi = mid;
+		}
+		return lo;
+	}
+
+	function lowerBoundEventIndex(time:Float):Int
+	{
+		var lo:Int = 0;
+		var hi:Int = events.length;
+		while(lo < hi)
+		{
+			var mid:Int = (lo + hi) >> 1;
+			var e:EventMetaNote = events[mid];
+			if(e != null && e.strumTime < time) lo = mid + 1;
+			else hi = mid;
+		}
+		return lo;
+	}
+
 	function softReloadNotes(onlyCurrent:Bool = false)
 	{
 		if(!onlyCurrent) behindRenderedNotes.clear();
@@ -2790,74 +2947,75 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 
 		var minTime:Float = getMinNoteTime(curSec);
 		var maxTime:Float = getMaxNoteTime(curSec);
-		function curSecFilter(note:MetaNote)
-		{
-			return (note.strumTime >= minTime && note.strumTime < maxTime);
-		}
 
-		var firstNote:Bool = false;
-		var firstEvent:Bool = false;
-		sectionFirstNoteID = 0;
-		sectionFirstEventID = 0;
-		for (num => note in notes)
+		// 二分出本节区间，避免每次换节都扫全谱
+		var start:Int = lowerBoundNoteIndex(minTime);
+		var end:Int = lowerBoundNoteIndex(maxTime);
+		sectionFirstNoteID = start;
+
+		for (i in start...end)
 		{
-			if(note != null && curSecFilter(note))
-			{
-				if(!firstNote) sectionFirstNoteID = num;
-				curRenderedNotes.add(note);
-				note.alpha = (note.strumTime >= Conductor.songPosition) ? 1 : 0.6;
-				if(note.hasSustain) note.updateSustainToZoom(cachedSectionCrochets[curSec] / 4, curZoom);
-			}
+			var note:MetaNote = notes[i];
+			if(note == null) continue;
+
+			curRenderedNotes.add(note);
+			note.alpha = (note.strumTime >= Conductor.songPosition) ? 1 : 0.6;
+			if(note.hasSustain) note.updateSustainToZoom(cachedSectionCrochets[curSec] / 4, curZoom);
 		}
 
 		if(SHOW_EVENT_COLUMN)
 		{
-			for (num => event in events)
+			var evStart:Int = lowerBoundEventIndex(minTime);
+			var evEnd:Int = lowerBoundEventIndex(maxTime);
+			sectionFirstEventID = evStart;
+
+			for (i in evStart...evEnd)
 			{
-				if(event != null && curSecFilter(event))
-				{
-					if(!firstEvent) sectionFirstEventID = num;
-					curRenderedNotes.add(event);
-					event.alpha = (event.strumTime >= Conductor.songPosition) ? 1 : 0.6;
-					event.eventText.visible = true;
-				}
+				var event:EventMetaNote = events[i];
+				if(event == null) continue;
+
+				curRenderedNotes.add(event);
+				event.alpha = (event.strumTime >= Conductor.songPosition) ? 1 : 0.6;
+				event.eventText.visible = true;
 			}
 		}
 
 		if(!onlyCurrent)
 		{
-			if(showPreviousSection || showNextSection)
-			{
-				var prevMinTime:Float = getMinNoteTime(curSec-1);
-				var prevMaxTime:Float = getMaxNoteTime(curSec-1);
-				var nextMinTime:Float = getMinNoteTime(curSec+1);
-				var nextMaxTime:Float = getMaxNoteTime(curSec+1);
-				function otherSecFilter(note:MetaNote)
-				{
-					return (prevGridBg.visible && (note.strumTime >= prevMinTime && note.strumTime < prevMaxTime)) ||
-						(nextGridBg.visible && (note.strumTime >= nextMinTime && note.strumTime < nextMaxTime));
-				}
-	
-				for(note in notes.filter(otherSecFilter))
-				{
-					behindRenderedNotes.add(note);
-					note.alpha = 0.4;
-					if(note.hasSustain) note.updateSustainToZoom(cachedSectionCrochets[curSec] / 4, curZoom);
-				}
-
-				if(SHOW_EVENT_COLUMN)
-				{
-					for(event in events.filter(otherSecFilter))
-					{
-						behindRenderedNotes.add(event);
-						event.alpha = 0.4;
-						event.eventText.visible = false;
-					}
-				}
-			}
+			if(prevGridBg.visible) addBehindRange(getMinNoteTime(curSec - 1), getMaxNoteTime(curSec - 1));
+			if(nextGridBg.visible) addBehindRange(getMinNoteTime(curSec + 1), getMaxNoteTime(curSec + 1));
 		}
-		if(!onlyCurrent) updateNotePreviewStrip();
 		refreshMidiPreview();
+	}
+
+	/** 把 [minTime, maxTime) 里的 note / 事件挂到上一节、下一节的半透明层 */
+	function addBehindRange(minTime:Float, maxTime:Float):Void
+	{
+		var start:Int = lowerBoundNoteIndex(minTime);
+		var end:Int = lowerBoundNoteIndex(maxTime);
+		for (i in start...end)
+		{
+			var note:MetaNote = notes[i];
+			if(note == null) continue;
+
+			behindRenderedNotes.add(note);
+			note.alpha = 0.4;
+			if(note.hasSustain) note.updateSustainToZoom(cachedSectionCrochets[curSec] / 4, curZoom);
+		}
+
+		if(!SHOW_EVENT_COLUMN) return;
+
+		var evStart:Int = lowerBoundEventIndex(minTime);
+		var evEnd:Int = lowerBoundEventIndex(maxTime);
+		for (i in evStart...evEnd)
+		{
+			var event:EventMetaNote = events[i];
+			if(event == null) continue;
+
+			behindRenderedNotes.add(event);
+			event.alpha = 0.4;
+			event.eventText.visible = false;
+		}
 	}
 
 	function getMinNoteTime(sec:Int)
@@ -5608,6 +5766,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		Reflect.setField(PlayState.SONG, 'mania', maniaValue);
 		Reflect.setField(PlayState.SONG, 'keyCount', GRID_COLUMNS_PER_PLAYER);
 		Reflect.setField(PlayState.SONG, 'keycount', GRID_COLUMNS_PER_PLAYER);
+		previewStripDirty = true;
 	}
 
 	function saveChart(canQuickSave:Bool = true, legacy:Bool = false)
@@ -5817,6 +5976,18 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		}
 	}
 
+	/** G 键：按顺序循环切 mainBox（右上角大分类）的页签 */
+	function cycleMainBoxTab():Void
+	{
+		if(mainBox == null || mainBox.tabs.length < 1) return;
+
+		// 收起状态先展开，否则切了页签也看不到内容
+		if(mainBox.isMinimized) mainBox.isMinimized = false;
+		mainBox.selectedIndex = (mainBox.selectedIndex + 1) % mainBox.tabs.length;
+		// 页签高亮只在鼠标移动/按下时刷新，键盘切换要手动催一次
+		mainBox.forceCheckNext = true;
+	}
+
 	function updateUpperBoxBg()
 	{
 		if(upperBox.selectedTab != null)
@@ -5870,7 +6041,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		upperBox.isMinimized = true;
 		upperBox.visible = mainBox.visible = infoBox.visible = true;
 		upperBox.bg.visible = false;
-		updateAudioVolume();
+		restoreVocalsAfterPreview();
 	}
 
 	override function destroy()
@@ -5883,6 +6054,19 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 
 		MetaNote.noteTypeTexts = [];
 		fileDialog.destroy();
+
+		// 这两条是手动 add 进 FlxG.sound.list 的（不是 state 的成员），不摘掉就每进一次编辑器多两条，
+		// Sound 也会被 currentTrackedSounds 一直钉着
+		if(vocals != null)
+		{
+			FlxG.sound.list.remove(vocals);
+			vocals.destroy();
+		}
+		if(opponentVocals != null)
+		{
+			FlxG.sound.list.remove(opponentVocals);
+			opponentVocals.destroy();
+		}
 		super.destroy();
 	}
 
@@ -6726,6 +6910,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 	var currentUndo:Int = 0;
 	function addUndoAction(action:UndoAction, data:Dynamic)
 	{
+		previewStripDirty = true;
 		function destroyFromArr(arr:Array<MetaNote>)
 		{
 			if(arr == null || arr.length < 1) return;
@@ -6789,6 +6974,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		showOutput('Undo #${currentUndo+1}: ${action.action}');
 		FlxG.sound.play(Paths.sound('scrollMenu'), 0.4);
 		currentUndo++;
+		previewStripDirty = true;
 	}
 	function redo()
 	{
@@ -6821,6 +7007,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		}
 		showOutput('Redo #${currentUndo+1}: ${action.action}');
 		FlxG.sound.play(Paths.sound('scrollMenu'), 0.4);
+		previewStripDirty = true;
 	}
 
 	function actionPushNotes(dataNotes:Array<MetaNote>, dataEvents:Array<EventMetaNote>)
@@ -6914,6 +7101,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 	// 检测重叠音符并按时间轴画成细条：选中=黄，重叠=暗红，其它=灰白
 	function updateNotePreviewStrip()
 	{
+		previewStripDirty = false;
 		if(!notePreviewEnabled)
 		{
 			notePreviewStrip.visible = false;
@@ -6948,9 +7136,9 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			if(!lanes.exists(lane)) lanes.set(lane, []);
 			lanes.get(lane).push(note);
 		}
+		// notes[] 已按 strumTime 排序，分组后每个 lane 天然有序，不用再排一次
 		for(laneNotes in lanes)
 		{
-			laneNotes.sort(PlayState.sortByTime);
 			for(i in 0...laneNotes.length)
 			{
 				var a:MetaNote = laneNotes[i];
@@ -6970,15 +7158,23 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			}
 		}
 
+		// selectedNotes.contains 是 O(S)：全选时每个 note 都扫一遍会退化成 O(N*S)
+		var selectedSet:Map<MetaNote, Bool> = new Map();
+		for(n in selectedNotes) if(n != null) selectedSet.set(n, true);
+
+		var px = notePreviewStrip.pixels;
+		var rect:Rectangle = new Rectangle(0, 0, 1, stripH);
 		for(note in notes)
 		{
 			if(note == null || note.isEvent) continue;
-			var x:Int = Std.int(FlxMath.bound(note.strumTime / lastTime, 0, 1) * (stripW - 1));
+			rect.x = Std.int(FlxMath.bound(note.strumTime / lastTime, 0, 1) * (stripW - 1));
 			var c:Int = 0xFF9E9E9E;
 			if(overlappingNotes.exists(note)) c = 0xFF8B0000;
-			if(selectedNotes.contains(note)) c = 0xFFFFFF00;
-			notePreviewStrip.pixels.fillRect(new Rectangle(x, 0, 1, stripH), c);
+			if(selectedSet.exists(note)) c = 0xFFFFFF00;
+			px.fillRect(rect, c);
 		}
+		// 逐像素改完一次性回写，触发一次纹理上传
+		notePreviewStrip.pixels = px;
 	}
 
 	/** 读回三条波形的开关/颜色。旧存档只有一个总开关 + 目标单选，这里迁移成对应的一条。 */
@@ -7094,7 +7290,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 	function sampleWaveform(t:WaveformTarget):Array<Array<Array<Float>>>
 	{
 		if(curSec < 0 || curSec + 1 >= cachedSectionTimes.length) return [[[0], [0]], [[0], [0]]];
-		var key:String = t + '|' + curSec + '|' + audioGeneration;
+		var key:String = t + '|' + curSec + '|' + audioGeneration + '|' + Std.int(gridBg.height);
 		var cached:Array<Array<Array<Float>>> = waveformCache.get(key);
 		if(cached != null) return cached;
 

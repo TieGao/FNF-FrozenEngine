@@ -110,6 +110,14 @@ class MetaNote extends Note
 
 	override function draw()
 	{
+		// 视口剔除：高 zoom 下一个 section 有几千像素高，屏幕外的 note 不必走完整绘制流程
+		if(camera != null)
+		{
+			var viewTop:Float = camera.scroll.y;
+			var viewBottom:Float = viewTop + camera.height / camera.zoom;
+			if(y + height < viewTop || y > viewBottom) return;
+		}
+
 		if(sustainSprite != null && sustainSprite.exists && sustainSprite.visible && sustainLength > 0)
 		{
 			sustainSprite.x = this.x + this.width/2 - sustainSprite.width/2;

@@ -238,6 +238,13 @@ class FPSCounter extends TextField
 		{
 			lines.push(infoParts.join(' | '));
 		}
+
+		// 第四行：当前 state / 子状态（调试用，排查"现在卡在哪个界面"）
+		if (ClientPrefs.data.showState)
+		{
+			var stateName = getCurrentStateName();
+			if (stateName != null) lines.push('State: $stateName');
+		}
 		
 		text = lines.join('\n');
 		
@@ -251,6 +258,28 @@ class FPSCounter extends TextField
 		var currentMem = memoryMegas;
 		if (currentMem > peakMemoryMegas)
 			peakMemoryMegas = currentMem;
+	}
+
+	/**
+		当前 FlxState（有子状态时带上子状态）的短类名，如 `PlayState` / `PlayState > PauseSubState`
+	**/
+	private function getCurrentStateName():String
+	{
+		var state = FlxG.state;
+		if (state == null) return null;
+
+		var name = shortClassName(state);
+		var sub = state.subState;
+		if (sub != null) name += ' > ' + shortClassName(sub);
+		return name;
+	}
+
+	private inline function shortClassName(obj:Dynamic):String
+	{
+		var full = Type.getClassName(Type.getClass(obj));
+		if (full == null) return 'Unknown';
+		var dot = full.lastIndexOf('.');
+		return dot >= 0 ? full.substr(dot + 1) : full;
 	}
 
 	var deltaTimeout:Float = 0.0;

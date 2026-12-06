@@ -3,6 +3,8 @@ package states.editors.content;
 import flixel.util.FlxSave;
 import flixel.util.FlxStringUtil;
 
+import flash.geom.Rectangle;
+
 import options.Option;
 import options.Option.OptionType;
 import options.Win8CharmSettings;
@@ -86,11 +88,15 @@ class ChartMinimap extends FlxSpriteGroup
 	var bgSprite:FlxSprite;
 	/** 白色拖拽手柄：贴在条朝屏幕边缘那侧的外面（竖条右外 / 横条下外），按住可整体挪位置 */
 	var handle:FlxSprite;
-	var cells:Array<FlxSprite> = [];
+	/**
+	 * 密度图：整条色块 + section 分割线画在一张位图上。
+	 * 长曲目一节一个 FlxSprite 会有上千个绘制对象，这里合并成一次 draw。
+	 */
+	var densitySprite:FlxSprite;
+	var densityW:Int = 0;
+	var densityH:Int = 0;
 	/** 色块在厚度方向切几段 = 轨道数（由 sections[].sideNotes 推导，最少 1） */
 	var sideCount:Int = 1;
-	/** section 边界的分割线池（数量 = section 数 - 1） */
-	var dividers:Array<FlxSprite> = [];
 	var playhead:FlxSprite;
 	var gear:FlxSprite;
 	var tooltip:FlxText;
@@ -198,6 +204,12 @@ class ChartMinimap extends FlxSpriteGroup
 		dividerLayer = new FlxSpriteGroup();
 		frontLayer = new FlxSpriteGroup();
 		trackLayer.add(bgSprite);
+
+		densitySprite = new FlxSprite();
+		densitySprite.makeGraphic(1, 1, 0x00000000, true);
+		densitySprite.active = false;
+		trackLayer.add(densitySprite);
+
 		frontLayer.add(handle);
 		frontLayer.add(playhead);
 		frontLayer.add(gear);
@@ -271,6 +283,8 @@ class ChartMinimap extends FlxSpriteGroup
 		bgSprite.scale.set(barW, barH);
 		bgSprite.updateHitbox();
 
+		if (densitySprite != null) densitySprite.setPosition(barX, barY);
+
 		// 白色手柄：竖条贴右缘外侧、横条贴下缘外侧，即朝屏幕边缘那一边 ——
 		// 条内厚度方向按轨道分段（低端=P1），放条内必压某段色块，挪出去就都不遮
 		if (s.vertical)
@@ -305,15 +319,15 @@ class ChartMinimap extends FlxSpriteGroup
 	function rebuildCells():Void
 	{
 		sideCount = computeSideCount();
-		syncPools();
+		resizeDensityBitmap();
 
 		if (getTotalLength() <= 0)
 		{
-			for (cell in cells) if (cell.visible) cell.visible = false;
-			for (div in dividers) if (div.visible) div.visible = false;
+			if (densitySprite != null) densitySprite.visible = false;
 			return;
 		}
 
+		densitySprite.visible = true;
 		clampViewStart();
 		renderCells();
 	}
@@ -327,60 +341,48 @@ class ChartMinimap extends FlxSpriteGroup
 		return n;
 	}
 
-	/** 色块 / 分割线池：够用就复用，不够补，多了删 */
-	function syncPools():Void
+	/** 密度位图尺寸跟条本体一致；窗口缩放 / 设置变化时重建一次 */
+	function resizeDensityBitmap():Void
 	{
-		var want:Int = sections.length * ((sideCount > 0) ? sideCount : 1);
-		while (cells.length < want)
-		{
-			var cell:FlxSprite = new FlxSprite();
-			cell.makeGraphic(1, 1, FlxColor.WHITE);
-			cell.scrollFactor.set(0, 0);
-			cells.push(cell);
-			trackLayer.add(cell);
-		}
-		while (cells.length > want)
-		{
-			var cell:FlxSprite = cells.pop();
-			if (cell != null) { trackLayer.remove(cell); cell.destroy(); }
-		}
+		if (densitySprite == null) return;
 
-		// 分割线：section 数 - 1 条（第一条前面就是条的起边，不用画）
-		var dividerCount:Int = (sections.length > 1) ? sections.length - 1 : 0;
-		while (dividers.length < dividerCount)
+		var w:Int = Std.int(Math.max(1, barW));
+		var h:Int = Std.int(Math.max(1, barH));
+		densitySprite.setPosition(barX, barY);
+		if (densityW != w || densityH != h)
 		{
-			var div:FlxSprite = new FlxSprite();
-			div.makeGraphic(1, 1, DIVIDER_COLOR);
-			div.scrollFactor.set(0, 0);
-			dividers.push(div);
-			dividerLayer.add(div);
-		}
-		while (dividers.length > dividerCount)
-		{
-			var div:FlxSprite = dividers.pop();
-			if (div != null) { dividerLayer.remove(div); div.destroy(); }
+			densityW = w;
+			densityH = h;
+			densitySprite.makeGraphic(w, h, 0x00000000, true);
+			needRender = true;
 		}
 	}
 
 	/**
 	 * 只重画、不动池。窗口外的节直接隐藏；可见节很少时这一步很便宜。
 	 */
+	/** 把整条色块 + 分割线画进 densitySprite 的位图：一次 draw 代替上千个 sprite */
 	function renderCells():Void
 	{
+		if (densitySprite == null) return;
+
 		var vertical:Bool = ChartMinimapSettings.vertical;
-		var len:Float = vertical ? barH : barW;
-		var thick:Float = vertical ? barW : barH;
+		var bmpW:Int = densityW;
+		var bmpH:Int = densityH;
+		// 竖条：长度沿 Y、厚度沿 X；横条反之
+		var len:Float = vertical ? bmpH : bmpW;
+		var thick:Float = vertical ? bmpW : bmpH;
 		var sides:Int = (sideCount > 0) ? sideCount : 1;
 
+		var px = densitySprite.pixels;
+		px.fillRect(new Rectangle(0, 0, bmpW, bmpH), 0x00000000);
 		if (len <= 2 || thick <= 1 || viewSpan <= 0)
 		{
-			for (cell in cells) if (cell.visible) cell.visible = false;
-			for (div in dividers) if (div.visible) div.visible = false;
+			densitySprite.pixels = px;
 			return;
 		}
 
-		// 先全隐藏分割线：窗口滚动后旧线不会留在外面
-		for (div in dividers) if (div.visible) div.visible = false;
+		var rect:Rectangle = new Rectangle(0, 0, 0, 0);
 		var lastDividerPx:Float = -1;
 
 		for (i in 0...sections.length)
@@ -390,76 +392,42 @@ class ChartMinimap extends FlxSpriteGroup
 
 			var rawStart:Float = (sec.time - viewStart) / viewSpan * len;
 			var rawEnd:Float = (sec.endTime - viewStart) / viewSpan * len;
-			var inWindow:Bool = !(rawEnd <= 0 || rawStart >= len);
+			if (rawEnd <= 0 || rawStart >= len) continue;
 
-			var startPx:Float = 0;
-			var span:Float = 0;
-			if (inWindow)
-			{
-				var startT = Math.floor(FlxMath.bound(rawStart, 0, len));
-				var endT = Math.ceil(FlxMath.bound(rawEnd, 0, len));
-				// 钳在条内，否则最后几节会画到条外面
-				startPx = Math.min(startT, Math.max(0, len - 2));
-				span = Math.min(Math.max(2, endT - startT), len - startPx);
-			}
+			var startT:Float = Math.floor(FlxMath.bound(rawStart, 0, len));
+			var endT:Float = Math.ceil(FlxMath.bound(rawEnd, 0, len));
+			// 钳在条内，否则最后几节会画到条外面
+			var startPx:Float = Math.min(startT, Math.max(0, len - 2));
+			var span:Float = Math.min(Math.max(2, endT - startT), len - startPx);
 
 			// 厚度方向按轨道数均分，第 0 段在厚度轴低端（竖条=左、横条=上），与编辑器左侧 player1 对齐
 			for (s in 0...sides)
 			{
-				var idx:Int = i * sides + s;
-				// 轨道数刚变、池还没重建时先跳过这一帧（0.4s 内会自己补上）
-				if (idx >= cells.length) break;
-				var cell = cells[idx];
-
-				if (!inWindow)
-				{
-					if (cell.visible) cell.visible = false;
-					continue;
-				}
-
 				var bandStart:Float = thick * s / sides;
 				var bandEnd:Float = thick * (s + 1) / sides;
 				// 段够宽时留 1px 缝：轨道分界靠底板暗色露出来，比画线省事
 				if (bandEnd - bandStart >= 6) bandEnd -= 1;
 
-				cell.visible = true;
 				if (vertical)
-				{
-					cell.setPosition(barX + bandStart, barY + startPx);
-					cell.scale.set(bandEnd - bandStart, span);
-				}
+					rect.setTo(bandStart, startPx, bandEnd - bandStart, span);
 				else
-				{
-					cell.setPosition(barX + startPx, barY + bandStart);
-					cell.scale.set(span, bandEnd - bandStart);
-				}
-				cell.updateHitbox();
-				cell.color = sideTierColor(sec, s, dur);
+					rect.setTo(startPx, bandStart, span, bandEnd - bandStart);
+				px.fillRect(rect, sideTierColor(sec, s, dur));
 			}
 
 			// 分割线压在本节起点上；节太密（不足 3px）就不画，否则整条糊成一片
-			var px:Float = dur / viewSpan * len;
-			if (i > 0 && inWindow && px >= DIVIDER_MIN_SECTION_PX && startPx >= 1 && startPx <= len - 1 && startPx != lastDividerPx)
+			var pxLen:Float = dur / viewSpan * len;
+			if (i > 0 && pxLen >= DIVIDER_MIN_SECTION_PX && startPx >= 1 && startPx <= len - 1 && startPx != lastDividerPx)
 			{
-				var div = dividers[i - 1];
-				if (div != null)
-				{
-					div.visible = true;
-					if (vertical)
-					{
-						div.setPosition(barX, barY + startPx);
-						div.scale.set(barW, 1);
-					}
-					else
-					{
-						div.setPosition(barX + startPx, barY);
-						div.scale.set(1, barH);
-					}
-					div.updateHitbox();
-					lastDividerPx = startPx;
-				}
+				if (vertical)
+					rect.setTo(0, startPx, thick, 1);
+				else
+					rect.setTo(startPx, 0, 1, thick);
+				px.fillRect(rect, DIVIDER_COLOR);
+				lastDividerPx = startPx;
 			}
 		}
+		densitySprite.pixels = px;
 	}
 
 	function getTotalLength():Float

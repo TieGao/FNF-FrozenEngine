@@ -66,8 +66,12 @@ class ChartingGridSprite extends FlxSprite
 		for (i in 1...Math.ceil(rows))
 		{
 			y += ChartingState.GRID_SIZE + spacing;
-			if(y - camera.scroll.y >= FlxG.height)
+			var screenY:Float = y - camera.scroll.y;
+			if(screenY >= FlxG.height)
 				break;
+			// 已滚过屏幕的行不再重画：高 zoom 时一个 section 有几百行，全画会白烧 draw call
+			if(screenY <= -(ChartingState.GRID_SIZE + spacing))
+				continue;
 
 			animation.play((i % 2 == 1) ? 'odd' : 'even', true);
 			scale.y = ChartingState.GRID_SIZE * Math.min(1, rows - i);
