@@ -2,7 +2,12 @@ package objects;
 
 #if funkin.vis
 import funkin.vis.dsp.SpectralAnalyzer;
+#if funkin_vis_v2_bar
+import funkin.vis.dsp.Bar;
+#else
 import funkin.vis.dsp.SpectralAnalyzer.Bar;
+#end
+import backend.AudioVisSupport;
 #end
 
 class AudioDisplay extends FlxSpriteGroup
@@ -40,14 +45,12 @@ class AudioDisplay extends FlxSpriteGroup
 
 		_height = Height;
 		
-		@:privateAccess
 		if (snd != null)
 		{
 			#if funkin.vis
 			var quality:Int = ClientPrefs.data.relaxAudioDisplayQuality;
 			if (quality < 1) quality = 1;
-			analyzer = new SpectralAnalyzer(snd._channel.__audioSource, line, 1, 5);
-			analyzer.fftN = 256 * quality;
+			analyzer = AudioVisSupport.makeAnalyzer(snd, line, 1, 5, 256 * quality);
 			#end
 		}
 	}
@@ -112,8 +115,7 @@ class AudioDisplay extends FlxSpriteGroup
 			#if funkin.vis
 			var quality:Int = ClientPrefs.data.relaxAudioDisplayQuality;
 			if (quality < 1) quality = 1;
-			analyzer = new SpectralAnalyzer(snd._channel.__audioSource, line, 1, 5);
-			analyzer.fftN = 256 * quality;
+			analyzer = AudioVisSupport.makeAnalyzer(snd, line, 1, 5, 256 * quality);
 			stopUpdate = false;
 			#end
 		}
@@ -129,13 +131,11 @@ class AudioDisplay extends FlxSpriteGroup
 	function addAnalyzer(snd:FlxSound)
 	{
 		#if funkin.vis
-		@:privateAccess
 		if (snd != null && analyzer == null)
 		{
 			var quality:Int = ClientPrefs.data.relaxAudioDisplayQuality;
 			if (quality < 1) quality = 1;
-			analyzer = new SpectralAnalyzer(snd._channel.__audioSource, line, 1, 5);
-			analyzer.fftN = 256 * quality;
+			analyzer = AudioVisSupport.makeAnalyzer(snd, line, 1, 5, 256 * quality);
 		}
 		#end
 	}

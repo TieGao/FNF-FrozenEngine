@@ -284,7 +284,7 @@ class EditorPlayState extends MusicBeatSubstate
 		startingSong = false;
 		
 		// 使用新的 Flixel 6.2.0 API
-		var soundPath = Paths.inst(PlayState.SONG.song, true, Paths.currentChartCategory);
+		var soundPath = Paths.inst(PlayState.SONG.song, true, Paths.currentChartCategory, ClientPrefs.data.streamAudio && !Paths.audioVisNeeded);
 		if (soundPath != null) {
 			// 方法1: 使用 FlxSound.load()
 			inst = new FlxSound();
@@ -300,6 +300,9 @@ class EditorPlayState extends MusicBeatSubstate
 		}
 		
 		// 处理 vocals
+		// 人声就是编辑器那一组 FlxSound（openEditorPlayState 传进来的），generateSong() 为了倒计时静音
+		// 把它们归零了，这里必须和原版 104 一样抬回 1，否则预览从头到尾只有伴奏
+		vocals.volume = opponentVocals.volume = 1;
 		vocals.play();
 		opponentVocals.play();
 		vocals.time = startPos - Conductor.offset;
@@ -522,6 +525,10 @@ class EditorPlayState extends MusicBeatSubstate
 			finishTimer.destroy();
 
 		Conductor.songPosition = FlxG.sound.music.time = vocals.time = opponentVocals.time = startPos - Conductor.offset;
+
+		// 预览期间人声被压到 0（generateSong / noteMiss），退出前交还给编辑器的音量条
+		vocals.volume = EditorAudioState.effectiveVolume(EditorAudioState.CH_PLAYER);
+		opponentVocals.volume = EditorAudioState.effectiveVolume(EditorAudioState.CH_OPPONENT);
 		close();
 	}
 	

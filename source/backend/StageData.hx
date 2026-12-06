@@ -96,6 +96,10 @@ class StageData {
 	 */
 	public static function newStage(name:String):BaseStage
 	{
+		// 本舞台有没有挂 funkin.vis 的频谱分析器（AudioDisplay / ABotSpeaker）：有就不能流式音轨。
+		// 每次建场景先清零，由下面的 case 标——PlayState.generateSong() 在舞台建好之后才读它。
+		Paths.setAudioVisNeeded(false);
+
 		switch (name)
 		{
 			case 'stage': new StageWeek1(); 			//Week 1
@@ -107,20 +111,20 @@ class StageData {
 			case 'school': new School();				//Week 6 - Senpai, Roses
 			case 'schoolEvil': new SchoolEvil();		//Week 6 - Thorns
 			case 'tank': new Tank();					//Week 7 - Ugh, Guns, Stress
-			case 'phillyStreets': new PhillyStreets(); 	//Weekend 1 - Darnell, Lit Up, 2Hot
-			case 'phillyBlazin': new PhillyBlazin();	//Weekend 1 - Blazin
+			case 'phillyStreets': { Paths.setAudioVisNeeded(true); new PhillyStreets(); } 	//Weekend 1 - Darnell, Lit Up, 2Hot
+			case 'phillyBlazin': { Paths.setAudioVisNeeded(true); new PhillyBlazin(); }	//Weekend 1 - Blazin
 			#if STAGE_ERECT
 			case 'stage-erect': new StageErect();	//Week 1 Erect
-			case 'spooky-erect': new SpookyErect();	//Week 2 Erect
+			case 'spooky-erect': { Paths.setAudioVisNeeded(true); new SpookyErect(); }	//Week 2 Erect（ABot 由 nene 脚本挂）
 			case 'philly-erect': new PhillyErect();	//Week 3 Erect
 			case 'limo-erect': new LimoErect();		//Week 4 Erect
 			case 'mall-erect': new MallErect();		//Week 5 Erect
 			case 'school-erect': new SchoolErect();	//Week 6 Erect - Senpai, Roses
 			case 'schoolEvil-erect': new SchoolEvilErect();	//Week 6 Erect - Thorns
 			case 'tank-erect': new TankErect();		//Week 7 Erect - Ugh
-			case 'phillyStreets-erect': new PhillyStreetsErect();	//Weekend 1 Erect - Darnell
+			case 'phillyStreets-erect': { Paths.setAudioVisNeeded(true); new PhillyStreetsErect(); }	//Weekend 1 Erect - Darnell
 			#end
-			case 'audiostage': new AudioStage();
+			case 'audiostage': { Paths.setAudioVisNeeded(true); new AudioStage(); }
 		}
 		return null;
 	}

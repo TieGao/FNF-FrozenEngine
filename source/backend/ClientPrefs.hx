@@ -386,6 +386,13 @@ import states.TitleState;
 	/** 每次场景切换都做一次 full GC（+堆整理）：把已经释放的贴图真正还给系统，代价是切换时可能有几十毫秒停顿。 */
 	public var frequentGC:Bool = false;
 
+	/**
+	 * 歌曲音轨流式加载：边播边解码，长曲不再整轨 PCM 进内存（Inst+人声通常省 60~90MB/首）。
+	 * 只影响游玩 / Freeplay 试听 / 编辑器试玩；谱面编辑器波形仍走整解码（要读 buffer.data）。
+	 * lime 没有流式能力时自动退回整轨解码，开关也不显示。
+	 */
+	public var streamAudio:Bool = true;
+
 	public var songText:Bool = true;
 	public var songInfoTextSize:Float = 1.0;
 	
@@ -427,6 +434,7 @@ import states.TitleState;
 	public var showTPS:Bool = false;
 	public var showMEMPeak:Bool = false;
 	public var showApi:Bool = false;
+	public var showState:Bool = false; // show current state / sub state in fps counter
 
 	public var luatextantialiasing = true;
 	public var keLike:Bool = false;

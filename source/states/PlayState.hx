@@ -2019,6 +2019,9 @@ public function reloadCounterColors()
 
 	private function generateSong():Void
 	{
+		// 流式音轨：有 funkin.vis 分析器的舞台要整轨 PCM，这里按舞台一次性决定
+		var streamAudio:Bool = ClientPrefs.data.streamAudio && !Paths.audioVisNeeded;
+
 		// FlxG.log.add(ChartParser.parse());
 		// 皮肤解算结果按 (texture|postfix) 缓存了一整局：换歌前清掉，避免 noteTheme / 谱面
 		// arrowSkin 变了还命中旧结果（postfix 不变时键会撞）。
@@ -2045,10 +2048,10 @@ public function reloadCounterColors()
 		{
 			if (songData.needsVoices)
 			{
-				var playerVocals = Paths.voices(songData.song, (boyfriend.vocalsFile == null || boyfriend.vocalsFile.length < 1) ? 'Player' : boyfriend.vocalsFile, true, Paths.currentChartCategory);
-				vocals.load(playerVocals != null ? playerVocals : Paths.voices(songData.song, null, true, Paths.currentChartCategory));
+				var playerVocals = Paths.voices(songData.song, (boyfriend.vocalsFile == null || boyfriend.vocalsFile.length < 1) ? 'Player' : boyfriend.vocalsFile, true, Paths.currentChartCategory, streamAudio);
+				vocals.load(playerVocals != null ? playerVocals : Paths.voices(songData.song, null, true, Paths.currentChartCategory, streamAudio));
 				
-				var oppVocals = Paths.voices(songData.song, (dad.vocalsFile == null || dad.vocalsFile.length < 1) ? 'Opponent' : dad.vocalsFile, true, Paths.currentChartCategory);
+				var oppVocals = Paths.voices(songData.song, (dad.vocalsFile == null || dad.vocalsFile.length < 1) ? 'Opponent' : dad.vocalsFile, true, Paths.currentChartCategory, streamAudio);
 				if(oppVocals != null && oppVocals.length > 0) opponentVocals.load(oppVocals);
 			}
 		}
@@ -2064,7 +2067,7 @@ public function reloadCounterColors()
 		inst = new FlxSound();
 		try
 		{
-			inst.load(Paths.inst(songData.song, true, Paths.currentChartCategory));
+			inst.load(Paths.inst(songData.song, true, Paths.currentChartCategory, streamAudio));
 		}
 		catch (e:Dynamic) {}
 		FlxG.sound.list.add(inst);

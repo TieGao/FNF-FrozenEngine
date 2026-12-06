@@ -2,6 +2,12 @@ package states.stages.objects;
 
 #if funkin.vis
 import funkin.vis.dsp.SpectralAnalyzer;
+#if funkin_vis_v2_bar
+import funkin.vis.dsp.Bar;
+#else
+import funkin.vis.dsp.SpectralAnalyzer.Bar;
+#end
+import backend.AudioVisSupport;
 #end
 
 /**
@@ -210,20 +216,15 @@ class ABotSpeaker extends FlxSpriteGroup
 	#if funkin.vis
 	public function initAnalyzer()
 	{
-		@:privateAccess
-		analyzer = new SpectralAnalyzer(snd._channel.__audioSource, VIZ_MAX, 0.1, 40);
+		// 流式音轨没有整轨 PCM，这里会退回“单独解一份只给分析用”的路径（见 AudioVisSupport）
+		analyzer = AudioVisSupport.makeAnalyzer(snd, VIZ_MAX, 0.1, 40, #if desktop 256 #else 4096 #end);
+		if (analyzer == null) return;
 
 		// A-Bot tuning (PSO)：
 		analyzer.minDb = -65;
 		analyzer.maxDb = -25;
 		analyzer.maxFreq = 22000;
 		analyzer.minFreq = 10;
-
-		#if desktop
-		// On desktop it uses FFT stuff that isn't as optimized as the direct browser stuff we use on HTML5
-		// So we want to manually change it!
-		analyzer.fftN = 256;
-		#end
 	}
 	#end
 
