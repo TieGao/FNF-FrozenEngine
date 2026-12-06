@@ -160,6 +160,10 @@
 	<haxelib name="flixel-addons"/>
 	<!-- 强制编进 FlxSkewedSprite（引擎源码没引用它，不 include 的话 hscript 里 resolveClass 拿不到） -->
 	<haxeflag name="--macro" value="include('flixel.addons.effects.FlxSkewedSprite')"/>
+	<!-- 流式音频能力探测：lime 带 AudioBuffer.fromFileStream（自编 ndll）才定义 lime_stream_audio -->
+	<haxeflag name="--macro" value="backend.macros.StreamAudioMacro.define()"/>
+	<!-- 频谱分析能力探测：funkin.vis 带 StreamPcmWindow 补丁时，vis 也能吃流式音轨 -->
+	<haxeflag name="--macro" value="backend.macros.StreamAudioMacro.defineVis()"/>
 	<!-- tjson 已 vendor 进 source/tjson/（BSD，原库停更，修过时警告见文件头注释），不再走 haxelib -->
 
 	<!--Psych stuff needed-->

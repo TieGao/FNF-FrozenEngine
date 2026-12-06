@@ -13,6 +13,7 @@ import openfl.system.System;
 import openfl.geom.Rectangle;
 
 import lime.utils.Assets;
+import lime.media.AudioBuffer;
 import flash.media.Sound;
 
 import haxe.Json;
@@ -171,6 +172,24 @@ class Paths
 				currentTrackedSounds.remove(key);
 				trackedEpochs.remove(key);
 			}
+		}
+
+		// 流式音轨：这一代没被请求过的就收掉 —— Sound.close() 会停掉残余通道并释放
+		// 解码器与压缩流（native 句柄不随 GC 回收，不收就是每首歌漏一个打开的文件）。
+		// 还在播的先留着，等下一次切场景再收。
+		var streamKeys:Array<String> = [];
+		for (key in currentStreamedSounds.keys())
+			streamKeys.push(key);
+		for (key in streamKeys)
+		{
+			if (isCurrentAsset(key.substr(7))) continue; // 'stream:'.length
+			var streamed:Sound = currentStreamedSounds.get(key);
+			if (streamed != null)
+			{
+				if (isSoundEngaged(streamed)) continue;
+				streamed.close();
+			}
+			currentStreamedSounds.remove(key);
 		}
 
 		flushReleasedGraphics();
@@ -667,14 +686,14 @@ class Paths
 	inline static public function music(key:String, ?modsAllowed:Bool = true):Sound
 		return returnSound('music/$key', modsAllowed);
 
-	public static function inst(song:String, ?modsAllowed:Bool = true, ?chartCategory:String = null):Sound
+	public static function inst(song:String, ?modsAllowed:Bool = true, ?chartCategory:String = null, ?stream:Bool = false):Sound
 	{
 		var songPath:String = formatToSongPath(song);
 
 		// 外部谱面声明的音轨优先于目录里的通用名候选。
 		if (currentChartInstPath != null && currentChartInstPath.length > 0)
 		{
-			var declared:Sound = loadSoundCandidate(currentChartInstPath);
+			var declared:Sound = stream ? loadSoundStreamed(currentChartInstPath) : loadSoundCandidate(currentChartInstPath);
 			if (declared != null)
 			{
 				markAssetUsed(currentChartInstPath);
@@ -684,7 +703,7 @@ class Paths
 
 		for (candidate in instCandidates(songPath, modsAllowed, chartCategory))
 		{
-			var sound:Sound = loadSoundCandidate(candidate);
+			var sound:Sound = stream ? loadSoundStreamed(candidate) : loadSoundCandidate(candidate);
 			if (sound != null)
 			{
 				markAssetUsed(candidate);
@@ -861,7 +880,62 @@ class Paths
 		return null;
 	}
 
-	public static function voices(song:String, postfix:String = null, ?modsAllowed:Bool = true, ?chartCategory:String = null):Sound
+	/**
+	 * 流式版的声音加载：只读文件头、边播边解码，不再把整轨 PCM 塞进内存。
+	 *
+	 * 用于长音轨（游玩里的 Inst / 人声、Freeplay 试听）。**谱面编辑器波形不要用**：
+	 * `ChartingState.waveformData()` 直接读 `AudioBuffer.data`，流式 buffer 的 data 是 null。
+	 *
+	 * 拿不到流式能力（lime 没有 `AudioBuffer.fromFileStream`、文件不在磁盘上、格式不支持）时
+	 * 自动退回 `loadSoundCandidate()` 的整解码，行为与旧版一致。
+	 */
+	public static function loadSoundStreamed(file:String):Sound
+	{
+		if (file == null || file.length == 0) return null;
+
+		var key:String = 'stream:$file';
+		if (currentStreamedSounds.exists(key)) return currentStreamedSounds.get(key);
+
+		#if sys
+		if (FileSystem.exists(file))
+		{
+			var sound:Sound = null;
+			#if lime_stream_audio
+			try
+			{
+				var buffer:AudioBuffer = AudioBuffer.fromFileStream(file);
+				if (buffer != null) sound = Sound.fromAudioBuffer(buffer);
+			}
+			catch (e:Dynamic)
+			{
+				// 解码器打不开（坏文件 / 不支持的容器）：下面退回整解码，让它照旧报错或给 beep
+				sound = null;
+			}
+			#end
+
+			if (sound == null) return loadSoundCandidate(file);
+
+			currentStreamedSounds.set(key, sound);
+			return sound;
+		}
+		#end
+
+		// 非 sys（html5）或文件不在磁盘：没有可流式的真实路径
+		return loadSoundCandidate(file);
+	}
+
+	/** 这条 Sound 是否还有活跃通道：有就不能 close（会连正在播的流一起端掉）。 */
+	static function isSoundEngaged(sound:Sound):Bool
+	{
+		var channels = @:privateAccess openfl.media.SoundMixer.__soundChannels;
+		for (channel in channels)
+		{
+			if (@:privateAccess channel.__sound == sound) return true;
+		}
+		return false;
+	}
+
+	public static function voices(song:String, postfix:String = null, ?modsAllowed:Bool = true, ?chartCategory:String = null, ?stream:Bool = false):Sound
 	{
 		// 导入时显式选中的人声优先（落不到规范名上时存成了 *-imported.*）
 		if (postfix != null && postfix.length > 0)
@@ -869,7 +943,7 @@ class Paths
 			var picked:String = currentChartVocalsPaths.get(postfix.toLowerCase());
 			if (picked != null && picked.length > 0)
 			{
-				var pickedSound:Sound = loadSoundCandidate(picked);
+				var pickedSound:Sound = stream ? loadSoundStreamed(picked) : loadSoundCandidate(picked);
 				if (pickedSound != null)
 				{
 					markAssetUsed(picked);
@@ -969,7 +1043,7 @@ class Paths
 
 		for (candidate in candidates)
 		{
-			var sound:Sound = loadSoundCandidate(candidate);
+			var sound:Sound = stream ? loadSoundStreamed(candidate) : loadSoundCandidate(candidate);
 			if (sound != null)
 			{
 				markAssetUsed(candidate);
@@ -1390,6 +1464,35 @@ class Paths
 	}
 
 	public static var currentTrackedSounds:Map<String, Sound> = [];
+	/**
+	 * 流式音轨缓存，键是 `stream:<文件路径>`。
+	 * 和 currentTrackedSounds 分开存：同一个文件可能既要整解码（谱面编辑器波形读 buffer.data）、
+	 * 又要流式（游玩 / 试听），不能互相顶掉。
+	 */
+	public static var currentStreamedSounds:Map<String, Sound> = [];
+	static var audioVisRequested:Bool = false;
+
+	/**
+	 * 当前舞台是否「因为频谱分析而需要整轨 PCM」。
+	 * 原版 funkin.vis 的 `SpectralAnalyzer` 只认 `AudioBuffer.data`，流式 buffer 的 data 是 null；
+	 * 补丁版（带 `StreamPcmWindow`）能现解一小段窗口，所以这里恒为 false，vis 与流式可以同时吃。
+	 * 由 `StageData.newStage()` 按舞台登记（`setAudioVisNeeded`），`PlayState` 据此决定流不流。
+	 */
+	public static var audioVisNeeded(get, never):Bool;
+
+	static function get_audioVisNeeded():Bool
+	{
+		#if funkin_vis_stream_audio
+		return false;
+		#else
+		return audioVisRequested;
+		#end
+	}
+
+	public static function setAudioVisNeeded(value:Bool):Void
+	{
+		audioVisRequested = value;
+	}
 	/** Content 体系根目录，与 mods/ 同级。三类内容（VanillaSongs / CustomCharts / NMVMODS）都在这里。 */
 	public static final CONTENT_ROOT:String = 'content';
 	/** content 下「自定义谱面」这一大类的目录名。 */

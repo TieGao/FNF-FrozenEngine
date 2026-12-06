@@ -1,0 +1,47 @@
+name: CI Stream Audio Test
+
+# 临时验证流：只编 Windows，依赖装完后把 funkin.vis 覆盖成用户的 fork 分支，
+# 用来确认远程 Actions 上也能带上流式补丁编过。验证完可直接删分支。
+on:
+  workflow_dispatch:
+
+env:
+  HAXE_VERSION: 4.3.7
+  PROJECT_NAME: FrozenEngine
+  HAXELIB_REPO: ${{ github.workspace }}/.haxelib
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@main
+
+      - name: Setup Haxe
+        uses: krdlab/setup-haxe@master
+        with:
+          haxe-version: ${{ env.HAXE_VERSION }}
+
+      - name: Configure project-local haxelib repo
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "$env:GITHUB_WORKSPACE\.haxelib" | Out-Null
+          haxelib setup "$env:GITHUB_WORKSPACE\.haxelib"
+
+      - name: Install Libraries
+        shell: cmd
+        run: setup\windows.bat
+
+      - name: Use forked funkin.vis (streamed-audio)
+        shell: cmd
+        run: haxelib git funkin.vis https://github.com/IceTheAxe/funkVis feat/streamed-audio --always
+
+      - name: Verify funkin.vis source
+        shell: cmd
+        run: |
+          haxelib path funkin.vis
+          findstr /C:"streamAudioSupported" ".haxelib\funkin,vis\git\src\funkin\vis\dsp\SpectralAnalyzer.hx"
+
+      - name: Build Windows
+        shell: cmd
+        run: haxelib run lime build windows -always

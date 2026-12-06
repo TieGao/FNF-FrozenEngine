@@ -1267,21 +1267,7 @@ class KEOptionsMenu extends MusicBeatState
 
 	function getAppearanceOptions():Array<KEOption>
 	{
-		var fpsOptions = KEOption.createSubMenu(
-			"FPS Counter",
-			"Configure FPS counter settings",
-			[
-				KEOption.create("FPS Counter", "Show FPS counter", "showFPS", "bool"),
-				KEOption.create("Show OS", "Show operating system in FPS Counter", "showOS", "bool"),
-				KEOption.create("Show API", "Show graphics API in FPS Counter", "showApi", "bool"),
-				KEOption.create("Show TPS", "Show ticks per second in FPS Counter", "showTPS", "bool"),
-				KEOption.create("Show Memory Peak", "Show peak memory usage in FPS Counter", "showMEMPeak", "bool"),
-			],
-			"FPS Counter Settings"
-		);
-
 		return [
-			fpsOptions,
 			KEOption.create("Low Quality", "Reduce graphics for performance", "lowQuality", "bool"),
 			KEOption.create("Anti-Aliasing", "Smoother visuals", "antialiasing", "bool"),
 			// Resolution：string 选择（与 Win10 页同一套标签），旧 Int 存档由 Main.getRenderResolutionIndex 兼容
@@ -1530,12 +1516,29 @@ class KEOptionsMenu extends MusicBeatState
 
 	function getAdvancedOptions():Array<KEOption>
 	{
+		var fpsOptions = KEOption.createSubMenu(
+			"FPS Counter",
+			"Configure FPS counter settings",
+			[
+				KEOption.create("FPS Counter", "Show FPS counter", "showFPS", "bool"),
+				KEOption.create("Show OS", "Show operating system in FPS Counter", "showOS", "bool"),
+				KEOption.create("Show API", "Show graphics API in FPS Counter", "showApi", "bool"),
+				KEOption.create("Show TPS", "Show ticks per second in FPS Counter", "showTPS", "bool"),
+				KEOption.create("Show Memory Peak", "Show peak memory usage in FPS Counter", "showMEMPeak", "bool"),
+				KEOption.create("Show State", "Show the current state and sub state in FPS Counter", "showState", "bool"),
+			],
+			"FPS Counter Settings"
+		);
+
 	return [
 			KEOption.create("Check Updates", "Check for game updates", "checkForUpdates", "bool"),
 			KEOption.create("Beta Updates", "Change the channel to beta", "betaUpdates", "bool"),
 			KEOption.create("Loading Screen", "Show loading screen", "loadingScreen", "bool"),
 			KEOption.create('Lua Text Antialiasing', "Enable antialiasing on lua texts", "luatextantialiasing", "bool"),
 			KEOption.create("Frequent GC", "Full GC + heap compact on every state transition: returns freed textures to the OS, may cause short hitches", "frequentGC", "bool"),
+			#if lime_stream_audio
+			KEOption.create("Stream Song Audio", "Decode song audio while it plays instead of loading the whole track into memory (saves 60-90MB per long song)", "streamAudio", "bool"),
+			#end
 			KEOption.create("Enable LUA Debug Printer", "Uncheck it if u dont want to see them ", "luadebugPrint", "bool"),
 			KEOption.create("Console Log On Screen", "Show trace (console) output on screen, applies to every screen", "screenLog", "bool"),
 			KEOption.create("Console Log Lifetime", "Seconds a trace line stays on screen before fading out", "screenLogLifetime", "int", 2, 1, 30, 1),
@@ -1553,7 +1556,8 @@ class KEOptionsMenu extends MusicBeatState
 			KEOption.createResetOption("Reset Settings", "settings"),
 			KEOption.createResetOption("Reset Scores", "scores"),
 			KEOption.create("About", "View information about the game", "", "action"),
-			KEOption.create("Use Default Mouse Cursor", "Use ur system's default mouse cursor in game", "useSystemCursor", "bool")
+			KEOption.create("Use Default Mouse Cursor", "Use ur system's default mouse cursor in game", "useSystemCursor", "bool"),
+			fpsOptions
 		];
 	}
 }
