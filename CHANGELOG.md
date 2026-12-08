@@ -5,6 +5,18 @@
 
 ## 未发布 / Unreleased
 
+### 中文
+
+#### 修复
+
+- 修复 Android CI 在 Intel runner 上因找不到 Java 17 路径而失败的问题。
+
+### English
+
+#### Fixed
+
+- Fixed Android CI failing on Intel runners when the Java 17 path was unavailable.
+
 ## 0.6.15 — 2026-12-08
 
 ### 中文

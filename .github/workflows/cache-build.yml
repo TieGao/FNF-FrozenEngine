@@ -328,7 +328,19 @@ jobs:
         run: |
           haxelib run lime config ANDROID_SDK $ANDROID_HOME
           haxelib run lime config ANDROID_NDK_ROOT ${{ steps.setup-ndk.outputs.ndk-path }}
-          haxelib run lime config JAVA_HOME $JAVA_HOME_17_arm64
+          # Android 既可能跑在 arm64 也可能跑在 Intel runner 上，两者暴露的 JDK 17 变量名不同。
+          if [ -n "$JAVA_HOME_17_X64" ]; then
+            LIME_JAVA_HOME="$JAVA_HOME_17_X64"
+          elif [ -n "$JAVA_HOME_17_arm64" ]; then
+            LIME_JAVA_HOME="$JAVA_HOME_17_arm64"
+          else
+            LIME_JAVA_HOME="$JAVA_HOME"
+          fi
+          if [ -z "$LIME_JAVA_HOME" ]; then
+            echo "::error::No Java 17 home found (JAVA_HOME_17_X64 / JAVA_HOME_17_arm64 / JAVA_HOME)"
+            exit 1
+          fi
+          haxelib run lime config JAVA_HOME "$LIME_JAVA_HOME"
           haxelib run lime config ANDROID_SETUP true
 
       # -always 是给缓存用的：让 hxcpp 每轮都去查内容 hash，而不是先按 mtime 判断
