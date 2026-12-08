@@ -24,6 +24,12 @@ rem 6.1.0 未发布到 lib.haxe.org，走 git 钉 commit；git 版要编一次 b
 rem （tools/hxcpp 里 haxe compile.hxml）。最后 `libhxcpp setup` 把 `hxcpp` 名字重定向过去；
 rem 回退是 `haxelib run libhxcpp off`。
 haxelib git libhxcpp https://github.com/openfl/libhxcpp ff4d17f3a301a17e1baf76e7f8e1977616d7ebc6 --skip-dependencies || exit /b 1
+rem git 版不带预编译的 build tool，必须现场编一次 hxcpp.n，否则 lime build 会弹
+rem "Would you like to do this now [y/n]" 等 30 秒超时（CI 非交互，必挂）。unix.sh 已有同段。
+for /f "usebackq tokens=*" %%i in (`haxelib libpath libhxcpp`) do set "LIBHXCPP_DIR=%%i"
+if defined LIBHXCPP_DIR if not exist "%LIBHXCPP_DIR%hxcpp.n" (
+	pushd "%LIBHXCPP_DIR%tools\hxcpp" && haxe compile.hxml && popd || exit /b 1
+)
 haxelib git flxanimate https://github.com/Dot-Stuff/flxanimate 0188d47c982913eb10fad7bd75f062ddfc680f4b --always --skip-dependencies || exit /b 1
 haxelib git linc_luajit https://github.com/TieGao/linc_luajit_largs 82388eb8d9eb084d91da6ff63de44426c4df0a6e --always --skip-dependencies || exit /b 1
 haxelib git luahscript https://github.com/VapireMox/luahscript 122acb150ba5a55d02b138c2530fa5619fb06c3a --always || exit /b 1
