@@ -84,9 +84,34 @@ jobs:
         uses: actions/checkout@main
 
       - name: Setup Haxe
+        if: inputs.name != 'Linux ARM64'
         uses: krdlab/setup-haxe@master
         with:
           haxe-version: ${{ env.HAXE_VERSION }}
+
+      # krdlab/setup-haxe 对 linux+arm64+稳定版硬编码 unsupported；官方 Haxe/Neko
+      # 均有 arm64 包，原生 arm runner 上手动装。见 build.yml 同段说明。
+      - name: Setup Haxe (Linux ARM64)
+        if: inputs.name == 'Linux ARM64'
+        run: |
+          set -e
+          HAXE_VER="${{ env.HAXE_VERSION }}"
+          NEKO_VER="2.4.1"
+          HAXE_TGZ="haxe-${HAXE_VER}-linux-arm64.tar.gz"
+          NEKO_TGZ="neko-${NEKO_VER}-linux-arm64.tar.gz"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/$HAXE_TGZ" \
+            "https://github.com/HaxeFoundation/haxe/releases/download/${HAXE_VER}/$HAXE_TGZ"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/$NEKO_TGZ" \
+            "https://github.com/HaxeFoundation/neko/releases/download/v${NEKO_VER//./-}/$NEKO_TGZ"
+          mkdir -p "$RUNNER_TEMP/haxe-arm64" "$RUNNER_TEMP/neko-arm64"
+          tar -xzf "$RUNNER_TEMP/$HAXE_TGZ" -C "$RUNNER_TEMP/haxe-arm64" --strip-components=1
+          tar -xzf "$RUNNER_TEMP/$NEKO_TGZ" -C "$RUNNER_TEMP/neko-arm64"
+          echo "$RUNNER_TEMP/haxe-arm64" >> "$GITHUB_PATH"
+          echo "$RUNNER_TEMP/neko-arm64" >> "$GITHUB_PATH"
+          echo "HAXE_STD_PATH=$RUNNER_TEMP/haxe-arm64/std" >> "$GITHUB_ENV"
+          echo "NEKOPATH=$RUNNER_TEMP/neko-arm64" >> "$GITHUB_ENV"
+          echo "LD_LIBRARY_PATH=$RUNNER_TEMP/neko-arm64" >> "$GITHUB_ENV"
+          haxe -version
 
       - name: Setup Android NDK
         if: inputs.name == 'Android'
