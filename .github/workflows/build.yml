@@ -60,11 +60,16 @@ jobs:
           # Haxe 包顶层是 haxe_<build>/ 目录，需 strip；Neko 包是平铺的，不要 strip
           tar -xzf "$RUNNER_TEMP/$HAXE_TGZ" -C "$RUNNER_TEMP/haxe-arm64" --strip-components=1
           tar -xzf "$RUNNER_TEMP/$NEKO_TGZ" -C "$RUNNER_TEMP/neko-arm64"
+          # GITHUB_PATH / GITHUB_ENV 只对后续 step 生效；当前 step 自检要自己 export
+          export PATH="$RUNNER_TEMP/haxe-arm64:$RUNNER_TEMP/neko-arm64:$PATH"
+          export HAXE_STD_PATH="$RUNNER_TEMP/haxe-arm64/std"
+          export NEKOPATH="$RUNNER_TEMP/neko-arm64"
+          export LD_LIBRARY_PATH="$RUNNER_TEMP/neko-arm64:$LD_LIBRARY_PATH"
           echo "$RUNNER_TEMP/haxe-arm64" >> "$GITHUB_PATH"
           echo "$RUNNER_TEMP/neko-arm64" >> "$GITHUB_PATH"
-          echo "HAXE_STD_PATH=$RUNNER_TEMP/haxe-arm64/std" >> "$GITHUB_ENV"
-          echo "NEKOPATH=$RUNNER_TEMP/neko-arm64" >> "$GITHUB_ENV"
-          echo "LD_LIBRARY_PATH=$RUNNER_TEMP/neko-arm64" >> "$GITHUB_ENV"
+          echo "HAXE_STD_PATH=$HAXE_STD_PATH" >> "$GITHUB_ENV"
+          echo "NEKOPATH=$NEKOPATH" >> "$GITHUB_ENV"
+          echo "LD_LIBRARY_PATH=$LD_LIBRARY_PATH" >> "$GITHUB_ENV"
           haxe -version
 
       - name: Setup Android NDK
