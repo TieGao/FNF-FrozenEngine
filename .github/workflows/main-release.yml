@@ -83,8 +83,10 @@ jobs:
             artifactPath: export/release/linux/bin/*
 
           # ================= macOS x86_64 =================
+          # x86_64 产物走 Intel runner，原生编译更快也更闲；macos-26 是 arm64
+          # （交叉编 x86_64），与 ARM64 job 抢同一批 M1 槽位。
           - name: macOS x86_64
-            os: macos-26
+            os: macos-15-intel
             setupCommand: sh ./setup/unix.sh
             buildArgs: "mac -64 -D HXCPP_M64"
             noExtraArgs: "-D NO_BASE_GAME_ERECT_CONTENT -D NO_BASE_GAME_PICO -D NO_BASE_GAME_BF -D NO_BASE_GAME_COLLAB"
@@ -92,8 +94,9 @@ jobs:
             artifactPath: export/release/macos/bin/*
 
           # ================= macOS ARM64 =================
+          # arm64 产物走 arm runner；用显式 macos-15 避开 macos-latest 的拥挤标签。
           - name: macOS ARM64
-            os: macos-latest
+            os: macos-15
             setupCommand: sh ./setup/unix.sh
             buildArgs: "mac -arm64 -D HXCPP_ARM64"
             noExtraArgs: "-D NO_BASE_GAME_ERECT_CONTENT -D NO_BASE_GAME_PICO -D NO_BASE_GAME_BF -D NO_BASE_GAME_COLLAB"
