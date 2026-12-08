@@ -5,45 +5,47 @@
 
 ## 未发布 / Unreleased
 
+## 0.6.15 — 2026-12-08
+
 ### 中文
 
 #### 新功能
 
-- MIDI 导入后可在编辑器内实时调整声部、映射与键数，ghost 音符即时预览并一键应用到谱面。
-- 歌曲音轨支持流式解码：边播边解码，长曲不再整轨 PCM 进内存（Inst + 人声通常省 60~90MB/首），游玩、Freeplay 试听与编辑器试玩全部生效；配套的 funkin.vis 补丁让频谱分析按 1 秒窗口现解 PCM，ABot 音箱 / 底部波形不降级。高级设置新增「流式加载歌曲音轨」开关，谱面编辑器波形仍整轨解码。
-- [移动] 制谱器支持手指编辑：长按音符拖动、长按已选音符 0.5 秒调整长条、空白处轻滑直接画出长条。
+- MIDI 导入后可在编辑器内实时调整声部、映射与键数，音符即时预览并一键应用到谱面。
+- 歌曲音轨支持流式解码
+- [移动] 制谱器支持手指编辑：拖动音符、调整长条、轻滑画出长条。
 
 #### 改动
 
-- 制谱器帮助面板改为自适应排版：字号随屏幕高度缩放，桌面行数多时自动分两列，小屏不再看不全。
-- 制谱器右上角大分类页签支持用 G 键循环切换；G 不再兼任「重置播放速度」，速度需要回到 1.0 时拖播放速度滑条即可。
-- 制谱器针对高音符密度 / 超长曲目优化：缩略图密度图合并成单张位图、note 预览条改为按需重建、换节渲染改用二分区间；Fatal Finale（11380 notes / 30 分钟）编辑器帧率从 30 提升到 166–200。按 F3 可开关分阶段耗时探针。
+- 制谱器帮助面板改为自适应排版，小屏不再看不全。
+- 制谱器 G 键循环切换大分类页签，不再兼任重置播放速度。
+- 大幅优化了谱面编辑器在面对万级Note的表现
 
 #### 修复
 
-- 修复游戏内字体不跟随语言时，左下角歌曲信息的难度名显示成方块的问题（回退英文难度名）。
-- 修复 KE 风格长条：裁剪条件收紧到该段被实际判定命中后才触发，消除长条在被判定前就整段消失、视觉与判定不符的问题。
-- 修复制谱器按 F12 试玩后回到编辑器只剩伴奏、人声不响的问题：预览不再把人声音量压到 0，退出时也会把预览期间被标死的人声重新接回来。
+- 修复游戏内字体不跟随语言时难度名显示成方块的问题（回退英文难度名）。
+- 修复 KE 风格长条在被判定命中前整段消失的问题。
+- 修复制谱器按 F12 试玩后回到编辑器只剩伴奏、人声不响的问题。
 
 ### English
 
 #### Added
 
-- MIDI imports now open a live panel in the chart editor: switch tracks, mapping and key count with instant ghost-note preview, then apply to the chart.
-- Song audio can now be streamed: tracks are decoded as they play instead of being loaded whole, saving 60-90MB per long song (instrumental + vocals). Applies to gameplay, Freeplay previews and the editor playtest; the bundled funkin.vis patch decodes the spectrum window on the fly, so ABot speakers and the Freeplay bars keep working. Toggle under Advanced settings; chart editor waveforms still decode the whole track.
-- [Mobile] Chart editor touch editing: long-press a note to drag it, hold a selected note to adjust its sustain, and swipe after placing a note to draw the sustain.
+- MIDI imports now open a live panel in the chart editor for track, mapping and key-count editing with instant preview.
+- Song audio can now be streamed.
+- [Mobile] Chart editor touch editing: drag notes, adjust sustains and draw sustains by swiping.
 
 #### Changed
 
-- The chart editor help panel now auto-fits the display — font size scales with the screen height and long lists switch to two columns, so it no longer overflows on small screens.
-- Chart editor: G now cycles the right-hand category tabs; it no longer doubles as a playback-rate reset (drag the rate slider back to 1.0 instead).
-- Chart editor performance for dense / very long charts: the minimap density bar is now a single bitmap, the note preview strip rebuilds only when the chart changes, and section rendering uses binary-searched ranges. Fatal Finale (11,380 notes / 30 min) goes from 30 to 166-200 fps in the editor. F3 toggles a per-stage timing probe.
+- The chart editor help panel now auto-fits small screens.
+- Chart editor: G now cycles category tabs instead of resetting playback rate.
+- Chart editor performance greatly improved for charts with tens of thousands of notes.
 
 #### Fixed
 
-- Fixed the difficulty name in the bottom-left song info rendering as tofu when the in-game font does not follow the language; it now falls back to the English name.
-- Fixed KE-style sustains: clipping now only fires once a hold segment is actually registered as hit, so the trail no longer vanishes before the judgement catches up.
-- Fixed the chart editor losing its vocals after a F12 playtest: the preview no longer leaves the vocal tracks muted, and the editor re-arms them on return.
+- Fixed difficulty names rendering as tofu when the in-game font does not follow the language.
+- Fixed KE-style sustains disappearing before being hit.
+- Fixed the chart editor losing its vocals after a F12 playtest.
 
 ## 0.6.14 — 2026-12-02
 
