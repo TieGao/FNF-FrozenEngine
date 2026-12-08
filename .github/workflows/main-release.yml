@@ -75,7 +75,10 @@ jobs:
 
           # ================= Linux ARM64 =================
           - name: Linux ARM64
-            os: ubuntu-latest
+            # 必须用原生 arm64 runner：lime 在 LinuxPlatform.hx 里按
+            # System.hostArchitecture 决定 HXCPP_ARM64 / LinuxArm64，
+            # x86 runner 上光传 -arm64 参数只会编出 x86_64 二进制（实测）。
+            os: ubuntu-24.04-arm
             buildArgs: "linux -arm64 -D HXCPP_ARM64"
             noExtraArgs: "-D NO_BASE_GAME_ERECT_CONTENT -D NO_BASE_GAME_PICO -D NO_BASE_GAME_BF -D NO_BASE_GAME_COLLAB"
             setupCommand: sh ./setup/unix.sh
