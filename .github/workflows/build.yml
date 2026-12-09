@@ -110,6 +110,27 @@ jobs:
           haxelib run lime config JAVA_HOME "$LIME_JAVA_HOME"
           haxelib run lime config ANDROID_SETUP true
 
+      # linc_luajit 的 Linux64/libluajit.a 是 x86_64 预编译件，arm64 链接期会报
+      # "Relocations in generic ELF (EM: 62) / file in wrong format"。fork 的
+      # Build.xml 已按 HXCPP_ARM64 指向 LinuxARM64/，这里在原生 arm runner 上现编一份。
+      - name: Build LuaJIT for Linux ARM64
+        if: inputs.name == 'Linux ARM64'
+        shell: bash
+        run: |
+          root="$GITHUB_WORKSPACE/.haxelib/linc_luajit/git"
+          if [ ! -d "$root" ]; then
+            p=$(haxelib path linc_luajit 2>/dev/null | grep -m1 -E '^/' | tr -d '\r' || true)
+            if [ -n "$p" ]; then root=$(dirname "$(dirname "$p")"); fi
+          fi
+          test -d "$root" || { echo "::error::linc_luajit checkout not found"; exit 1; }
+          rm -rf "$RUNNER_TEMP/luajit"
+          git clone --depth 1 -b v2.1 https://github.com/LuaJIT/LuaJIT.git "$RUNNER_TEMP/luajit"
+          cd "$RUNNER_TEMP/luajit"
+          make -j"$(nproc)"
+          mkdir -p "$root/project/luajit/lib/LinuxARM64"
+          cp src/libluajit.a "$root/project/luajit/lib/LinuxARM64/libluajit.a"
+          echo "Installed arm64 libluajit.a into $root/project/luajit/lib/LinuxARM64"
+
       - name: Compile
         run: haxelib run lime build ${{ inputs.buildArgs }} -always
 

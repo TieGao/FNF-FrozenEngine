@@ -1,0 +1,32 @@
+name: Linux ARM64 Build
+
+# Linux ARM64 专修线：原生 arm runner + 现场编译 LuaJIT v2.1。
+# linc_luajit 仓库自带的 libluajit.a 是 x86_64 预编译件，arm64 链接期会报
+# "Relocations in generic ELF (EM: 62) / file in wrong format"；fork 的 Build.xml
+# 已按 HXCPP_ARM64 指向 LinuxARM64/，cache-build.yml 会在这个目录下现场编一份。
+# 独立成 workflow 是为了单独重跑验证，不用把整条 release 矩阵拖下水。
+
+on:
+  workflow_dispatch:
+    inputs:
+      dependencies_to_update:
+        description: '填 all = 重装全部 haxelib 且跳过恢复缓存；留空（默认）= 用缓存里的 .haxelib/'
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Linux ARM64
+    uses: ./.github/workflows/cache-build.yml
+    with:
+      name: Linux ARM64
+      os: ubuntu-24.04-arm
+      setupCommand: sh ./setup/unix.sh
+      buildArgs: "linux -arm64 -D HXCPP_ARM64"
+      artifactName: linuxBuild-arm64
+      artifactPath: export/release/linux/bin/*
+      dependencies_to_update: ${{ inputs.dependencies_to_update }}

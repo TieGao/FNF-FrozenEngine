@@ -7,6 +7,7 @@ name: Desktop Build
 # build.yml 是干净的、不依赖缓存，别把两者搞混。
 #
 # 要出 release 走 main-release.yml。
+# Linux ARM64 单独走 linux-arm64-build.yml（原生 arm runner + 现场编 luajit）。
 
 on:
   workflow_dispatch:
@@ -30,6 +31,9 @@ on:
 
 jobs:
   build:
+    # push 只跑 Windows：macOS / Linux 槽位留给手动和每日构建，别让日常提交
+    # 把 release 需要的 runner 占满。Linux ARM64 已挪到 linux-arm64-build.yml。
+    if: github.event_name != 'push' || matrix.name == 'Windows'
     name: ${{ matrix.name }}
     strategy:
       matrix:
@@ -45,15 +49,6 @@ jobs:
             buildArgs: linux
             setupCommand: sh ./setup/unix.sh
             artifactName: linuxBuild-x86_64
-            artifactPath: export/release/linux/bin/*
-          - name: Linux ARM64
-            # 必须用原生 arm64 runner：lime 在 LinuxPlatform.hx 里按
-            # System.hostArchitecture 决定 HXCPP_ARM64 / LinuxArm64，
-            # x86 runner 上光传 -arm64 参数只会编出 x86_64 二进制（实测）。
-            os: ubuntu-24.04-arm
-            buildArgs: "linux -arm64 -D HXCPP_ARM64"
-            setupCommand: sh ./setup/unix.sh
-            artifactName: linuxBuild-arm64
             artifactPath: export/release/linux/bin/*
           - name: macOS x86_64
             os: macos-latest
