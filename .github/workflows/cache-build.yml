@@ -355,7 +355,7 @@ jobs:
           root="$GITHUB_WORKSPACE/.haxelib/linc_luajit/git"
           if [ ! -d "$root" ]; then
             p=$(haxelib path linc_luajit 2>/dev/null | grep -m1 -E '^/' | tr -d '\r' || true)
-            if [ -n "$p" ]; then root=$(dirname "$(dirname "$p")"); fi
+            if [ -n "$p" ]; then root=$(dirname "$p"); fi
           fi
           test -d "$root" || { echo "::error::linc_luajit checkout not found"; exit 1; }
           rm -rf "$RUNNER_TEMP/luajit"
