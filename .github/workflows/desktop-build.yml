@@ -30,10 +30,10 @@ on:
     - cron: '0 6 * * *'
 
 jobs:
-  build:
-    # push 只跑 Windows：macOS / Linux 槽位留给手动和每日构建，别让日常提交
-    # 把 release 需要的 runner 占满。Linux ARM64 已挪到 linux-arm64-build.yml。
-    if: github.event_name != 'push' || matrix.name == 'Windows'
+  # push 只跑 Windows：macOS / Linux 槽位留给手动和每日构建，别让日常提交
+  # 把 release 需要的 runner 占满。matrix 上下文在 job 级 if 里不可用
+  # （"Unrecognized named-value: matrix"），所以拆成两个 job。
+  build-windows:
     name: ${{ matrix.name }}
     strategy:
       matrix:
@@ -44,6 +44,23 @@ jobs:
             setupCommand: .\"setup/windows.bat"
             artifactName: windowsBuild-x86_64
             artifactPath: export\release\windows\bin\*
+    uses: ./.github/workflows/cache-build.yml
+    with:
+        name: ${{ matrix.name }}
+        os: ${{ matrix.os }}
+        setupCommand: ${{ matrix.setupCommand }}
+        buildArgs: ${{ matrix.buildArgs }}
+        artifactName: ${{ matrix.artifactName }}
+        artifactPath: ${{ matrix.artifactPath }}
+        dependencies_to_update: ${{ inputs.dependencies_to_update }}
+
+  build-others:
+    # 只在手动 / 每日构建时跑，push 不占 macOS / Linux 槽位。
+    if: github.event_name != 'push'
+    name: ${{ matrix.name }}
+    strategy:
+      matrix:
+        include:
           - name: Linux
             os: ubuntu-latest
             buildArgs: linux
