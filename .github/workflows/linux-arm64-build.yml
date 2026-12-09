@@ -10,10 +10,10 @@ on:
   workflow_dispatch:
     inputs:
       dependencies_to_update:
-        description: '填 all = 重装全部 haxelib 且跳过恢复缓存；留空（默认）= 用缓存里的 .haxelib/'
+        description: '默认 all = 强制重装依赖，避免命中旧 commit 的 .haxelib/（旧 Build.xml 没有 LinuxARM64 分支）'
         required: false
         type: string
-        default: ''
+        default: 'all'
 
 permissions:
   contents: read
