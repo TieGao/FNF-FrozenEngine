@@ -7,6 +7,10 @@ import backend.UpdateChecker.UpdateAnnouncement;
 
 import options.objects.OptionInput;
 
+#if BOOT_DATA_ALLOWED
+import backend.update.PackTypes.RemotePack;
+#end
+
 import flixel.FlxState;
 
 /**
@@ -231,6 +235,14 @@ class AnnouncementSubState extends MusicBeatSubstate
 		subText.text = entry.subtitle;
 		subText.updateHitbox();
 
+		#if BOOT_DATA_ALLOWED
+		// 清单里给了下载信息时，按钮直接进安装面板；否则维持「打开下载页」
+		goBtn.label.text = entry.pack != null
+			? Language.getPhrase('announcement.install', 'Install')
+			: Language.getPhrase('announcement.download', 'Download');
+		goBtn.label.updateHitbox();
+		#end
+
 		if (entries.length > 1)
 		{
 			pageText.visible = true;
@@ -418,6 +430,19 @@ class AnnouncementSubState extends MusicBeatSubstate
 	function onDownload():Void
 	{
 		if (closing) return;
+
+		#if BOOT_DATA_ALLOWED
+		var pack:RemotePack = entries[index].pack;
+		if (pack != null)
+		{
+			remember();
+			closePanel();
+			// 先关公告再开安装面板：flixel 的 openSubState 会替换当前子状态，
+			// 同一帧里连续切换会丢掉后一个，隔一帧最稳。
+			new FlxTimer().start(0.05, function(_) PackManagerSubState.show(null, pack));
+			return;
+		}
+		#end
 
 		var url:String = entries[index].url;
 		remember();

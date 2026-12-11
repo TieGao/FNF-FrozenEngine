@@ -17,6 +17,10 @@ import openfl.display.BitmapData;
 import openfl.display.Shape;
 import lime.utils.Assets;
 
+#if BOOT_DATA_ALLOWED
+import substates.PackManagerSubState;
+#end
+
 import openfl.filters.BlurFilter;
 import backend.FlxFilteredSprite;
 import openfl.filters.BitmapFilterQuality;
@@ -45,6 +49,9 @@ class ModsMenuState extends MusicBeatState
 	/** 标题面板右上角的版本标签（内容包 / 带 pack.json 的 mod）。 */
 	var modVersion:FlxText;
 	var modRestartText:FlxText;
+	#if BOOT_DATA_ALLOWED
+	var packMgrButton:MenuButton;
+	#end
 	var modsList:ModsList = null;
 	/** Content 体系（content/<大类>/<包>）的启用表，结构与 modsList 完全一致，切换页签只是换个指针。 */
 	var contentList:ModsList = null;
@@ -222,6 +229,14 @@ class ModsMenuState extends MusicBeatState
 		modRestartText.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, RIGHT);
 		modRestartText.antialiasing = ClientPrefs.data.antialiasing;
 		add(modRestartText);
+
+		#if BOOT_DATA_ALLOWED
+		// 内容包页签下的在线入口：仓库列表 / 逐个或整包下载 / 本地 zip 导入
+		packMgrButton = new MenuButton(bgDescription.x + 15, bgDescription.y + bgDescription.height - 96, 320, 56,
+			Language.getPhrase('pack_mgr.open', 'ONLINE PACKS'), null, function() PackManagerSubState.show(reload), 0, 0, 24);
+		packMgrButton.visible = false;
+		add(packMgrButton);
+		#end
 
 		bgButtons = FlxSpriteUtil.drawRoundRectComplex(new FlxSprite(panelX, buttonsY).makeGraphic(panelW, buttonsH, FlxColor.TRANSPARENT), 0, 0, panelW, buttonsH, 0, 0, 15, 15, FlxColor.WHITE);
 		bgButtons.color = FlxColor.BLACK;
@@ -995,6 +1010,10 @@ class ModsMenuState extends MusicBeatState
 		}
 		else modRestartText.visible = false;
 
+		#if BOOT_DATA_ALLOWED
+		if(packMgrButton != null) packMgrButton.visible = usingContent;
+		#end
+
 		modDesc.text = curMod.desc;
 
 		// 版本标签：包 / mod 自带 pack.json 的 version 时显示，引擎要求不满足则标红
@@ -1330,6 +1349,9 @@ class ModsMenuState extends MusicBeatState
 		modName.visible = false;
 		modDesc.visible = false;
 		modRestartText.visible = false;
+		#if BOOT_DATA_ALLOWED
+		if(packMgrButton != null) packMgrButton.visible = usingContent;
+		#end
 		if(modVersion != null) modVersion.visible = false;
 		settingsButton.enabled = false;
 	}

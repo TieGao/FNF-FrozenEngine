@@ -1,5 +1,5 @@
 {
-	"_readme": "更新清单。version 不在这里 —— 线上引擎版本号仍然只认 gitVersion.txt / gitBeta.txt（RC 也写在这里，比较时会把 -RCn 算进去）。本文件只提供两样东西：engine.notes（公告正文）与 packs（内容包最新版本表）。notes 里以 `## ` 开头的行会被公告面板当作分段标题。改完记得 push 到 main 分支，游戏是直接读 raw.githubusercontent.com 的。",
+	"_readme": "更新清单。引擎版本号的主判据仍是 gitVersion.txt / gitBeta.txt（后缀写在那边，同 base 内按 coldfix > hotfix > 正式版 > pre-release 排序）。本文件提供三样东西：engine.notes（公告正文）、engine.versionCode（可选，给 gitVersion 打补丁的比较值：展示版写 0.6.16、比较版写 0.6.16.1，两者互补；gitVersion 拉不到时也能拿它兜底，但绝不会把 gitVersion 已判定的更新压回去）、packs（内容包 + Base Pack 最新版本表）。版本后缀只认 hotfix-x / h-x、coldfix-x / c-x、pre-release-x / pre-x；notes 里以 `## ` 开头的行会被公告面板当作分段标题。通道（major / minor / patch / preview）只筛引擎更新，内容包与 Base Pack 不受通道限制；包的 minEngineVersion 高于当前引擎时会提示先更新引擎。改完记得 push 到 main 分支，游戏是直接读 raw.githubusercontent.com 的。每个包可给 file（整包 zip）与 files（逐文件清单，tools/gen_pack_manifest.py 生成）两套下载信息，玩家在内容包面板里二选一；mirrors 是整包下载的镜像模板（{url} 占位），逐文件模式改用清单里的 bases 回退。",
 	"engine": {
 		"url": "https://github.com/TieGao/FNF-FrozenEngine/releases",
 		"notes": {
@@ -8,12 +8,34 @@
 			"en": "0.6.15\n\n## New\n- MIDI imports now open a live panel in the chart editor for track, mapping and key-count editing with instant preview.\n- Song audio can now be streamed.\n- [Mobile] Chart editor touch editing: drag notes, adjust sustains and draw sustains by swiping.\n\n## Changed\n- The chart editor help panel now auto-fits small screens.\n- Chart editor: G now cycles category tabs instead of resetting playback rate.\n- Chart editor performance greatly improved for charts with tens of thousands of notes.\n\n## Fixed\n- Fixed difficulty names rendering as tofu when the in-game font does not follow the language.\n- Fixed KE-style sustains disappearing before being hit.\n- Fixed the chart editor losing its vocals after a F12 playtest."
 		}
 	},
+	"mirrors": [
+		"https://ghproxy.net/{url}",
+		"https://gh-proxy.com/{url}"
+	],
 	"packs": [
+		{
+			"path": "base_game",
+			"name": "Base Pack",
+			"version": "1.0.0",
+			"url": "https://github.com/TieGao/FNF-FrozenEngine/releases",
+			"notes": {
+				"zh-CN": "Base Pack 1.0.0\n\n## 说明\n- 引擎自带的基础内容（原版资源）。版本号只在基础内容本身变化时抬。",
+				"en": "Base Pack 1.0.0\n\n## Notes\n- Core content shipped with the engine. The version only moves when the base content itself changes."
+			}
+		},
 		{
 			"path": "VanillaSongs/Erect",
 			"name": "Erect",
 			"version": "1.0.0",
 			"url": "https://github.com/TieGao/FNF-FrozenEngine/releases",
+			"file": {
+				"url": "https://github.com/TieGao/FNF-FrozenEngine/releases/download/0.6.15/FrozenEngine-Erect-extra.zip",
+				"size": 258566390
+			},
+			"files": {
+				"url": "https://raw.githubusercontent.com/TieGao/FNF-FrozenEngine/main/packfiles/Erect.json",
+				"size": 269519126
+			},
 			"notes": {
 				"zh-CN": "Erect 1.1.0\n\n## 修复\n- 补齐了缺失的 Event\n- 修了部分谱面判定与音轨对不上的问题",
 				"en": "Erect 1.1.0\n\n## Fixed\n- Added the missing events\n- Fixed charts drifting out of sync with the instrumental"
@@ -24,6 +46,14 @@
 			"name": "PicoMix",
 			"version": "1.0.0",
 			"url": "https://github.com/TieGao/FNF-FrozenEngine/releases",
+			"file": {
+				"url": "https://github.com/TieGao/FNF-FrozenEngine/releases/download/0.6.15/FrozenEngine-PicoMix-extra.zip",
+				"size": 123711401
+			},
+			"files": {
+				"url": "https://raw.githubusercontent.com/TieGao/FNF-FrozenEngine/main/packfiles/PicoMix.json",
+				"size": 130598143
+			},
 			"notes": {
 				"zh-CN": "PicoMix 1.1.0\n\n## 修复\n- 补齐了滚木角色文件\n\n## 改动\n- 优化了场景与表现",
 				"en": "PicoMix 1.1.0\n\n## Fixed\n- Added the missing rolling log character files\n\n## Changed\n- Polished the stage and visuals"
@@ -33,6 +63,14 @@
 			"path": "VanillaSongs/BFMix",
 			"name": "BFMix",
 			"version": "1.0.0",
+			"file": {
+				"url": "https://github.com/TieGao/FNF-FrozenEngine/releases/download/0.6.15/FrozenEngine-BFMix-extra.zip",
+				"size": 21734727
+			},
+			"files": {
+				"url": "https://raw.githubusercontent.com/TieGao/FNF-FrozenEngine/main/packfiles/BFMix.json",
+				"size": 23264800
+			},
 			"notes": {
 				"zh-CN": "BFMix 1.0.0",
 				"en": "BFMix 1.0.0"
@@ -42,6 +80,14 @@
 			"path": "VanillaSongs/Collab",
 			"name": "Collab",
 			"version": "1.0.0",
+			"file": {
+				"url": "https://github.com/TieGao/FNF-FrozenEngine/releases/download/0.6.15/FrozenEngine-Collab-extra.zip",
+				"size": 25006847
+			},
+			"files": {
+				"url": "https://raw.githubusercontent.com/TieGao/FNF-FrozenEngine/main/packfiles/Collab.json",
+				"size": 39896982
+			},
 			"notes": {
 				"zh-CN": "Collab 1.0.0",
 				"en": "Collab 1.0.0"

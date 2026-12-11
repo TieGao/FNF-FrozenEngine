@@ -1,0 +1,139 @@
+{
+	"version": "1.0.0",
+	"bases": [
+		"https://raw.githubusercontent.com/TieGao/FNF-FrozenEngine/main/content/VanillaSongs/BFMix/",
+		"https://cdn.jsdelivr.net/gh/TieGao/FNF-FrozenEngine@main/content/VanillaSongs/BFMix/"
+	],
+	"files": [
+		{
+			"path": "bf_stuff_here.txt",
+			"size": 382,
+			"sha256": "0ff762d656d487662372f5b6f88908d9cb26f38bf7bbe17bcc4248cd3e4654e1"
+		},
+		{
+			"path": "dependencies.json",
+			"size": 36,
+			"sha256": "016337ed4885395007ea08f1d76820bd6fe5fea5a6abf0e9281826a5c0cb29c2"
+		},
+		{
+			"path": "pack.json",
+			"size": 73,
+			"sha256": "cbd051379f1457a67a98a0a506ad5bd7a0617d0c0aa8b79f283af1ec33b1a469"
+		},
+		{
+			"path": "shared/data/darnell/darnell-bf-easy.json",
+			"size": 42852,
+			"sha256": "9cb2ef5b9eb875122d4047f309b53acbd363d7df3a83da8475055ca8b2e86596"
+		},
+		{
+			"path": "shared/data/darnell/darnell-bf-hard.json",
+			"size": 50490,
+			"sha256": "93aa7e602a62ff7a28141f899686b2abd15efc0ad0acf971255d35b58d5a4e97"
+		},
+		{
+			"path": "shared/data/darnell/darnell-bf-normal.json",
+			"size": 47977,
+			"sha256": "5b0a3eb52057c6c1bbd80c20f0b7753af2507d244ecb9a77cf4463f7d1bbc9df"
+		},
+		{
+			"path": "shared/data/darnell/darnell-metadata-bf.json",
+			"size": 680,
+			"sha256": "0292bd680e597bc6df7237b9852f613e61df98a5f94f3e25feeab9eb08e55b6d"
+		},
+		{
+			"path": "shared/data/darnell/events-bf.json",
+			"size": 1323,
+			"sha256": "c7c686bdfff9bc16cce8c741f4e6340266014639e279fcd6ab335f7315f18912"
+		},
+		{
+			"path": "shared/data/lit-up/events-bf.json",
+			"size": 6669,
+			"sha256": "f18b5b15c453e9dc0d50a3acb1e33ec0490ff1cf6063965bae6fd9def58b3297"
+		},
+		{
+			"path": "shared/data/lit-up/lit-up-bf-easy.json",
+			"size": 59231,
+			"sha256": "60bb861074430b071800fc237ec909132cb9aba08c562c9bf7a9e05478610403"
+		},
+		{
+			"path": "shared/data/lit-up/lit-up-bf-hard.json",
+			"size": 68839,
+			"sha256": "558075bccd640d2619346ac67339c08795815fa53b2a12ce1e158175cbbd1040"
+		},
+		{
+			"path": "shared/data/lit-up/lit-up-bf-normal.json",
+			"size": 63928,
+			"sha256": "ceadeedbeeeff04fafdf3f1c15a751f28820956d74263a884d5653f83692bcfd"
+		},
+		{
+			"path": "shared/data/lit-up/lit-up-metadata-bf.json",
+			"size": 682,
+			"sha256": "087f52143db27ddca7babb8397a73c40a2387ec5d9324d5c67daaeea17086937"
+		},
+		{
+			"path": "shared/weeks/weekend1bf.json",
+			"size": 490,
+			"sha256": "4fd4f68347473a6791419f84eef8efeb906501ab92f7e1c59c0e837e162d24c5"
+		},
+		{
+			"path": "songs/darnell-BF/Inst.mp3",
+			"size": 2032370,
+			"sha256": "3b700ebfab57d4393e8d02814878c07927713eb0cef23e5cf33935d592f90b71"
+		},
+		{
+			"path": "songs/darnell-BF/Inst.ogg",
+			"size": 1718419,
+			"sha256": "47b88ad1aa08c1b854ed74d9937f4a9c8a98d305fc70eabae2b9d8492c20c55b"
+		},
+		{
+			"path": "songs/darnell-BF/Voices-Opponent.mp3",
+			"size": 2032370,
+			"sha256": "9defb4fb84f43f1bfb183b2bcb1ae1f453398387dc83986e7604e6150c42eaaf"
+		},
+		{
+			"path": "songs/darnell-BF/Voices-Opponent.ogg",
+			"size": 1224228,
+			"sha256": "d21475124bf33c6377c67e9b880e58cb2696e188685e9c00091afeac158c7390"
+		},
+		{
+			"path": "songs/darnell-BF/Voices-Player.mp3",
+			"size": 2032370,
+			"sha256": "198d5efd370de281499b19fb44b689f4af317e147d67526fa567e3262ae44212"
+		},
+		{
+			"path": "songs/darnell-BF/Voices-Player.ogg",
+			"size": 913893,
+			"sha256": "e047ea7d1e08ca333da908cc7ab081a476b971aaf08bab27caa000ae9e6e14b0"
+		},
+		{
+			"path": "songs/lit-up-BF/Inst.mp3",
+			"size": 2160621,
+			"sha256": "095f4c53846e838106d995d9ec6428fdd8c3cf916d971e1ef8ab9fc2df969386"
+		},
+		{
+			"path": "songs/lit-up-BF/Inst.ogg",
+			"size": 2194340,
+			"sha256": "9579114c576d2cdf9b56911a52b6c888ec862efa9c86cbd3f6545e49d354bed2"
+		},
+		{
+			"path": "songs/lit-up-BF/Voices-Opponent.mp3",
+			"size": 2160621,
+			"sha256": "28033f12df4220eaa4109e8a279de7f7d3cf7f82b18873e82b52c554a7323e0b"
+		},
+		{
+			"path": "songs/lit-up-BF/Voices-Opponent.ogg",
+			"size": 2153425,
+			"sha256": "6b5c47d8c3f6c104e519f0514251a7c299aa7674abbb02c2cab9efd5817549e4"
+		},
+		{
+			"path": "songs/lit-up-BF/Voices-Player.mp3",
+			"size": 2160621,
+			"sha256": "72f07caceb219bad7341728c680c58f7252e53dfac058a46c06e36571160fbb7"
+		},
+		{
+			"path": "songs/lit-up-BF/Voices-Player.ogg",
+			"size": 2137870,
+			"sha256": "5df14db43813ebe18e99e04c31be47d1011e164ab7c6337a0069451bb8e16d0d"
+		}
+	]
+}

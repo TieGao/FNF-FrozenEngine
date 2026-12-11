@@ -1,0 +1,1319 @@
+{
+	"version": "1.0.0",
+	"bases": [
+		"https://raw.githubusercontent.com/TieGao/FNF-FrozenEngine/main/content/VanillaSongs/PicoMix/",
+		"https://cdn.jsdelivr.net/gh/TieGao/FNF-FrozenEngine@main/content/VanillaSongs/PicoMix/"
+	],
+	"files": [
+		{
+			"path": "dependencies.json",
+			"size": 32,
+			"sha256": "b43272458fb9a9ad40cf88187dbf01c6e0157d9224d74fba5fb09dada496e985"
+		},
+		{
+			"path": "pack.json",
+			"size": 75,
+			"sha256": "d6e56890197b68f476ba6b29fcf1c7a0f253f05d4f18d8b888c320916ae349f1"
+		},
+		{
+			"path": "pico_stuff_here.txt",
+			"size": 388,
+			"sha256": "31c519d716ff0dc747124edf479b4852b42b91d88e7d640a82900f37e4a462c1"
+		},
+		{
+			"path": "shared/characters/nene-christmas.hx",
+			"size": 1586,
+			"sha256": "94cd3496fc0129e04a1d1e81b200f26494798ef5bd04d1c2a4fd5bd3e8a615f4"
+		},
+		{
+			"path": "shared/characters/nene-christmas.json",
+			"size": 2072,
+			"sha256": "913961adcd6464917e24c6002e60d8f292af3737c66414db168211eb519a0ed1"
+		},
+		{
+			"path": "shared/characters/nene-dark.hx",
+			"size": 2584,
+			"sha256": "17100bb6bd01466aeff31dcba7979955d887b4a57967df5eba45f762b4705817"
+		},
+		{
+			"path": "shared/characters/nene-dark.json",
+			"size": 3046,
+			"sha256": "2dfdc247f2b0958de9b193bdc60a5b52f88b679181bde932bf17dc7422f0fa62"
+		},
+		{
+			"path": "shared/characters/nene-knife.hx",
+			"size": 2876,
+			"sha256": "1785acb73d7ca056e4f3b35647c4e82ca3d6e1cd727439f45a2e62cd2d47267a"
+		},
+		{
+			"path": "shared/characters/nene-pixel.hx",
+			"size": 1123,
+			"sha256": "affc1095e1e8eca02167548b8bfba760eb3bf17d35157c3ad2b549806f40e92d"
+		},
+		{
+			"path": "shared/characters/nene-pixel.json",
+			"size": 1494,
+			"sha256": "0a303d718c69d073cc522cfacb4a2b5f08dea04d5c94e7990a7302838278efa4"
+		},
+		{
+			"path": "shared/characters/nene-tankmen.hx",
+			"size": 1584,
+			"sha256": "912640584d4b99e006a558abbdc883e2e98959320d3015b2cc93cb2935d0740d"
+		},
+		{
+			"path": "shared/characters/nene-tankmen.json",
+			"size": 1992,
+			"sha256": "6c19a23ff8c684f908e818b41ce944fbe2da114156352e0d049163bba13b6202"
+		},
+		{
+			"path": "shared/characters/nene.hx",
+			"size": 1596,
+			"sha256": "4eea7b3c3eb84d090c208a13526abaa96c4fe083d9eec934e10454e0aa67b6db"
+		},
+		{
+			"path": "shared/characters/nene.json",
+			"size": 4167,
+			"sha256": "d69617ca106c8c98a6fd8d8d5248a9f8609aaa9c990bf1ac8edde281e29e6023"
+		},
+		{
+			"path": "shared/characters/otis-speaker.json",
+			"size": 1166,
+			"sha256": "ebe9eee35ed46547944af3e359a016ea678a17e16b1b63729b5d73db90f677a2"
+		},
+		{
+			"path": "shared/characters/pico-christmas.json",
+			"size": 3488,
+			"sha256": "1d2444aa073add85ad6488fc4796c48da1efd9276bb69570eba6b8e49122616f"
+		},
+		{
+			"path": "shared/characters/pico-dark.json",
+			"size": 5457,
+			"sha256": "10de80766e2a9fdad017fdb5e2884d383da9aae598722257ad8310f4d6091289"
+		},
+		{
+			"path": "shared/characters/pico-holding-nene.json",
+			"size": 4037,
+			"sha256": "a06b5b5aa2acb021a3b811f59f96b8e69edbf65492872e8d6eb5ba216404e852"
+		},
+		{
+			"path": "shared/characters/pico-pixel.json",
+			"size": 1946,
+			"sha256": "3206daa738a7821ea8af8849513b15b45d1253dfbee036c92c333378963077a3"
+		},
+		{
+			"path": "shared/characters/pico-playable.hx",
+			"size": 768,
+			"sha256": "1621fc4e606c4d5fb60d8d04f5c01fedbec09c71678160790415252e30ab208a"
+		},
+		{
+			"path": "shared/characters/pico-playable.json",
+			"size": 10672,
+			"sha256": "b65f74d22ccd7d484c28c6693b19c0fa5d850169f81a2bc14dfd98924d26d859"
+		},
+		{
+			"path": "shared/characters/tankman-bloody.hx",
+			"size": 1757,
+			"sha256": "bc4410cd7edcb966c8338317a6f75844eed6e6dcf04fb495dffc13868b6baafb"
+		},
+		{
+			"path": "shared/characters/tankman-bloody.json",
+			"size": 4926,
+			"sha256": "fdf2fef68a7c98e3f4a09236af1d4b2d8ef6d95eb32ede64f1a9268eb343141a"
+		},
+		{
+			"path": "shared/characters/tankman.json",
+			"size": 2802,
+			"sha256": "cc2ad397a999ecdd50f5c0e32f73bacffd20064b0ccca71aadcb6655cc186f79"
+		},
+		{
+			"path": "shared/data/blammed/abot.hx",
+			"size": 732,
+			"sha256": "13b67196f6de818218de8b3b4b8391ca7f26b8d165d373e27e73495ae312f2a6"
+		},
+		{
+			"path": "shared/data/blammed/blammed-metadata-pico.json",
+			"size": 717,
+			"sha256": "331e82c54a124eec427033db38a221236069856c0192be474edc450d59a5fa87"
+		},
+		{
+			"path": "shared/data/blammed/blammed-pico-easy.json",
+			"size": 34904,
+			"sha256": "aa56f2b1facbd3e088cf94d1e7dde5a23dcde3f423cb21f9ecbcb77bc1f9f887"
+		},
+		{
+			"path": "shared/data/blammed/blammed-pico-hard.json",
+			"size": 44009,
+			"sha256": "df524fe99d1467e0a8aaa9eebf6fdd8e26f39353e181bff60b45bc03d50e196d"
+		},
+		{
+			"path": "shared/data/blammed/blammed-pico-normal.json",
+			"size": 41548,
+			"sha256": "282b101a791c6d70d5d5e54e1d287a863af2079b59aa6cf181f405586dff2875"
+		},
+		{
+			"path": "shared/data/blammed/events-pico.json",
+			"size": 8953,
+			"sha256": "bfadb9168388122788b2bea9db23d42790cc9212b6e1f7c7ee99424e5fac7f25"
+		},
+		{
+			"path": "shared/data/bopeebo/abot.hx",
+			"size": 732,
+			"sha256": "13b67196f6de818218de8b3b4b8391ca7f26b8d165d373e27e73495ae312f2a6"
+		},
+		{
+			"path": "shared/data/bopeebo/bopeebo-metadata-pico.json",
+			"size": 718,
+			"sha256": "2c6260959683968fc6ff8db687c8fa114521415360d71c7f45ed3c404adeb428"
+		},
+		{
+			"path": "shared/data/bopeebo/bopeebo-pico-easy.json",
+			"size": 13873,
+			"sha256": "263ee62e64965a489673cc9ee1b6fa92b062e87b1221d63e85fa56893cf59d2f"
+		},
+		{
+			"path": "shared/data/bopeebo/bopeebo-pico-hard.json",
+			"size": 19370,
+			"sha256": "30cc8fafc5e2c5a2edd11b4b94525299d1a176deb561b6f864c449daa00fb937"
+		},
+		{
+			"path": "shared/data/bopeebo/bopeebo-pico-normal.json",
+			"size": 16737,
+			"sha256": "271e7af26bd7d21f83a342cef66d9c38957d9963685dfd16c2dab4512153b500"
+		},
+		{
+			"path": "shared/data/bopeebo/events-pico.json",
+			"size": 3342,
+			"sha256": "430b670aa0997af0de96e7e2c8abc30754a0486ca6c4758116c89c0fb79625e4"
+		},
+		{
+			"path": "shared/data/cocoa/cocoa-metadata-pico.json",
+			"size": 755,
+			"sha256": "29c98dfc7241abfb12b5ff7254e7da0757a96ccea775ad3f3b159fd673940c74"
+		},
+		{
+			"path": "shared/data/cocoa/cocoa-pico-easy.json",
+			"size": 36012,
+			"sha256": "e66bc4a06c0af93bfcd9cfa1904df13f8ea4752c5c8b5c6749efea75a8e7eac4"
+		},
+		{
+			"path": "shared/data/cocoa/cocoa-pico-hard.json",
+			"size": 43399,
+			"sha256": "07948019cf8302e0192ddb497008a46ca10d79743ecc89a719c1e3e9c623ec67"
+		},
+		{
+			"path": "shared/data/cocoa/cocoa-pico-normal.json",
+			"size": 40826,
+			"sha256": "ed65c91e28439c8b518ed677796a2e360c2fa924fe6a4be71f73249af399de22"
+		},
+		{
+			"path": "shared/data/cocoa/events-pico.json",
+			"size": 4649,
+			"sha256": "a7c9dcfd8035881084b7639e8f9f9de8d75e6ae89d53bec19b7ca1e2c6bd748d"
+		},
+		{
+			"path": "shared/data/dadbattle/abot.hx",
+			"size": 732,
+			"sha256": "13b67196f6de818218de8b3b4b8391ca7f26b8d165d373e27e73495ae312f2a6"
+		},
+		{
+			"path": "shared/data/dadbattle/dadbattle-metadata-pico.json",
+			"size": 712,
+			"sha256": "b2d79702028bdd1ed59219841865cfef1dbe494da7d09ab59a43e2cb6604054e"
+		},
+		{
+			"path": "shared/data/dadbattle/dadbattle-pico-easy.json",
+			"size": 27658,
+			"sha256": "fe6ccd6ccf89db9c36336f9e9331ecd23f8d9cd5c4d84db7a8e7e51f043f41b0"
+		},
+		{
+			"path": "shared/data/dadbattle/dadbattle-pico-hard.json",
+			"size": 34000,
+			"sha256": "5fc76d9cadab13ec2919ffc9963ef03542b5f32457b4eabf1b46168602420e5b"
+		},
+		{
+			"path": "shared/data/dadbattle/dadbattle-pico-normal.json",
+			"size": 32609,
+			"sha256": "6b2dcafabc156d9aeb2b25536e6d110374f8dffdf25ee6e7750931065e7bca07"
+		},
+		{
+			"path": "shared/data/dadbattle/events-pico.json",
+			"size": 4039,
+			"sha256": "f363cfc3c62957ea86bbfdff71500863a2bf6af9476e37163ce1eaea4ea99b16"
+		},
+		{
+			"path": "shared/data/eggnog/eggnog-metadata-pico.json",
+			"size": 748,
+			"sha256": "ce067643fee65a969b5fed6ff75a7ec31a3cec78edd1a171214290f3f43398b3"
+		},
+		{
+			"path": "shared/data/eggnog/eggnog-pico-easy.json",
+			"size": 28549,
+			"sha256": "c276696f1adc9e0960f7c6f67dd7df41bece76ce712ceb3d5727216b56b5f293"
+		},
+		{
+			"path": "shared/data/eggnog/eggnog-pico-hard.json",
+			"size": 37502,
+			"sha256": "7e855a0178b4bb1771cead93359790947437d5a9b7d0b5dde0a15a8b4af70014"
+		},
+		{
+			"path": "shared/data/eggnog/eggnog-pico-normal.json",
+			"size": 34200,
+			"sha256": "4a144c68f7fdd078b6c9b2fdde02b1619b4f25c8df794f9e075c0cf92c6703f3"
+		},
+		{
+			"path": "shared/data/eggnog/events-pico.json",
+			"size": 4426,
+			"sha256": "e536ac036b395b6e1d441d58301e4fde75a75608deefd7214fb79769403b0e3e"
+		},
+		{
+			"path": "shared/data/fresh/abot.hx",
+			"size": 732,
+			"sha256": "13b67196f6de818218de8b3b4b8391ca7f26b8d165d373e27e73495ae312f2a6"
+		},
+		{
+			"path": "shared/data/fresh/events-pico.json",
+			"size": 2240,
+			"sha256": "3e695c98c22c07a5bca9acc695bcaf15b0e01ff558d11825d8f6e9768095f79c"
+		},
+		{
+			"path": "shared/data/fresh/fresh-metadata-pico.json",
+			"size": 708,
+			"sha256": "c8743af0dd5ab0af418cd94dead7e77073a6db152e5881aacfe3617e59f87fc7"
+		},
+		{
+			"path": "shared/data/fresh/fresh-pico-easy.json",
+			"size": 15222,
+			"sha256": "b620143e6db2ce65f3426d2d6ce793741135fda3e15e225e20c5e1a850f13a18"
+		},
+		{
+			"path": "shared/data/fresh/fresh-pico-hard.json",
+			"size": 19492,
+			"sha256": "91c0e3423703da11126827312e2e418e43b144297616a7470c6b04a01eda02f1"
+		},
+		{
+			"path": "shared/data/fresh/fresh-pico-normal.json",
+			"size": 18458,
+			"sha256": "8c3fa7677bf828c5948cc5296a213c6447f535a910cef891dd554d651439d34d"
+		},
+		{
+			"path": "shared/data/guns/events-pico.json",
+			"size": 9725,
+			"sha256": "368e4de9210449c464f6f0c8bc296407e898814c421f5876ca55676db1527e05"
+		},
+		{
+			"path": "shared/data/guns/guns-metadata-pico.json",
+			"size": 735,
+			"sha256": "4e7e3597f16501fa2a96ebe71883f6bbbdb1e94d73927823a99cb7ecda784f6f"
+		},
+		{
+			"path": "shared/data/guns/guns-pico-easy.json",
+			"size": 55235,
+			"sha256": "b2bad207238a85d93a1b09190ad147db2db4ac2f0dd65961693dd2a33c616a5a"
+		},
+		{
+			"path": "shared/data/guns/guns-pico-hard.json",
+			"size": 64149,
+			"sha256": "eb35b037e363e9830da4a8290a0aca8c39c134178c1a19952b6004bd9d407bfa"
+		},
+		{
+			"path": "shared/data/guns/guns-pico-normal.json",
+			"size": 60103,
+			"sha256": "56c960be5985680e98137085abcc4ffaa15c947a71343581357b03092177de5d"
+		},
+		{
+			"path": "shared/data/guns/guns.hx",
+			"size": 1075,
+			"sha256": "cd6e0316999a071631721d67f3e9f27de7bbeb76f5eaa85b5ffde7d7adfc5792"
+		},
+		{
+			"path": "shared/data/philly-nice/abot.hx",
+			"size": 732,
+			"sha256": "13b67196f6de818218de8b3b4b8391ca7f26b8d165d373e27e73495ae312f2a6"
+		},
+		{
+			"path": "shared/data/philly-nice/events-pico.json",
+			"size": 1943,
+			"sha256": "345f936bbba2a4a698dfec588e15edf057bb6bf72385c8f458041849929a5334"
+		},
+		{
+			"path": "shared/data/philly-nice/philly-nice-metadata-pico.json",
+			"size": 714,
+			"sha256": "044fce42262d8d5cf3e9987302da4d932c554b654caeb759253037a78979d1e7"
+		},
+		{
+			"path": "shared/data/philly-nice/philly-nice-pico-easy.json",
+			"size": 30503,
+			"sha256": "ff90d15c0c939f901029cc9c28a7e5bfc2aa4542ef713c16f41e3cb8652ebbed"
+		},
+		{
+			"path": "shared/data/philly-nice/philly-nice-pico-hard.json",
+			"size": 37946,
+			"sha256": "118ebc4250eb461e9d1dcd7120c918c5c1eec40020ee1b0345eb6cf6f20f8980"
+		},
+		{
+			"path": "shared/data/philly-nice/philly-nice-pico-normal.json",
+			"size": 36024,
+			"sha256": "b95d10c4b47edbddedfdafaf38bfcf77a876ce46fb47ec69b200265b0a984221"
+		},
+		{
+			"path": "shared/data/pico/abot.hx",
+			"size": 732,
+			"sha256": "13b67196f6de818218de8b3b4b8391ca7f26b8d165d373e27e73495ae312f2a6"
+		},
+		{
+			"path": "shared/data/pico/events-pico.json",
+			"size": 3083,
+			"sha256": "95980382d499330ea70a1464574256036cc151c5ef12faf4ffd1b4ad30f9f9aa"
+		},
+		{
+			"path": "shared/data/pico/pico-metadata-pico.json",
+			"size": 705,
+			"sha256": "4f519cafee40392df34e786cbf5adf9a377fc0b37adaf319c0b8e4ba0ccadb0f"
+		},
+		{
+			"path": "shared/data/pico/pico-pico-easy.json",
+			"size": 20722,
+			"sha256": "b48ce080de3b2f9e4ba0d763904527733c51df9af0a3ed010141a450074567f5"
+		},
+		{
+			"path": "shared/data/pico/pico-pico-hard.json",
+			"size": 24116,
+			"sha256": "6bf66f623785943b4114ba933c3da625b2542791eeb1c8f2bced6562dbc3e65d"
+		},
+		{
+			"path": "shared/data/pico/pico-pico-normal.json",
+			"size": 21622,
+			"sha256": "a6153f21f7094840eec71592baa9e534318424aacf96805c81140bf6ed9300ec"
+		},
+		{
+			"path": "shared/data/roses/dialogue-pico.json",
+			"size": 1313,
+			"sha256": "57bb0c8a0c89993afaf625e32b9b2e5ba16c9024251932bfd47042bc53d255a8"
+		},
+		{
+			"path": "shared/data/roses/dialogue.hx",
+			"size": 1389,
+			"sha256": "3f2400fb39c91863c125985ee44c6a8c417a80fbb6dee5c783484dbf63076b74"
+		},
+		{
+			"path": "shared/data/roses/events-pico.json",
+			"size": 3607,
+			"sha256": "065bed02643ba1a7a9067958bd11d6610a61bce92ac3c4b0e2e77a2c5700cf9e"
+		},
+		{
+			"path": "shared/data/roses/roses-metadata-pico.json",
+			"size": 725,
+			"sha256": "4a006660ed88b7af761dd2bd268b7578781f77ead05900bbdb4288edae221047"
+		},
+		{
+			"path": "shared/data/roses/roses-pico-easy.json",
+			"size": 30163,
+			"sha256": "3f5e5d48d4e6e08a80a34bd82c00f9b6503175aa81fa8fae9d270664d9ac3654"
+		},
+		{
+			"path": "shared/data/roses/roses-pico-hard.json",
+			"size": 33654,
+			"sha256": "4f5b280f68c0291377483bf34b5a0a7b14f1943478d4666e96c43052dee3ec8e"
+		},
+		{
+			"path": "shared/data/roses/roses-pico-normal.json",
+			"size": 32783,
+			"sha256": "556a8059abaa6411b1f3a6b9564c4f772a18d1d7e2c81894c8ec1c6584754649"
+		},
+		{
+			"path": "shared/data/senpai/dialogue-pico.json",
+			"size": 2623,
+			"sha256": "c9cca9bfac2cbaa84b9672ce433ef78b442aa9d2354109bd784ae3ee8952c5fe"
+		},
+		{
+			"path": "shared/data/senpai/dialogue.hx",
+			"size": 1420,
+			"sha256": "f4daf60001be20df7095e3e81c5668ff1c893548b3c54c361a0de95b7ec193bd"
+		},
+		{
+			"path": "shared/data/senpai/events-pico.json",
+			"size": 4592,
+			"sha256": "469420fb5aa72c75dec26450521c606ed7ee583fd0f9ae51bfffbb8fb1eeb09c"
+		},
+		{
+			"path": "shared/data/senpai/senpai-metadata-pico.json",
+			"size": 718,
+			"sha256": "fbb9a53d3aebc22141f097aea04cab27ef89d27004158043cfa92f676e349517"
+		},
+		{
+			"path": "shared/data/senpai/senpai-pico-easy.json",
+			"size": 30636,
+			"sha256": "5155316f6680c72f3670b09fc9496069084654547f3546774ca07dcfbc6996d3"
+		},
+		{
+			"path": "shared/data/senpai/senpai-pico-hard.json",
+			"size": 36018,
+			"sha256": "f1065f930c67f0c4e6381ed831e9cab08753716ae9c0ab696f38e78a42b0dda5"
+		},
+		{
+			"path": "shared/data/senpai/senpai-pico-normal.json",
+			"size": 33899,
+			"sha256": "2dccca077952ea3f10b09f3056908ac49f8bded4193a7627ef5962a189c5e358"
+		},
+		{
+			"path": "shared/data/south/events-pico.json",
+			"size": 5440,
+			"sha256": "5b6ef58709eed78f24363742a750d60da9e1197132350125262961727fcf962c"
+		},
+		{
+			"path": "shared/data/south/south-metadata-pico.json",
+			"size": 730,
+			"sha256": "a1233dec01b77fd396d80831627341a3c0dd06e0447f38a2e8822bfc157fe162"
+		},
+		{
+			"path": "shared/data/south/south-pico-easy.json",
+			"size": 22575,
+			"sha256": "5cb12798440494afba4a35e8ffda70f742cacd18ed809cdebb440f6e09577d94"
+		},
+		{
+			"path": "shared/data/south/south-pico-hard.json",
+			"size": 30942,
+			"sha256": "c44a3abba92a25078e89e9e88ecd33464c0ca80f1440e1186511b29613418e48"
+		},
+		{
+			"path": "shared/data/south/south-pico-normal.json",
+			"size": 28425,
+			"sha256": "74ca62a8f616d09375276f7afb5b26320430fcbb49b015c55f2729670de1fa1b"
+		},
+		{
+			"path": "shared/data/spookeez/events-pico.json",
+			"size": 4014,
+			"sha256": "900f5a26897d0e81730236c4732eb84e638cb9451b4cdd45f620fb3b3f390267"
+		},
+		{
+			"path": "shared/data/spookeez/spookeez-metadata-pico.json",
+			"size": 733,
+			"sha256": "b1d33bf41cace780d75823a673fe82f7aa5444e97ff34319b891a9417d9b8a13"
+		},
+		{
+			"path": "shared/data/spookeez/spookeez-pico-easy.json",
+			"size": 24473,
+			"sha256": "907db0cf41b2cd17356e523497d7411f7896d93e2072538e473a536c2e334bb0"
+		},
+		{
+			"path": "shared/data/spookeez/spookeez-pico-hard.json",
+			"size": 28421,
+			"sha256": "3cba056f5856566f1e03fa4df6bf00467da3c8f8dd16cc8da3f20a98b735dfcb"
+		},
+		{
+			"path": "shared/data/spookeez/spookeez-pico-normal.json",
+			"size": 26018,
+			"sha256": "df864136d235d0cf1060fe6cc84f46599f0b5541ad2c54d9afa9c2f5847d2cbb"
+		},
+		{
+			"path": "shared/data/stress/events-pico.json",
+			"size": 9889,
+			"sha256": "c48b2641b55a303713d8bd2da56628bae929c9cd2e4231b30b5207edf03b3f5f"
+		},
+		{
+			"path": "shared/data/stress/otis.hx",
+			"size": 11556,
+			"sha256": "3d5f3d527b06af2f80bb5e873a27c1f6448e3298688d3ff31f7986f008a3ed32"
+		},
+		{
+			"path": "shared/data/stress/picospeaker.json",
+			"size": 22112,
+			"sha256": "4dd7ecafbe73020d779d3529e48eca65945474c44e4f12ef9078783452e4dcca"
+		},
+		{
+			"path": "shared/data/stress/stress-metadata-pico.json",
+			"size": 745,
+			"sha256": "22da9274b83dfe7eb085cf154aec1f35901a738db76a2dd9b66838a52da1aa6f"
+		},
+		{
+			"path": "shared/data/stress/stress-pico-easy.json",
+			"size": 30585,
+			"sha256": "890ad723df9f5c381f79cae1f20ab1d6ce54ffdcdd200e3e44a1467e5aad5d6a"
+		},
+		{
+			"path": "shared/data/stress/stress-pico-hard.json",
+			"size": 33377,
+			"sha256": "86587ef1f6f8c0c5dbad26acd16f9fd037d7508ca8ec6fefd6b6634825be514b"
+		},
+		{
+			"path": "shared/data/stress/stress-pico-normal.json",
+			"size": 31798,
+			"sha256": "9b39a3da90be0f70d2647004af33b4ec91e4c722dc509e4df5ff603db93fda93"
+		},
+		{
+			"path": "shared/data/stress/stress.hx",
+			"size": 13466,
+			"sha256": "20710aeea7922cce2f45baed95e7eef492363c8530acb5ddabff0dea45e6033a"
+		},
+		{
+			"path": "shared/data/ugh/events-pico.json",
+			"size": 8853,
+			"sha256": "fb0003802781d5de28548de99d0152f7b33748005354ed707d99ef40c7e22915"
+		},
+		{
+			"path": "shared/data/ugh/ugh-metadata-pico.json",
+			"size": 734,
+			"sha256": "ef301fa0e5a1b5e2d020a25ae3ef861a2e787ff8dfbafcadc3e5d9df860ab3c4"
+		},
+		{
+			"path": "shared/data/ugh/ugh-pico-easy.json",
+			"size": 30977,
+			"sha256": "4bad4dbf1834a928876218d4d7703a536a7162081ed8a4c573f66b5f54740c2b"
+		},
+		{
+			"path": "shared/data/ugh/ugh-pico-hard.json",
+			"size": 41928,
+			"sha256": "746390cb1cce72a49e5eddfb92c354212b7d104d26ac582e7fc78f6d71d44d68"
+		},
+		{
+			"path": "shared/data/ugh/ugh-pico-normal.json",
+			"size": 38250,
+			"sha256": "44e031f39a51b57096bdde6fb71bceab856a41f5f09f348f7ee2a6dd48e6d612"
+		},
+		{
+			"path": "shared/data/ugh/ugh.hx",
+			"size": 1071,
+			"sha256": "49b9cd3a29a7bc62d02c80a1a06d31d9c7d387b000531770ccb35ad19472e2ca"
+		},
+		{
+			"path": "shared/images/NeneKnifeToss.png",
+			"size": 131265,
+			"sha256": "f0b73908279ecf0d4ea1ad1359e963cebf2b75f6c55ea3ba06d1141e1ad71708"
+		},
+		{
+			"path": "shared/images/NeneKnifeToss.xml",
+			"size": 2629,
+			"sha256": "79bcb475d0077e4fac8f0cfc91631284a55053b80ec097fc21e621aea9aa9770"
+		},
+		{
+			"path": "shared/images/characters/Pico_Censored.png",
+			"size": 559208,
+			"sha256": "89d59b30c7b20424cce5fdc99a58956859d14f19316904527764c5e3e298e558"
+		},
+		{
+			"path": "shared/images/characters/Pico_Censored.xml",
+			"size": 7722,
+			"sha256": "bb631622376d15d8867a4c5941391d19095c58c34c5fbe2053ca925d589443c9"
+		},
+		{
+			"path": "shared/images/characters/nene-pixel.png",
+			"size": 9387,
+			"sha256": "aa9dade47f72e5351f99617549ad91e85d7901b8d3d00ebd19ebed77f9d2fb13"
+		},
+		{
+			"path": "shared/images/characters/nene-pixel.xml",
+			"size": 3752,
+			"sha256": "7c7d77689998abca7208927a8449cea43018d473d7f5b9d35cf97607cddf38fe"
+		},
+		{
+			"path": "shared/images/characters/pico-pixel.png",
+			"size": 38505,
+			"sha256": "27cbf2688416948b1c87444c7b473280803e9818d49d3c9f9213487298d775eb"
+		},
+		{
+			"path": "shared/images/characters/pico-pixel.xml",
+			"size": 29405,
+			"sha256": "79502a2e316ba1a6e483aca9a4d7bc14790446aaec0917418bb845aa22f96a29"
+		},
+		{
+			"path": "shared/images/characters/nene/Animation.json",
+			"size": 124007,
+			"sha256": "0959d81b39d7f088e80e07520129cd0a0d96b2b71e269a1d8c80ef643183e962"
+		},
+		{
+			"path": "shared/images/characters/nene/spritemap1.json",
+			"size": 7423,
+			"sha256": "fc130e951753e02b39db4987d0844506a9e731a55bf5a37c72ff3476ae7d7a5c"
+		},
+		{
+			"path": "shared/images/characters/nene/spritemap1.png",
+			"size": 241449,
+			"sha256": "16a643dfdf63267fddce3f64fa251d55dbea89fdd15f46d2495220e9c214beb6"
+		},
+		{
+			"path": "shared/images/characters/nene-christmas/Animation.json",
+			"size": 95650,
+			"sha256": "70cfa40d1bc801ca3b5a2a46e33b3a7b94c68cd8eac3349be8b5828bfa759a99"
+		},
+		{
+			"path": "shared/images/characters/nene-christmas/spritemap1.json",
+			"size": 7348,
+			"sha256": "a0ff798b07b072ac300d07a7da2574d3bf2f15352254aa1833f65a3488bc3dc0"
+		},
+		{
+			"path": "shared/images/characters/nene-christmas/spritemap1.png",
+			"size": 226873,
+			"sha256": "9df652f38ec531f8546865af3929a0c13fdd25e1423b82c88ebcca993b7782b4"
+		},
+		{
+			"path": "shared/images/characters/nene-dark/Animation.json",
+			"size": 85546,
+			"sha256": "0a12db6525e96551902bdb67ada43001d9e0f1aae204522b292e6a3fa75cf77f"
+		},
+		{
+			"path": "shared/images/characters/nene-dark/spritemap1.json",
+			"size": 6647,
+			"sha256": "076e9dacee948de0c6c09bd62a2a5ba43fcfe2abe316403e67ab3a6a089046a8"
+		},
+		{
+			"path": "shared/images/characters/nene-dark/spritemap1.png",
+			"size": 167372,
+			"sha256": "6621e91085234bbd894ee267994102d882d38c2af04f8f046328fc853f2569d1"
+		},
+		{
+			"path": "shared/images/characters/nene-tankmen/Animation.json",
+			"size": 124007,
+			"sha256": "0959d81b39d7f088e80e07520129cd0a0d96b2b71e269a1d8c80ef643183e962"
+		},
+		{
+			"path": "shared/images/characters/nene-tankmen/spritemap1.json",
+			"size": 7423,
+			"sha256": "fc130e951753e02b39db4987d0844506a9e731a55bf5a37c72ff3476ae7d7a5c"
+		},
+		{
+			"path": "shared/images/characters/nene-tankmen/spritemap1.png",
+			"size": 241449,
+			"sha256": "16a643dfdf63267fddce3f64fa251d55dbea89fdd15f46d2495220e9c214beb6"
+		},
+		{
+			"path": "shared/images/characters/otis-speaker/Animation.json",
+			"size": 63040,
+			"sha256": "727b0da707dcdbc08675e7c67a9a3f49c8079dc5c83c8497060cd66390780d15"
+		},
+		{
+			"path": "shared/images/characters/otis-speaker/spritemap1.json",
+			"size": 2253,
+			"sha256": "1af35d0cf304c458950c3567c659f892515d0fbfd381713d9fb74a2f244f6f29"
+		},
+		{
+			"path": "shared/images/characters/otis-speaker/spritemap1.png",
+			"size": 118576,
+			"sha256": "41596274ee12a848985e7454c5117423d1caa3b13b81ba570340b2def73e564f"
+		},
+		{
+			"path": "shared/images/characters/otis-speaker/muzzle-flashes/otis_flashes.png",
+			"size": 122087,
+			"sha256": "65420d432a39d2dba13215e477b641a1e358cc628db3e159a14ddd00e96e1162"
+		},
+		{
+			"path": "shared/images/characters/otis-speaker/muzzle-flashes/otis_flashes.xml",
+			"size": 3847,
+			"sha256": "7b169f710031babd38a449499fe23a99e6e6cf47a2dc7f2eb9cc43298e613b11"
+		},
+		{
+			"path": "shared/images/characters/pico-christmas/Animation.json",
+			"size": 91568,
+			"sha256": "8b34ec564cb44f21c502477e6959584ec1385859d39386b2734ed034af5e84b9"
+		},
+		{
+			"path": "shared/images/characters/pico-christmas/spritemap1.json",
+			"size": 23004,
+			"sha256": "a5d45f503559eed6ba067ca9087eee9c26131c6b3789e1eed651e7c4fe431ace"
+		},
+		{
+			"path": "shared/images/characters/pico-christmas/spritemap1.png",
+			"size": 1761869,
+			"sha256": "9321bbfd960a5efe918c18294cf8c7939f18f3ace4e8f765cfc621e46cc63e01"
+		},
+		{
+			"path": "shared/images/characters/pico-dark/Animation.json",
+			"size": 46373,
+			"sha256": "11a6a7c04aa9c9ad06e3ff3b784e8ffa33a78e125e6694d579fb0b0f3712ad97"
+		},
+		{
+			"path": "shared/images/characters/pico-dark/spritemap1.json",
+			"size": 5323,
+			"sha256": "aa7b59b0cc942c5bd3fc6c4d80052c4fe9722debeb92850e973a37a2c0717254"
+		},
+		{
+			"path": "shared/images/characters/pico-dark/spritemap1.png",
+			"size": 452989,
+			"sha256": "a1c7d69cc8c0f4ea977d2c1bb1eed43a0ccf3af5ff06a5319a871253fe91e1b4"
+		},
+		{
+			"path": "shared/images/characters/pico-dark_death/Animation.json",
+			"size": 215179,
+			"sha256": "5de2fed6dbc3af7932f99aaf3b819bee8ad819529eae263081152cf8d167ec1a"
+		},
+		{
+			"path": "shared/images/characters/pico-dark_death/spritemap1.json",
+			"size": 38529,
+			"sha256": "ae3dee101991e1cb690abc396469d7c1a96145561109f12c582c2bbe0c2ab522"
+		},
+		{
+			"path": "shared/images/characters/pico-dark_death/spritemap1.png",
+			"size": 1222251,
+			"sha256": "b57b38a8aec25b570b6945013adf98a63737e014ed54b4bbecb1e1b4808c5554"
+		},
+		{
+			"path": "shared/images/characters/pico-holding-nene/Animation.json",
+			"size": 109566,
+			"sha256": "921377c941913d0fbeee83078a427da7cf73acd3c9f81f28b24be330b20ec32a"
+		},
+		{
+			"path": "shared/images/characters/pico-holding-nene/spritemap1.json",
+			"size": 8315,
+			"sha256": "011f1306b0d71a784e346a5c04b5e4ae10b40d577fdd6af86462a0007656b0b7"
+		},
+		{
+			"path": "shared/images/characters/pico-holding-nene/spritemap1.png",
+			"size": 664189,
+			"sha256": "58a797a80b9713ce9334c38d247c127e6c94d60dcf75483b3fcdac6ccab647a2"
+		},
+		{
+			"path": "shared/images/characters/pico-holding-nene/picoAndNene-DEAD/Animation.json",
+			"size": 183368,
+			"sha256": "30968b71046770be211eccbcb27633905476daa7df7aef7d987e2fcc63f67b59"
+		},
+		{
+			"path": "shared/images/characters/pico-holding-nene/picoAndNene-DEAD/spritemap1.json",
+			"size": 9641,
+			"sha256": "a3e48fe385192839339aedf49b0803601b29ea73169c8c387e339c3d402a0723"
+		},
+		{
+			"path": "shared/images/characters/pico-holding-nene/picoAndNene-DEAD/spritemap1.png",
+			"size": 1018562,
+			"sha256": "a4a188a55b1b608d126a1e4fe72b88a3edbb537c8d68219aaa519a6dea65f024"
+		},
+		{
+			"path": "shared/images/characters/pico-holding-nene_picoAndNene-DEAD/Animation.json",
+			"size": 470413,
+			"sha256": "9fbbd9475bc7cb02173f9240e491a37db2fa211bfabb0a64b17d84eb0680ebcd"
+		},
+		{
+			"path": "shared/images/characters/pico-holding-nene_picoAndNene-DEAD/spritemap1.json",
+			"size": 17429,
+			"sha256": "43536cfc35bb4befd48e357a7dce17c332347919253f3d192d699c310f74e22e"
+		},
+		{
+			"path": "shared/images/characters/pico-holding-nene_picoAndNene-DEAD/spritemap1.png",
+			"size": 1018562,
+			"sha256": "a4a188a55b1b608d126a1e4fe72b88a3edbb537c8d68219aaa519a6dea65f024"
+		},
+		{
+			"path": "shared/images/characters/pico-playable/Animation.json",
+			"size": 15060,
+			"sha256": "975b5e7b260888950d9fcf8c29bab7f6e6e4f5025cfdddd75926fb77a700caa7"
+		},
+		{
+			"path": "shared/images/characters/pico-playable/spritemap1.json",
+			"size": 1764,
+			"sha256": "7f86756c1557d3f90c006db5b90cc74239058b14e1ae2737db9e2e46913cbd01"
+		},
+		{
+			"path": "shared/images/characters/pico-playable/spritemap1.png",
+			"size": 156314,
+			"sha256": "9a9cde5b96b9e677490cde81c6f0aafccb5582e4048cbed3ed966f23f6624f53"
+		},
+		{
+			"path": "shared/images/characters/pico-playable_death/Animation.json",
+			"size": 215179,
+			"sha256": "3191d1862c828b2208a973cb9618f01c2fde08b5b1429bb4ddb9639b978569d5"
+		},
+		{
+			"path": "shared/images/characters/pico-playable_death/spritemap1.json",
+			"size": 38529,
+			"sha256": "55d46d90401fbab0b821504482a858c1926f8d0daf296a9b5119e82e2e84c81b"
+		},
+		{
+			"path": "shared/images/characters/pico-playable_death/spritemap1.png",
+			"size": 1222251,
+			"sha256": "b57b38a8aec25b570b6945013adf98a63737e014ed54b4bbecb1e1b4808c5554"
+		},
+		{
+			"path": "shared/images/characters/pico-playable_explosion-death/Animation.json",
+			"size": 216654,
+			"sha256": "0908a95bb83fada6e925e3ed8f85eaa0b2d76aaecd8b9c186930b0623bb9e418"
+		},
+		{
+			"path": "shared/images/characters/pico-playable_explosion-death/spritemap1.json",
+			"size": 26601,
+			"sha256": "b3802b628cdd59e69f3d800f8725fbc20f6151513f27e015dc68212cf4037dea"
+		},
+		{
+			"path": "shared/images/characters/pico-playable_explosion-death/spritemap1.png",
+			"size": 2807176,
+			"sha256": "47bdd713a0ced1e3906e5f458f0e3755392bdadbab5f641da1d88f9e68f74014"
+		},
+		{
+			"path": "shared/images/characters/pico-playable_playable-animations/Animation.json",
+			"size": 242561,
+			"sha256": "80822c308ebd4ad0e7bb07fb059eb4cc1686e59b641d6588c885e8c0822ecc6c"
+		},
+		{
+			"path": "shared/images/characters/pico-playable_playable-animations/spritemap1.json",
+			"size": 16901,
+			"sha256": "06b1de8486484f6a5412705ff877538ce17087e4bddd7618f8e5a8582f22d48c"
+		},
+		{
+			"path": "shared/images/characters/pico-playable_playable-animations/spritemap1.png",
+			"size": 946877,
+			"sha256": "0ad6d157cc21efa753c48e2eea5ef303f7acefe57a5e7fb9891b214d0da15e9f"
+		},
+		{
+			"path": "shared/images/characters/tankman/Animation.json",
+			"size": 18882,
+			"sha256": "6a45c074fbee356781eb277b8376a35faa21bcb9aebc7a0a97438037503a2380"
+		},
+		{
+			"path": "shared/images/characters/tankman/spritemap1.json",
+			"size": 2422,
+			"sha256": "86086810db490368eab383f85e9df290d2493e82d78986c1a44af7e131e03328"
+		},
+		{
+			"path": "shared/images/characters/tankman/spritemap1.png",
+			"size": 118686,
+			"sha256": "01c15b7c623dc88237635bd45070a5561e3ee08dfc19ac0b1f3890659e64f8e2"
+		},
+		{
+			"path": "shared/images/characters/tankman-bloody/Animation.json",
+			"size": 18882,
+			"sha256": "6a45c074fbee356781eb277b8376a35faa21bcb9aebc7a0a97438037503a2380"
+		},
+		{
+			"path": "shared/images/characters/tankman-bloody/spritemap1.json",
+			"size": 2422,
+			"sha256": "86086810db490368eab383f85e9df290d2493e82d78986c1a44af7e131e03328"
+		},
+		{
+			"path": "shared/images/characters/tankman-bloody/spritemap1.png",
+			"size": 118686,
+			"sha256": "01c15b7c623dc88237635bd45070a5561e3ee08dfc19ac0b1f3890659e64f8e2"
+		},
+		{
+			"path": "shared/images/characters/tankman-bloody_bloody/Animation.json",
+			"size": 184467,
+			"sha256": "669beea3e2543c7360b46f1a54bf46d88bd1a276951fc91bf89f78013131f8c0"
+		},
+		{
+			"path": "shared/images/characters/tankman-bloody_bloody/spritemap1.json",
+			"size": 13918,
+			"sha256": "81e0fdec169903cbc48d59f44b235d9ae1e49ab2c0da75b660ee3ae4530a9a67"
+		},
+		{
+			"path": "shared/images/characters/tankman-bloody_bloody/spritemap1.png",
+			"size": 301124,
+			"sha256": "c6322c69713d8bdf28e7d40ac1c56c8876b042bfcb81a30697fb1c68c0f5ca0d"
+		},
+		{
+			"path": "shared/images/characters/tankman-bloody_tankmanEnding/Animation.json",
+			"size": 981824,
+			"sha256": "8786f0fb004a5a211a3a3c8e07ee3380bca1a18aaaf42283e6bbe91e805b31a9"
+		},
+		{
+			"path": "shared/images/characters/tankman-bloody_tankmanEnding/spritemap1.json",
+			"size": 6585,
+			"sha256": "73ccd6c761039f64fe2e3fef12d475d0ffbe6c1b51711b0bd9e707d2a1b93bea"
+		},
+		{
+			"path": "shared/images/characters/tankman-bloody_tankmanEnding/spritemap1.png",
+			"size": 99855,
+			"sha256": "52001e8f89b016246db457ed4bb5e59265beb58eb165e60f1716e1a234bb03ab"
+		},
+		{
+			"path": "shared/images/characters/tankman_extra-animations/Animation.json",
+			"size": 42708,
+			"sha256": "ec82e99bcd19b1efcfd3ce485b9fda0f7b5f244c0446cd9feef578d11ee9cedc"
+		},
+		{
+			"path": "shared/images/characters/tankman_extra-animations/spritemap1.json",
+			"size": 4153,
+			"sha256": "46084a174cfc2c34c6e9c547275b9ef874b13d75f8fc7b565e52bfac59cc28fe"
+		},
+		{
+			"path": "shared/images/characters/tankman_extra-animations/spritemap1.png",
+			"size": 113347,
+			"sha256": "95eef31d9bceba3be9d608762019e2b08a165caa721526ff2c998816c8bf8656"
+		},
+		{
+			"path": "shared/images/icons/icon-pico-pixel.png",
+			"size": 672,
+			"sha256": "de450b4a7b095d21c9f6f7d039a4cd9172a3939d68725f50457b6404afad1e07"
+		},
+		{
+			"path": "shared/images/icons/icon-tankman-bloody.png",
+			"size": 7760,
+			"sha256": "29c84e79de3675bf2a2a8b1b6283dd3a538578dda6c6f95516e1603a4307f4c2"
+		},
+		{
+			"path": "shared/weeks/week1p.json",
+			"size": 592,
+			"sha256": "23f5590397ef3945e227a13aaa74850d99a3f7619e8235cc803cdae176ac87d7"
+		},
+		{
+			"path": "shared/weeks/week2p.json",
+			"size": 520,
+			"sha256": "dc0b535be5aaf2e9d70acd90fb826cc39dc645f2761f38f0025695ed3cf1176c"
+		},
+		{
+			"path": "shared/weeks/week3p.json",
+			"size": 592,
+			"sha256": "3781f8bb749d6317f7b3f6158646dc98a0a0e73e5d0c9e3c27d612cd1443ecee"
+		},
+		{
+			"path": "shared/weeks/week5p.json",
+			"size": 537,
+			"sha256": "c7ebea8da0a48e4de2c3870237d08268b9b19265ccb897dce032402c29a36c89"
+		},
+		{
+			"path": "shared/weeks/week6p.json",
+			"size": 533,
+			"sha256": "54e023e49c80bc58a43b3ffd13353b708f60882d7b2ba77e37491f159cb2da2c"
+		},
+		{
+			"path": "shared/weeks/week7p.json",
+			"size": 642,
+			"sha256": "9b0c49759d2f876075d5acb1177d6400754b7b3111650de5956584441709f29f"
+		},
+		{
+			"path": "songs/blammed-Pico/Inst.ogg",
+			"size": 6081599,
+			"sha256": "11777a96462c9c6a846e46bd737a1d0e0b855814a007b24daad3cdeffc495f06"
+		},
+		{
+			"path": "songs/blammed-Pico/Voices-Opponent.ogg",
+			"size": 4370786,
+			"sha256": "c9453aef53aae124017a855935cb83c664c2ac6f9a15c602a366653ae4113a75"
+		},
+		{
+			"path": "songs/blammed-Pico/Voices-Player.ogg",
+			"size": 3756442,
+			"sha256": "6908113d83c407b026f3aaa429f02c652debd652592bf5477219157d9e766215"
+		},
+		{
+			"path": "songs/bopeebo-Pico/Inst.ogg",
+			"size": 4700190,
+			"sha256": "495477b3dcf2cefedeee1aa595882da6ff345156456303f27be7a9832e296e68"
+		},
+		{
+			"path": "songs/bopeebo-Pico/Voices-Opponent.ogg",
+			"size": 1027056,
+			"sha256": "1198116a9f372eb0dc5d693bb720506cd468cfc2b8a20af998747d5e165ae52e"
+		},
+		{
+			"path": "songs/bopeebo-Pico/Voices-Player.ogg",
+			"size": 1028086,
+			"sha256": "355942858228362ce8fd38553d65de02713481b515a25c7d8c2a6d96b157e74a"
+		},
+		{
+			"path": "songs/cocoa-Pico/Inst.ogg",
+			"size": 1994386,
+			"sha256": "b4fe5d3d53e1d5bda5da93ea47e39d112ef7b8169226cff1741fd8b2e05b49bd"
+		},
+		{
+			"path": "songs/cocoa-Pico/Voices-Opponent.ogg",
+			"size": 1991914,
+			"sha256": "4ce5c17957248f46a8899d7270373b1dda118f4bb19aa0065b27d56df9e4660f"
+		},
+		{
+			"path": "songs/cocoa-Pico/Voices-Player.ogg",
+			"size": 1996108,
+			"sha256": "617138611cb114b46f45ae90e19e76b7f6959c24a812338aa0d64d4fce834e4a"
+		},
+		{
+			"path": "songs/dadbattle-Pico/Inst.ogg",
+			"size": 1092898,
+			"sha256": "9242825ce91710ff2b6c0a5782c612e59641607df2237cd74b33c6ffbd57fa00"
+		},
+		{
+			"path": "songs/dadbattle-Pico/Voices-Opponent.ogg",
+			"size": 1092653,
+			"sha256": "6371409c50583020f18567068897f23c39af81655d1e2d45948477da74ad7d72"
+		},
+		{
+			"path": "songs/dadbattle-Pico/Voices-Player.ogg",
+			"size": 1094458,
+			"sha256": "97eefa1cf53855a72970d74a5cc87db2bae1e092025c4ceae50dc3c0e0a0ef6d"
+		},
+		{
+			"path": "songs/eggnog-Pico/Inst.ogg",
+			"size": 1938268,
+			"sha256": "067ce38e886c0aea01a9206e0ffefcf5c142eb04aecf329b5d0677aed8046c09"
+		},
+		{
+			"path": "songs/eggnog-Pico/Voices-Opponent.ogg",
+			"size": 1913289,
+			"sha256": "9c29785dab20327f6bcd143eb5c78fa1e7367af8deaebfb912b6a61bd1fe8c4f"
+		},
+		{
+			"path": "songs/eggnog-Pico/Voices-Player.ogg",
+			"size": 1453147,
+			"sha256": "a06c23fb1240462e969b1bf87d0c941213538b355b117ec693ab55bab9ba3272"
+		},
+		{
+			"path": "songs/fresh-Pico/Inst.ogg",
+			"size": 4762555,
+			"sha256": "70bdc288d9710c2b9ffb84c0241a1fca99d29b68284a116d8c87c7013e95497e"
+		},
+		{
+			"path": "songs/fresh-Pico/Voices-Opponent.ogg",
+			"size": 2272144,
+			"sha256": "07f420d714fef565b46de743be4627c5ea9c3b036b97d634e1622781da3c7571"
+		},
+		{
+			"path": "songs/fresh-Pico/Voices-Player.ogg",
+			"size": 2963817,
+			"sha256": "32329fa808bc7175ea98c123a63d812702a706cd3e696514daf27fa5b3e62bcf"
+		},
+		{
+			"path": "songs/guns-Pico/Inst.ogg",
+			"size": 1663280,
+			"sha256": "d46f4a8224149633a21eeba58c5ae60c57d0e61e63add60df437626d125c63e4"
+		},
+		{
+			"path": "songs/guns-Pico/Voices-Opponent.ogg",
+			"size": 1196442,
+			"sha256": "45216f0e406c21b5eb672ead0f675f0c36d3bbe38cfe1e9d2d5d8740d1a1832a"
+		},
+		{
+			"path": "songs/guns-Pico/Voices-Player.ogg",
+			"size": 1137280,
+			"sha256": "72a73aa31968e63e05228abd999f0ea1aaa3af716961bab0d50f8f8d896f48d1"
+		},
+		{
+			"path": "songs/philly-nice-Pico/Inst.ogg",
+			"size": 1257792,
+			"sha256": "91c950d4332c968135fd4dbc3976244573241e58f8eb45f6290a0f9996a7bd5b"
+		},
+		{
+			"path": "songs/philly-nice-Pico/Voices-Opponent.ogg",
+			"size": 1257481,
+			"sha256": "77068392aa4a501b1c62d29bf9f19e8556c79691b27243e02b0db4d429b42383"
+		},
+		{
+			"path": "songs/philly-nice-Pico/Voices-Player.ogg",
+			"size": 1258064,
+			"sha256": "83805473b81eab4750559b934871f714f33e40735d69b67a7ce5cc34fa85cc11"
+		},
+		{
+			"path": "songs/pico-Pico/Inst.ogg",
+			"size": 687301,
+			"sha256": "5f67816db8f30727e229f592a8271951a6620456f4c5cd1a5997cabbe36097c9"
+		},
+		{
+			"path": "songs/pico-Pico/Voices-Opponent.ogg",
+			"size": 1987510,
+			"sha256": "7656dad598d2aa035ca7a6888f25aeff929c9f38b76b9e1ef1bbec7be1f03c36"
+		},
+		{
+			"path": "songs/pico-Pico/Voices-Player.ogg",
+			"size": 3018233,
+			"sha256": "c1bf7eb31a1801de04a845ef3b25eb5dde0482914c1c8d3d9ac21eada2c002b7"
+		},
+		{
+			"path": "songs/roses-Pico/Inst.ogg",
+			"size": 1534155,
+			"sha256": "c80190bf40fc178e9f51b44aa92362085e3dbf97da0d62faf258d16179ecea59"
+		},
+		{
+			"path": "songs/roses-Pico/Voices-Opponent.ogg",
+			"size": 1503170,
+			"sha256": "85eaa1f4c7ea779eaa77ba86df0f989ff110c511b6eba563319a012fa05d7f51"
+		},
+		{
+			"path": "songs/roses-Pico/Voices-Player.ogg",
+			"size": 1274132,
+			"sha256": "0931d5af4027e1fcfebe072748a6ce309d4d0187eb295286d795bdf750d6df9f"
+		},
+		{
+			"path": "songs/senpai-Pico/Inst.ogg",
+			"size": 1666919,
+			"sha256": "8b88faf43fbff10fd13bca1d62b2e8d8f05d8d7b4cbb33feb9cd4fc5af204857"
+		},
+		{
+			"path": "songs/senpai-Pico/Voices-Opponent.ogg",
+			"size": 1534734,
+			"sha256": "0fbc291b56e8645e64506b4710f3d41cca549ea6835e1f9083f96f33429714dd"
+		},
+		{
+			"path": "songs/senpai-Pico/Voices-Player.ogg",
+			"size": 1471228,
+			"sha256": "dd49df8c0f94c20b20e1cbc3e448c699c4670d36f11d99094168e1751b725c69"
+		},
+		{
+			"path": "songs/south-Pico/Inst.ogg",
+			"size": 4536968,
+			"sha256": "ebb7a0bab95acd7fb281ef48d7a362226772c392b498906e5e9e9993603d8055"
+		},
+		{
+			"path": "songs/south-Pico/Voices-Opponent.ogg",
+			"size": 2311426,
+			"sha256": "6d9800fed1e4deef447d88e269e93a91c9c74a57eff876aaa56c92712b19afd2"
+		},
+		{
+			"path": "songs/south-Pico/Voices-Player.ogg",
+			"size": 3446997,
+			"sha256": "af803ad521fe2fafb135fe6c4d860d290b1d68d22b497e416c8d5392f7e9a944"
+		},
+		{
+			"path": "songs/spookeez-Pico/Inst.ogg",
+			"size": 4966646,
+			"sha256": "3f6fe5d92f3dd9af3f06a405edd93c2c10897d31465876b91faffa6e11dcdd6f"
+		},
+		{
+			"path": "songs/spookeez-Pico/Voices-Opponent.ogg",
+			"size": 3283247,
+			"sha256": "1c3ec7edd056c53c2c5189fef3485bf61e50f1dcf6886a80689a602f09e23cd5"
+		},
+		{
+			"path": "songs/spookeez-Pico/Voices-Player.ogg",
+			"size": 5174439,
+			"sha256": "0d7e69da41fc0352690f821136b4048090bbca952d0c933dfcd40f04900fe733"
+		},
+		{
+			"path": "songs/stress-Pico/Inst.ogg",
+			"size": 2015959,
+			"sha256": "886c327576c88ad74143b14b03eab8fc9a2888056f5e334e34915570622fe509"
+		},
+		{
+			"path": "songs/stress-Pico/Voices-Opponent.ogg",
+			"size": 1932447,
+			"sha256": "827bb25ab0d3026fcfe50696df362a85a4f3ade2f0158b4c54b32e0c45dbc429"
+		},
+		{
+			"path": "songs/stress-Pico/Voices-Player.ogg",
+			"size": 1948141,
+			"sha256": "2947114de051bd2c297fbf9abb5248738973ad22922256be83a9c1cee4bda32f"
+		},
+		{
+			"path": "songs/ugh-Pico/Inst.ogg",
+			"size": 1044475,
+			"sha256": "382f315e12585b6efd42171f89df5515391f49e860b0d848a5809071e3de7dc5"
+		},
+		{
+			"path": "songs/ugh-Pico/Voices-Opponent.ogg",
+			"size": 1051467,
+			"sha256": "d26a4290c917c6543a2a7e95e19e7e69c5a9c0b27c8cc39ce0e29556c7488dc4"
+		},
+		{
+			"path": "songs/ugh-Pico/Voices-Player.ogg",
+			"size": 1041035,
+			"sha256": "6eb5afc70ccd2f29faceeb11233c42bbae23ca28adab4958a1bf5bbf44e90ca9"
+		},
+		{
+			"path": "videos/gunsCutscene.mp4",
+			"size": 1520957,
+			"sha256": "5b38f22184eb374a9d4db01a7260ad6206539be33ca994dd7678c9a29f1cf316"
+		},
+		{
+			"path": "videos/stressPicoCutscene.mp4",
+			"size": 5004257,
+			"sha256": "d44cdb52697cafbd7934e44acb6149a365e8a94e9d0387046bba255f6ca80b03"
+		},
+		{
+			"path": "videos/ughCutscene.mp4",
+			"size": 1844364,
+			"sha256": "9a4db8747a5ace94e3c5a26a94351d849053c54ae3f5f23af4f5b632891ed3b5"
+		},
+		{
+			"path": "week7/sounds/fnf_loss_sfx-pico-and-nene.ogg",
+			"size": 37606,
+			"sha256": "8ddc52224e49ff8ecf8628983a3346ccb28d26a66c420150faabff60e4dd37f1"
+		},
+		{
+			"path": "week7/sounds/erect/endCutscene.ogg",
+			"size": 128355,
+			"sha256": "019d64b754095050c94a561e36e1c08d826252435d1c8142da212104844f5fb0"
+		},
+		{
+			"path": "week7/sounds/jeffGameover-pico/jeffGameover-1.mp3",
+			"size": 126476,
+			"sha256": "8c5dae78653e2f49e3c70d5743c656c8d85de3d5d636e52ab558be942e964839"
+		},
+		{
+			"path": "week7/sounds/jeffGameover-pico/jeffGameover-1.ogg",
+			"size": 90080,
+			"sha256": "94a114f55c70f0b3cb306587d67e38857001e702c924e257e2731096667286bd"
+		},
+		{
+			"path": "week7/sounds/jeffGameover-pico/jeffGameover-10.mp3",
+			"size": 205470,
+			"sha256": "afda6ca3ac2d327d6fedf3708f2a2433b107de62a20648d692cbc78a7432d459"
+		},
+		{
+			"path": "week7/sounds/jeffGameover-pico/jeffGameover-10.ogg",
+			"size": 146375,
+			"sha256": "6ddc50d16b71bc4ea4f3a3f0981753f388804be0212fd2d9365594cb98218e4a"
+		},
+		{
+			"path": "week7/sounds/jeffGameover-pico/jeffGameover-2.mp3",
+			"size": 84680,
+			"sha256": "b104749b03248dd3edb86eea72eb4c23c885495c0ab44bedf0a631ac2b86f573"
+		},
+		{
+			"path": "week7/sounds/jeffGameover-pico/jeffGameover-2.ogg",
+			"size": 58757,
+			"sha256": "4a4041079dab3c8b9522b6e580fa018e0ff6af0e3a5b363e5895975b1ffcaa12"
+		},
+		{
+			"path": "week7/sounds/jeffGameover-pico/jeffGameover-3.mp3",
+			"size": 94711,
+			"sha256": "6d7d108bc7ee42b1f2f8644bc233c25bb140817914e433916d4b1b0891e8f380"
+		},
+		{
+			"path": "week7/sounds/jeffGameover-pico/jeffGameover-3.ogg",
+			"size": 66575,
+			"sha256": "5628b21c8df81125f689fe36faaa1037445fbbbfb511639e98a004a17397dde2"
+		},
+		{
+			"path": "week7/sounds/jeffGameover-pico/jeffGameover-4.mp3",
+			"size": 123550,
+			"sha256": "26aaeab0b13576c514ad34320d5bed2b8ca0099bbeee5a641a92756bf5d8f0f5"
+		},
+		{
+			"path": "week7/sounds/jeffGameover-pico/jeffGameover-4.ogg",
+			"size": 87521,
+			"sha256": "5e0f70fa8e5b3660c50ec6bd8ff2f2db0d1ef45c90cabfed3c8d18114e5f88b7"
+		},
+		{
+			"path": "week7/sounds/jeffGameover-pico/jeffGameover-5.mp3",
+			"size": 110213,
+			"sha256": "bef19c48c506991566a368b7a8821ad895aedcf0e0b08be0f7af3f62deb14b6c"
+		},
+		{
+			"path": "week7/sounds/jeffGameover-pico/jeffGameover-5.ogg",
+			"size": 78709,
+			"sha256": "ddb42c9fe377e6ec92fd80eab07d3419677f65c3ac2cec48687a14782d0e5e1a"
+		},
+		{
+			"path": "week7/sounds/jeffGameover-pico/jeffGameover-6.mp3",
+			"size": 37033,
+			"sha256": "dc9af915b163d75a255c527aa9453840da7102996ed2c51e184cf7f1f9ca86ec"
+		},
+		{
+			"path": "week7/sounds/jeffGameover-pico/jeffGameover-6.ogg",
+			"size": 29081,
+			"sha256": "6fc952e20879d1e9e92cb9b4f054a9b8ee39510aaaf285594ba82095b3d03f03"
+		},
+		{
+			"path": "week7/sounds/jeffGameover-pico/jeffGameover-7.mp3",
+			"size": 127312,
+			"sha256": "9a585ed6b801e9866e99b869d183431c6086416ab865ddc373a63060c16c9c94"
+		},
+		{
+			"path": "week7/sounds/jeffGameover-pico/jeffGameover-7.ogg",
+			"size": 90490,
+			"sha256": "fadb764b8718681c58234dfc0f69882ee84bee9af8806088c7af198c860c1e36"
+		},
+		{
+			"path": "week7/sounds/jeffGameover-pico/jeffGameover-8.mp3",
+			"size": 145702,
+			"sha256": "18e3cf5ab43baf0eef058b5c9511e70195c6d993908e60a2023a90cd7d2cbc4c"
+		},
+		{
+			"path": "week7/sounds/jeffGameover-pico/jeffGameover-8.ogg",
+			"size": 103449,
+			"sha256": "c36d2f50c8577ade34e386db6e17523e99134c8065257f73a7ddbad086aae20f"
+		},
+		{
+			"path": "week7/sounds/jeffGameover-pico/jeffGameover-9.mp3",
+			"size": 76321,
+			"sha256": "52e31cb4aae21be0ba91e5228aeef7451ab4c58f47ebf93269990aeb9d33532c"
+		},
+		{
+			"path": "week7/sounds/jeffGameover-pico/jeffGameover-9.ogg",
+			"size": 54206,
+			"sha256": "42947c68b6bdbf6c5e2370025bc4964155cb7576310c53c1f1878463376e8221"
+		}
+	]
+}

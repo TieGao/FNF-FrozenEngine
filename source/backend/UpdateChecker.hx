@@ -7,6 +7,9 @@ import openfl.net.URLLoader;
 import openfl.net.URLLoaderDataFormat;
 import openfl.net.URLRequest;
 
+import backend.update.PackFile;
+import backend.update.PackTypes.RemotePack;
+
 using StringTools;
 
 /** 一条更新公告（引擎或某个内容包）—— 公告面板只认这几个字段。 */
@@ -23,6 +26,10 @@ typedef UpdateAnnouncement = {
 	var body:String;
 	/** 「前往下载」打开的地址。 */
 	var url:String;
+	/** 内容包在 content/ 下的相对路径；引擎更新为 null。 */
+	var packPath:String;
+	/** 可在线安装的内容包信息；清单里没给下载地址时为 null（只能跳浏览器）。 */
+	var pack:RemotePack;
 }
 
 /** 一次检查的结果：引擎更新 + 若干内容包更新，任一可为空。 */
@@ -232,7 +239,9 @@ class UpdateChecker
 					title: Language.getPhrase('announcement.engine_title', 'Engine Update'),
 					subtitle: 'Frozen Engine v$local → v$displayVersion',
 					body: engineNode == null ? '' : resolveNotes(Reflect.field(engineNode, 'notes')),
-					url: url
+					url: url,
+					packPath: null,
+					pack: null
 				};
 			}
 		}
@@ -299,7 +308,9 @@ class UpdateChecker
 				title: display,
 				subtitle: subtitle,
 				body: body,
-				url: url
+				url: url,
+				packPath: path,
+				pack: PackFile.parsePackNode(pack)
 			});
 		}
 	}

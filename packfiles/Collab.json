@@ -1,0 +1,449 @@
+{
+	"version": "1.0.0",
+	"bases": [
+		"https://raw.githubusercontent.com/TieGao/FNF-FrozenEngine/main/content/VanillaSongs/Collab/",
+		"https://cdn.jsdelivr.net/gh/TieGao/FNF-FrozenEngine@main/content/VanillaSongs/Collab/"
+	],
+	"files": [
+		{
+			"path": "collab_stuff_here.txt",
+			"size": 753,
+			"sha256": "85cc4e52f740e48160ecbe6a67c89b1fb680c1317ddb324570f6b78cb825e66f"
+		},
+		{
+			"path": "pack.json",
+			"size": 74,
+			"sha256": "2fae841fddd9349bc33eea161a7a01e426aa56c13a6faedc9817624fd681bf3d"
+		},
+		{
+			"path": "shared/characters/sserafim-chaewon.json",
+			"size": 1454,
+			"sha256": "71b35091106a0d5731ddd3250a8599aae744984203e7196ca150bfb8a106f37c"
+		},
+		{
+			"path": "shared/characters/sserafim-eunchae.json",
+			"size": 1466,
+			"sha256": "8b384b82178a2cbb21bed7064ee941f33efe3a5f0d376b7f20b7ce378e54bc49"
+		},
+		{
+			"path": "shared/characters/sserafim-gf.json",
+			"size": 4203,
+			"sha256": "4fae088f05a0c978af1537f98d17a913e1e14116e06ae19ed0c30f114c4f5f3a"
+		},
+		{
+			"path": "shared/characters/sserafim-kazuha.json",
+			"size": 1474,
+			"sha256": "80c8f8dd7665a6e7651714f54276852ee5383417d38ab3ee5deed0f79632ade8"
+		},
+		{
+			"path": "shared/characters/sserafim-sakura.json",
+			"size": 5285,
+			"sha256": "48bd0aefdb428a4f2ef79a749bd60a28809997af2064f65c515cd3d347b8ef30"
+		},
+		{
+			"path": "shared/characters/sserafim-yunjin.json",
+			"size": 2141,
+			"sha256": "992125c0490b8b68bf4dda0db2dcd60027e1fa4957d18fe09b897273528f6ef3"
+		},
+		{
+			"path": "shared/data/spaghetti/events.json",
+			"size": 75860,
+			"sha256": "c595425d57d2d80bf1f3e27ee0ac1ed06bf6ed4006e8793fd533821292be23ee"
+		},
+		{
+			"path": "shared/data/spaghetti/spaghetti-easy.json",
+			"size": 115100,
+			"sha256": "7ccce9c31ff77abb89a4757fe1cfbf4de566f6fe74f5e229aa8b4ce4d56d2947"
+		},
+		{
+			"path": "shared/data/spaghetti/spaghetti-hard.json",
+			"size": 133443,
+			"sha256": "fd8c4e6f89363e5ae45fb3d46a4162548366ad243886f8dc11ec3899f09c9c8a"
+		},
+		{
+			"path": "shared/data/spaghetti/spaghetti-metadata.json",
+			"size": 744,
+			"sha256": "7f59fe1a14079171578acfd43c443e1764d14dba93b3c5d96495c14ae498777a"
+		},
+		{
+			"path": "shared/data/spaghetti/spaghetti.json",
+			"size": 122846,
+			"sha256": "3fae9c8c15fdbd772393403c811d6eb46dd7286c1f6113b47079149812c2fb32"
+		},
+		{
+			"path": "shared/images/characters/sserafim-chaewon/Animation.json",
+			"size": 710000,
+			"sha256": "bb6347bc3530413d783553913a1abd33fccb889e9620700b7c1b6d6a250b3dfe"
+		},
+		{
+			"path": "shared/images/characters/sserafim-chaewon/spritemap1.json",
+			"size": 9518,
+			"sha256": "f77c15eccece980bd953c05c1cf597d041195b0e3227c10d5a8492fcaaa38b45"
+		},
+		{
+			"path": "shared/images/characters/sserafim-chaewon/spritemap1.png",
+			"size": 248683,
+			"sha256": "0bcd6921ce34e1becb2a9172e8b5e327390d4f5fe288824ec4c1f91889d4a5f5"
+		},
+		{
+			"path": "shared/images/characters/sserafim-eunchae/Animation.json",
+			"size": 668230,
+			"sha256": "5e8e97a79913f8a9ab6c741eaf31917fe8edbc61ff636e2072377d8ebde9722b"
+		},
+		{
+			"path": "shared/images/characters/sserafim-eunchae/spritemap1.json",
+			"size": 3250,
+			"sha256": "b277c1435fe7c5f00594b72cdb1dc9dc430cd8643eb04bd7ac0ea8a690eec8fe"
+		},
+		{
+			"path": "shared/images/characters/sserafim-eunchae/spritemap1.png",
+			"size": 316289,
+			"sha256": "4f6819179ea23333d7999a42117009c1fda42ac3452b2e29fc9a70f5c032b933"
+		},
+		{
+			"path": "shared/images/characters/sserafim-gf/Animation.json",
+			"size": 333244,
+			"sha256": "58c4897397f6a3146e77b722d062da06ba97345c1d665a97f50830fbe8dc658e"
+		},
+		{
+			"path": "shared/images/characters/sserafim-gf/spritemap1.json",
+			"size": 3488,
+			"sha256": "93c0b809d6491fe8e83373de9cfbf591cd0804266348c2e89810e3e00137e7bf"
+		},
+		{
+			"path": "shared/images/characters/sserafim-gf/spritemap1.png",
+			"size": 263456,
+			"sha256": "0198830976aca89165ce7d0677428e21cef713830148642bd11a66358a26f5a7"
+		},
+		{
+			"path": "shared/images/characters/sserafim-kazuha/Animation.json",
+			"size": 643558,
+			"sha256": "5aba787679f71be0f585021c26dcc25917fd9266c2c9f51ad5a69cc548642613"
+		},
+		{
+			"path": "shared/images/characters/sserafim-kazuha/spritemap1.json",
+			"size": 3647,
+			"sha256": "1d1148fd1bd2b95058d1fb74344d2d9ec706de398be41bcf5c92ca52ae489e7f"
+		},
+		{
+			"path": "shared/images/characters/sserafim-kazuha/spritemap1.png",
+			"size": 325994,
+			"sha256": "4401bf0070a479076ae4c454b94d0446aaccb3f6768cea442c4d8a7bac5944d9"
+		},
+		{
+			"path": "shared/images/characters/sserafim-sakura/Animation.json",
+			"size": 4143579,
+			"sha256": "5bd6f57f16fdee096f1380281e39701f89f7ae84c965be6cd0a5fee693735f64"
+		},
+		{
+			"path": "shared/images/characters/sserafim-sakura/spritemap1.json",
+			"size": 9049,
+			"sha256": "feb9149d37474e3aeef5577ecdb79737c8268a4ac7a8f8ddfd549d6b6241f44e"
+		},
+		{
+			"path": "shared/images/characters/sserafim-sakura/spritemap1.png",
+			"size": 639845,
+			"sha256": "54cd70f48df02ca7dc67a366f78fa66078fb49665141d547b6c9fbf9e4230030"
+		},
+		{
+			"path": "shared/images/characters/sserafim-sakura_bf-death/Animation.json",
+			"size": 109555,
+			"sha256": "ee7e117ec71fd66f675fc8c5bd0723e87ae022e2c5020e25a83bfe46e7d53e08"
+		},
+		{
+			"path": "shared/images/characters/sserafim-sakura_bf-death/spritemap1.json",
+			"size": 13019,
+			"sha256": "bb8e9551959f3ea818a640ecb2e6a403e65dee3bf9c6bc7c40e1e9a05221f662"
+		},
+		{
+			"path": "shared/images/characters/sserafim-sakura_bf-death/spritemap1.png",
+			"size": 269312,
+			"sha256": "83d751032aaa5385bc819933ccb638950576b6c285bdc890a419c5e89d32aef1"
+		},
+		{
+			"path": "shared/images/characters/sserafim-yunjin/Animation.json",
+			"size": 794142,
+			"sha256": "5f9ee18392259a9dfdebc5a2bddb2abadc714ae8d439729830c54358e9545f77"
+		},
+		{
+			"path": "shared/images/characters/sserafim-yunjin/spritemap1.json",
+			"size": 4392,
+			"sha256": "4012a28f9e013993f0a2a1cb1272ab6146f8f9014639b7eb7806c3423c638959"
+		},
+		{
+			"path": "shared/images/characters/sserafim-yunjin/spritemap1.png",
+			"size": 445169,
+			"sha256": "a489763b9a3945770f921a7050b3e1dd5408d225d78a36210f57136eb590af31"
+		},
+		{
+			"path": "shared/images/icons/icon-chaewon.png",
+			"size": 13912,
+			"sha256": "8e8983de5817ee0b69b16d5476d9cbd3009c7d18173f9ffd2e3f496f915a4b72"
+		},
+		{
+			"path": "shared/images/icons/icon-eunchae.png",
+			"size": 12912,
+			"sha256": "788b167fce1f570e0d383f4d6826e51e7a93ebf08743030ae492de1f8e199e18"
+		},
+		{
+			"path": "shared/images/icons/icon-kazuha.png",
+			"size": 12236,
+			"sha256": "acfe137a4866ad30bbe52e2cc89bc11193b6d70358f8c23b1332b4ef2cb9dcc1"
+		},
+		{
+			"path": "shared/images/icons/icon-sakura.png",
+			"size": 13140,
+			"sha256": "3b6b81bce46618c16a0959b578e56df6182efe0b76380f50461e945956116ece"
+		},
+		{
+			"path": "shared/images/icons/icon-sserafim-kazuha-pixel.png",
+			"size": 2300,
+			"sha256": "b4b8e3a77a532f488753563d0e40368da07e1253f793a4dc21770317bc5514cc"
+		},
+		{
+			"path": "shared/images/icons/icon-yunjin.png",
+			"size": 14870,
+			"sha256": "949fd8f166bd67409875ffc5fb8ee1a4077c66a186e512b013e3ea176e311a7d"
+		},
+		{
+			"path": "shared/stages/sserafim.json",
+			"size": 3321,
+			"sha256": "faf667fda589c5de7eb56d4aea4153fe2b1f66bf8fda752385698ea28c788cbd"
+		},
+		{
+			"path": "shared/weeks/sserafim.json",
+			"size": 377,
+			"sha256": "df5c6c7b81a6d10716283ca79b120aaff8b10c3c1a1e57fe2c7cafa4691a13e8"
+		},
+		{
+			"path": "songs/spaghetti/Inst.mp3",
+			"size": 4678550,
+			"sha256": "8135a55b75cd947b081f07ab6692d1050778ca7b7c2ef63f616da0791127ca10"
+		},
+		{
+			"path": "songs/spaghetti/Inst.ogg",
+			"size": 4062832,
+			"sha256": "086b1f38653353fdae27e0903ce8288477b6e0b3178de93c2bddce3641d78606"
+		},
+		{
+			"path": "songs/spaghetti/Voices-Player.mp3",
+			"size": 4550015,
+			"sha256": "727b1b948f59dbff77b7fd51c37a7a788a685643445ee97d40fc954b00457a6c"
+		},
+		{
+			"path": "songs/spaghetti/Voices-Player.ogg",
+			"size": 4125963,
+			"sha256": "40a5d1e30fddac59ca83fbd48c30a34f0491cb15b7df86c8f5624e241a5c8a38"
+		},
+		{
+			"path": "sserafim/images/back-stools.png",
+			"size": 22832,
+			"sha256": "c44c1d827566c6a1f9d223ed7d14cf652271b806d413be18d52b826f67640458"
+		},
+		{
+			"path": "sserafim/images/back-tables.png",
+			"size": 20352,
+			"sha256": "47bc136ac227a87ea201c05ceaeb42ea2138254e840bcd4314fd1bc244a9c9ec"
+		},
+		{
+			"path": "sserafim/images/bg.png",
+			"size": 106557,
+			"sha256": "9f3e2f3bdd970cda8c37be53d5a76811d89bb5faa991d54d975b7c1fdae91761"
+		},
+		{
+			"path": "sserafim/images/floor.png",
+			"size": 295594,
+			"sha256": "06551f9ad0fec0f0634d75682970f2c3f0555b5a9586b1407ef3a172f22f79dc"
+		},
+		{
+			"path": "sserafim/images/front-stool.png",
+			"size": 38646,
+			"sha256": "de61e1b26ea9bb63563630336b2e7d877cfda8055d1fa16ae77343c682d85130"
+		},
+		{
+			"path": "sserafim/images/truck-door.png",
+			"size": 11936,
+			"sha256": "7f7d8afc8cfbc1daddec7a762e1bb7e4bde01767f78122632ac65e30f33b2411"
+		},
+		{
+			"path": "sserafim/images/truck-stuff.png",
+			"size": 489904,
+			"sha256": "4036e755694eac21295c7862f2f17f00cd20d2794232ad1f78a8e5ab108a7324"
+		},
+		{
+			"path": "sserafim/images/cutscene/burger-cutscene.png",
+			"size": 6644,
+			"sha256": "1e323784ae9cee144a06c0a059d304bc2170648bfb448bfe22d16e99a8dd07a7"
+		},
+		{
+			"path": "sserafim/images/cutscene/counter-stretch.png",
+			"size": 194,
+			"sha256": "063582a5ccd3743884cf9956befc1948295fd9c7edf534ab1780c4644677a6be"
+		},
+		{
+			"path": "sserafim/images/cutscene/floor-cutscene.png",
+			"size": 159326,
+			"sha256": "1af2900d5b25f82da92b416d7938dd1a1f776a645014b219af31cf5dc649467d"
+		},
+		{
+			"path": "sserafim/images/cutscene/bfGetUp/Animation.json",
+			"size": 152940,
+			"sha256": "8039cf3838bfdc76202d9e012eab812471f02681a789db0733ee1a502d7b288f"
+		},
+		{
+			"path": "sserafim/images/cutscene/bfGetUp/spritemap1.json",
+			"size": 3598,
+			"sha256": "4adf16af2ec1ae5a50ab92868ddae9825de2f8eee9c01233210113f2381f8c73"
+		},
+		{
+			"path": "sserafim/images/cutscene/bfGetUp/spritemap1.png",
+			"size": 194376,
+			"sha256": "b6b7979273422e8979c05363f33990b5df6075717637a5abccae87fdb8246a98"
+		},
+		{
+			"path": "sserafim/images/cutscene/cutsceneMain/Animation.json",
+			"size": 1967520,
+			"sha256": "98560c351604ddb636f23f840bd81ae692b1edce1c41888460157d1a0a731371"
+		},
+		{
+			"path": "sserafim/images/cutscene/cutsceneMain/spritemap1.json",
+			"size": 4060,
+			"sha256": "4aded2ede5bcad3a0d9662af76d9106cf408724977e02de4d98fa4bb6d68d868"
+		},
+		{
+			"path": "sserafim/images/cutscene/cutsceneMain/spritemap1.png",
+			"size": 236476,
+			"sha256": "03c630f5804ea258f5be432f930594a36a5097708fa6061effde6a4f07d33c8b"
+		},
+		{
+			"path": "sserafim/images/cutscene/gfGetUp/Animation.json",
+			"size": 262250,
+			"sha256": "8f5e659fad237e534043315ce372a561100f7370dff31ebe2573b83162777b8a"
+		},
+		{
+			"path": "sserafim/images/cutscene/gfGetUp/spritemap1.json",
+			"size": 5363,
+			"sha256": "8dc4caa8cb36565b4fb5b4c1b32f1bc585888176fa7ae265efe65304e604efec"
+		},
+		{
+			"path": "sserafim/images/cutscene/gfGetUp/spritemap1.png",
+			"size": 223138,
+			"sha256": "8ece3553ea77560f8659782c8327948f9f1e2cb146e641c79958ca2a982213a9"
+		},
+		{
+			"path": "sserafim/images/dust/dustBack.png",
+			"size": 331285,
+			"sha256": "e53dff74544b7b0c8e30082463e7433a242052784b32c72fb263ded86182e85b"
+		},
+		{
+			"path": "sserafim/images/dust/dustFront.png",
+			"size": 396891,
+			"sha256": "3fb6be86268374bb52b209696d00e0550045d5df2481588832c1575a1910e588"
+		},
+		{
+			"path": "sserafim/images/dust/dustMid.png",
+			"size": 340743,
+			"sha256": "0c9150739cc367e00cd6a17af4533bc36661a1eabf11c4c5dbd11a18d3df587f"
+		},
+		{
+			"path": "sserafim/images/end/end1.png",
+			"size": 45493,
+			"sha256": "9ad43bbf60f12007e482d350e34e14cb971f80c0f7f29d95203f04d6331f4282"
+		},
+		{
+			"path": "sserafim/images/end/end2.png",
+			"size": 6879,
+			"sha256": "aa66448c850b43fbe65556137a99a13b14dce6448bfebb69672f4923bed3d8ad"
+		},
+		{
+			"path": "sserafim/images/lights/back-light-color.png",
+			"size": 259832,
+			"sha256": "6c47250dec0b2f958d99c6d5365e00684226b210dc4efba1054cd965f942ae1c"
+		},
+		{
+			"path": "sserafim/images/lights/back-light-white.png",
+			"size": 200557,
+			"sha256": "010881366844c09507e2d4a03e2d594cf96200a229eb9494b91c7213ec5b4ece"
+		},
+		{
+			"path": "sserafim/images/lights/truck-light1.png",
+			"size": 344145,
+			"sha256": "95491f66d1a66dd4082fdbb47f063d486620bd8542446dee935e7f4a53430791"
+		},
+		{
+			"path": "sserafim/images/lights/truck-light2.png",
+			"size": 12852,
+			"sha256": "351e2ad9929f9109a51961ae0957ac75c3e67c3a51275e13ae0dec1bf870ab9f"
+		},
+		{
+			"path": "sserafim/images/sserafim-lipsync/Animation.json",
+			"size": 2325540,
+			"sha256": "87f6448222f912a458db259b2a2dff9292f90387d94713ce9c2f6187f241391c"
+		},
+		{
+			"path": "sserafim/images/sserafim-lipsync/spritemap1.json",
+			"size": 1433,
+			"sha256": "ef5a511c5235e54e2ef74ca66efc775f4a3fbfe2adf05958f7ee602955db9b79"
+		},
+		{
+			"path": "sserafim/images/sserafim-lipsync/spritemap1.png",
+			"size": 6994,
+			"sha256": "9a0ad3f535f7520aa48c48c5391b158ff09b1527dcb4ee7d5dadd1d4a9719337"
+		},
+		{
+			"path": "sserafim/images/sserafim-lipsync-yunjin/Animation.json",
+			"size": 2291294,
+			"sha256": "644d29bd757bceda24b9de9cec17abce758f478c0cec9ff78f1d2e6cafabc535"
+		},
+		{
+			"path": "sserafim/images/sserafim-lipsync-yunjin/spritemap1.json",
+			"size": 1511,
+			"sha256": "321b51d7fb22bbf3d1959bb7481c0714d7fbc82078d0c354b3aaa70d082f1351"
+		},
+		{
+			"path": "sserafim/images/sserafim-lipsync-yunjin/spritemap1.png",
+			"size": 9488,
+			"sha256": "f061b06eb06678272e5db191a442419882e43cc49f95e7b62debd6cd8b3178b9"
+		},
+		{
+			"path": "sserafim/lipsync/anchors.json",
+			"size": 22387,
+			"sha256": "bc7bf890e45519768e0f851e3579a7a54c8095114136d1fd5e06fc68bfd7f422"
+		},
+		{
+			"path": "sserafim/shaders/sserafim.frag",
+			"size": 3870,
+			"sha256": "0fe42d81fbf6923b465b9d230c5e4643e4ffb3de3d8e402adc403f5fe30a5e35"
+		},
+		{
+			"path": "sserafim/sounds/doorKick1.ogg",
+			"size": 31670,
+			"sha256": "1ab3abea21d0d0a0b72a4129d80cc049040e5fe355fb95c3b5d408129106623c"
+		},
+		{
+			"path": "sserafim/sounds/doorKick2.ogg",
+			"size": 71130,
+			"sha256": "06bd156e450b501b8462bd3704fbb24d0092ac91649ee9b55e0af5c0049de33c"
+		},
+		{
+			"path": "sserafim/sounds/cutscene/end1.ogg",
+			"size": 185274,
+			"sha256": "6211175b51da259d845e328a1fb959c3bb362f1a427c3971bef482f7b7020df6"
+		},
+		{
+			"path": "sserafim/sounds/cutscene/end2.ogg",
+			"size": 75132,
+			"sha256": "20be60c5db7dc6769e2fbf5e731dc10665a377b2f474666a902c7a8fbc618889"
+		},
+		{
+			"path": "sserafim/sounds/cutscene/startCutscene.ogg",
+			"size": 760362,
+			"sha256": "2eb7a7e820bebf17068b317ecb4d4d5eb0a654b66b52e5d44dca20a1f7d721dd"
+		},
+		{
+			"path": "stages/sserafim.hx",
+			"size": 57824,
+			"sha256": "62926a2024eb16a570145f63864af0da0c6ec0377c2b3d11ceb2cc77eab20d5f"
+		}
+	]
+}

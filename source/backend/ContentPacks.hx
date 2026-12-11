@@ -48,9 +48,17 @@ class ContentPacks
 	 */
 	public static final MANIFEST_FILE:String = 'pack.json';
 
+	/**
+	 * 基础内容包（`assets/base_game`）的虚拟路径。
+	 * 它不在 content/ 下、也不能被关掉，但和普通包一样有 pack.json，参与版本检查。
+	 */
+	public static final BASE_PACK_PATH:String = 'base_game';
+
 	static var cachedDisabled:Map<String, Bool> = null;
 	static var cachedPacks:Array<ContentPackInfo> = null;
 	static var cachedManifests:Map<String, Dynamic> = null;
+	static var cachedBasePack:ContentPackInfo = null;
+	static var basePackLoaded:Bool = false;
 
 	/** 清掉内存缓存（改完配置 / 外部改动过目录后调用）。 */
 	public static function invalidate():Void
@@ -58,6 +66,8 @@ class ContentPacks
 		cachedDisabled = null;
 		cachedPacks = null;
 		cachedManifests = null;
+		cachedBasePack = null;
+		basePackLoaded = false;
 	}
 
 	/** 扫盘列出所有 content/<大类>/<子目录>，顺序与磁盘一致。 */
@@ -100,13 +110,43 @@ class ContentPacks
 		return result;
 	}
 
-	/** 取单个条目的扫描信息（找不到返回 null）。 */
+	/** 取单个条目的扫描信息（找不到返回 null）。`base_game` 走基础包的特殊读取。 */
 	public static function getInfo(path:String):ContentPackInfo
 	{
 		if (path == null || path.length == 0) return null;
+		if (path == BASE_PACK_PATH) return getBasePackInfo();
 		for (info in listPacks())
 			if (info.path == path) return info;
 		return null;
+	}
+
+	/**
+	 * 基础内容包的信息。版本号来自 `assets/base_game/pack.json`，
+	 * 该文件是编译进资源的（不在 content/ 磁盘目录里），所以走 Paths.assetText 而不是 File。
+	 */
+	public static function getBasePackInfo():ContentPackInfo
+	{
+		if (basePackLoaded) return cachedBasePack;
+		basePackLoaded = true;
+
+		var manifest:Dynamic = null;
+		var raw:String = Paths.assetText('assets/base_game/$MANIFEST_FILE');
+		if (raw != null && raw.trim().length > 0)
+		{
+			try manifest = tjson.TJSON.parse(raw)
+			catch (e:Dynamic) trace('Failed to parse base pack manifest: $e');
+		}
+
+		cachedBasePack = {
+			path: BASE_PACK_PATH,
+			group: '',
+			name: 'Base',
+			displayName: manifestString(manifest, 'name'),
+			version: manifestString(manifest, 'version'),
+			minEngineVersion: manifestString(manifest, 'minEngineVersion'),
+			songs: 0
+		};
+		return cachedBasePack;
 	}
 
 	// ============================================================
@@ -289,6 +329,7 @@ class ContentPacks
 	public static function isDisabled(path:String):Bool
 	{
 		if (path == null || path.length < 1) return false;
+		if (path == BASE_PACK_PATH) return false; // 基础内容不可关
 		if (cachedDisabled == null)
 		{
 			cachedDisabled = new Map<String, Bool>();
