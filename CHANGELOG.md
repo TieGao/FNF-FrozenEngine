@@ -9,6 +9,7 @@
 
 #### 新功能
 
+- [移动] 新增「下载资源包」：数据界面与高级设置里直接列出可下载的原版数据与内容包，显示已装与线上版本，支持断点续传，下载完自动解压进数据根。
 - 图形设置新增「垂直同步」开关（新版 / KE / 原版三套菜单），切换后即时生效。
 - 原版角色换成 V-Slice 分尸图（bf / gf / dad / monster / parents / 小车 / darnell / pico / nene / tankman 等 16 个），动画表现更细；图形设置新增「旧版 BF 立绘」开关，部分 mod 按老 BF 画时可一键退回旧 sparrow 图集。
 
@@ -21,6 +22,7 @@
 
 #### Added
 
+- [Mobile] Added in-game content pack downloads: the data screen and advanced settings list the base data and content packs with installed/online versions, resume-aware downloading and automatic unpacking into the data root.
 - Added a VSync toggle to the graphics settings in the new, KE and legacy option menus; it applies immediately.
 - Swapped the vanilla cast (bf / gf / dad / monster / parents / cars / darnell / pico / nene / tankman and more, 16 characters) to V-Slice animate atlases for smoother animation. A new "Legacy BF Sprites" graphics option falls back to the old sparrow Boyfriend for mods that expect the original art.
 
