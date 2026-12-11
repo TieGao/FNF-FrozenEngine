@@ -665,7 +665,7 @@ class KEOption implements options.objects.backend.IStringValueSource
 	private function applyImmediateChanges()
 	{
 		switch(variable) {
-		case "framerate", "updaterate", "unlimitedFPS", "fpsRework", "devideDrawAndUpdate":
+		case "framerate", "updaterate", "unlimitedFPS", "fpsRework", "devideDrawAndUpdate", "vsync":
 			// 所有帧率相关开关统一走 lime 帧调度入口（unlimitedFPS = FrameProfile.UNCAPPED）
 			ClientPrefs.applyFrameTiming();
 		case "showFPS":
@@ -682,11 +682,15 @@ class KEOption implements options.objects.backend.IStringValueSource
 				debug.LogFile.trimArchives();
 			case "renderResolution":
 				// string 标签走 Main 的 Dynamic 入口（兼容旧 Int 存档）；DPI 模式不重调物理窗口
+				#if (cpp || hl)
 				Main.applyRenderResolution(ClientPrefs.data.renderResolution, ClientPrefs.data.wideScreen, !ClientPrefs.data.useDpiSettings);
+				#end
 			case "wideScreen":
 				// 宽屏切换：分辨率标签列表换血，掉列表的标签回落到第一档，再整体重应用
 				updateStringOptions(GraphicsData.getResolutionLabels());
+				#if (cpp || hl)
 				Main.applyRenderResolution(ClientPrefs.data.renderResolution, ClientPrefs.data.wideScreen, !ClientPrefs.data.useDpiSettings);
+				#end
 			case "keyboardBGColor", "keyboardEdgeColor", "keyboardRainColor", "keyboardTextColor":
 				// 颜色按目标拆开（主体 / 边缘 / 键雨 / 文字），统一交给 KeyboardViewer 自己刷，
 				// 别再对 members 无脑 color = col —— 会把按压高亮层和按键文字一起染掉。

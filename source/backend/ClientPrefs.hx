@@ -13,7 +13,7 @@ import states.TitleState;
 	public var extraButtons:String = "NONE"; // mobile extra button option
 	public var hitboxPos:Bool = true; // hitbox extra button position option
 	public var dynamicColors:Bool = true; // yes cause its cool -Karim
-	public var controlsAlpha:Float = FlxG.onMobile ? 0.6 : 0;
+	public var controlsAlpha:Float = defaultControlsAlpha();
 	public var screensaver:Bool = false;
 	public var wideScreen:Bool = false;
 	public var hitboxType:String = "Gradient";
@@ -53,6 +53,12 @@ import states.TitleState;
 
 	public var preloadTextureToVRAM:String = 'auto';
 	public var keepSongAssetsOnFreeplay:Bool = true; //打完歌回到 Freeplay 时**不立刻**清理贴图缓存。
+	/**
+	 * BF 用旧 sparrow 美术（`characters/bf-legacy.json`）。
+	 * 默认 false = V-Slice 分尸图版；部分 mod 的舞台 / 脚本按老 BF 图集写，关掉这项能兜底。
+	 * 只影响引擎内置的 `bf`，mod 自带 characters/bf.json 时不会被顶掉（见 Character.changeCharacter）。
+	 */
+	public var legacyBF:Bool = false;
 	public var framerate:Int = 60;
 	public var updaterate:Int = 60; // 已废弃：TPS/FPS 拆分在本引擎无效（fixedTimestep = false），仅保留存档兼容
 	public var unlimitedFPS:Bool = false;
@@ -441,6 +447,24 @@ import states.TitleState;
 	public var clipoffset:Float = 0;
 	public var betaUpdates:Bool = false;
 	public var optionPreview:Bool = true;
+
+	/**
+	 * 触屏设备默认显示虚拟按键。
+	 * js 上静态初始化早于 `FlxG.html5` 建立，字段初始化里直接读 `FlxG.onMobile` 会拿到 undefined。
+	 */
+	static function defaultControlsAlpha():Float
+	{
+		#if js
+		try
+		{
+			var front:Dynamic = FlxG.html5;
+			return (front != null && front.onMobile) ? 0.6 : 0;
+		}
+		catch (_:Dynamic) return 0;
+		#else
+		return FlxG.onMobile ? 0.6 : 0;
+		#end
+	}
 }
 
 class ClientPrefs {
@@ -972,7 +996,7 @@ class ClientPrefs {
 		{
 			data.optionstype = normalizeOptionType(data.optionstype);
 		}
-		
+
 		if(Main.fpsVar != null)
 			Main.fpsVar.visible = data.showFPS;
 
@@ -992,27 +1016,6 @@ class ClientPrefs {
 			var wide:Bool = Reflect.hasField(data, 'wideScreen') && cast Reflect.field(data, 'wideScreen');
 			Main.applyRenderResolution(data.renderResolution, wide, !data.useDpiSettings);
 		}
-		#else
-		// 非 cpp/hl 平台保持原有 setLogicalSize 逻辑
-		var output:Array<Float> = [];
-		switch(data.resolution) {
-			case '360P': output = [640, 360];
-			case '480P': output = [854, 480];
-			case '540P': output = [960, 540];
-			case '720P': output = [1280, 720];
-			case '768P': output = [1366, 768];
-			case '900P': output = [1600, 900];
-			case '1080P': output = [1920, 1080];
-			case '1440P (2K)': output = [2560, 1440];
-			case '1600P': output = [2560, 1600];
-			case '1800P': output = [3200, 1800];
-			case '2160P (4K)': output = [3840, 2160];
-			default:
-				var display:Display = lime.system.System.getDisplay(0);
-				output = [display.bounds.width, display.bounds.height];
-				data.resolution = "Native: " + display.bounds.width + "x" + display.bounds.height;
-		}
-		@:privateAccess openfl.Lib.current.stage.__setLogicalSize(Std.int(output[0]), Std.int(output[1]));
 		#end
 
 		applyFrameTiming();

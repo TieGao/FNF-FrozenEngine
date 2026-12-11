@@ -49,6 +49,7 @@ class GraphicsData
 
         sub.add(new Option('Low Quality', 'Reduce graphics for performance', 'lowQuality', BOOL));
         sub.add(new Option('Anti-Aliasing', 'Smoother visuals', 'antialiasing', BOOL));
+        sub.add(new Option('Legacy BF Sprites', 'Draw Boyfriend with the old sparrow sheet instead of the V-Slice atlas. Turn on if a mod expects the old BF art', 'legacyBF', BOOL));
 
         var dpiOpt = new Option('DPI Scale', 'Scale the game based on your screen\'s DPI', 'useDpiSettings', BOOL);
         dpiOpt.onChange = checkAndApplyResolution;
@@ -72,6 +73,11 @@ class GraphicsData
 
         var fps = new Option('Framerate', 'Target framerate', 'framerate', INT);
         fps.minValue = 60; fps.maxValue = 480; fps.changeValue = 1; sub.add(fps);
+
+        // 垂直同步：运行时走 lime 的 Application.vsyncMode（OpenGL 下就是 SDL_GL_SetSwapInterval，当场生效）
+        var vsyncOpt = new Option('VSync', 'Sync frame presentation to the display refresh rate to remove tearing. Ignored while Unlimited FPS is on', 'vsync', BOOL);
+        vsyncOpt.onChange = function() ClientPrefs.applyFrameTiming();
+        sub.add(vsyncOpt);
 
         // 拆分去掉后 Update Rate 不再有任何作用，选项一并注释。
         // var ups = new Option('Update Rate', 'Target update rate', 'updaterate', INT);

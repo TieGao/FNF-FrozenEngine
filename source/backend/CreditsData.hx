@@ -7,7 +7,9 @@ import openfl.utils.Assets as OpenFlAssets;
 
 #if sys
 import sys.FileSystem;
+#if sys
 import sys.io.File;
+#end
 #end
 
 typedef CreditPerson = {
@@ -143,6 +145,9 @@ class CreditsData
 
 	static function loadModSection(folder:String):CreditSection
 	{
+		#if !MODS_ALLOWED
+		return null;
+		#else
 		var secName:String = modDisplayName(folder);
 
 		#if TRANSLATIONS_ALLOWED
@@ -183,6 +188,7 @@ class CreditsData
 		}
 
 		return null;
+		#end
 	}
 
 	/** mod 的 JSON 若声明了多个 section，全部并到该 mod 名下（大标题统一用 mod 名）。 */

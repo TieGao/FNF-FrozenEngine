@@ -2,7 +2,9 @@ package backend;
 
 #if DISCORD_ALLOWED
 import Sys.sleep;
+#if sys
 import sys.thread.Thread;
+#end
 import lime.app.Application;
 
 import hxdiscord_rpc.Discord;

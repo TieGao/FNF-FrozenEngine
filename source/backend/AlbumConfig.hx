@@ -1,8 +1,12 @@
 package backend;
 
 import haxe.Json;
+#if sys
 import sys.io.File;
+#end
+#if sys
 import sys.FileSystem;
+#end
 import openfl.utils.Assets;
 
 /**

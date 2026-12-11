@@ -328,7 +328,7 @@ class PhillyErect extends BaseStage
 
 	/**
 	 * 替身过场两个 pico 的落点微调（像素，正数 = 往下 / 往右）。
-	 * 默认按图集内容自动对齐，一般不用动。
+	 * 实机对标直接改这里；Y 每 +100 过场整体下移 100，镜头焦点跟着精灵走。
 	 */
 	public static var dopplegangerOffsetX:Float = -100;
 	public static var dopplegangerOffsetY:Float = 100;
@@ -387,10 +387,11 @@ class PhillyErect extends BaseStage
 		registerDopplegangerAnims(dopPlayer, 'Player');
 		registerDopplegangerAnims(dopOpponent, 'Opponent');
 
-		// 站位：脚底贴对手的脚底（对手是普通分尸图角色，y + height 就是脚底），玩家那只按间距往右挪。
-		// 不能拿 bf.x / bf.y 当基准 —— pico-playable 是分尸图角色，它的 x/y 是图集画布原点，跟实际站位差好几百像素。
-		var groundY:Float = dad.y + dad.height;
-		var opponentCenterX:Float = dad.x + dad.width / 2;
+		// 站位：脚底贴对手的脚底，玩家那只按间距往右挪。
+		// atlas 角色的 x/y 是画布原点且 width/height 恒为 0，必须用渲染内容边界换算。
+		var dadBounds:Array<Float> = dad.getVisualBounds();
+		var groundY:Float = dadBounds[1] + dadBounds[3];
+		var opponentCenterX:Float = dadBounds[0] + dadBounds[2] / 2;
 		var playerCenterX:Float = opponentCenterX + DOP_GAP_X;
 
 		dopPlayer.setPosition(playerCenterX - DOP_PLAYER_CENTER_X + dopplegangerOffsetX,

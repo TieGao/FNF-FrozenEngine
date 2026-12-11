@@ -1,38 +1,15 @@
 {
 	"animations": [
 		{
-			"loop": false,
-			"offsets": [
-				1,
-				0
-			],
-			"anim": "cheer",
+			"anim": "danceLeft",
 			"fps": 24,
-			"name": "GF Cheer",
-			"indices": []
-		},
-		{
-			"loop": false,
-			"offsets": [
-				-2,
-				-21
-			],
-			"anim": "sad",
-			"fps": 24,
-			"name": "gf sad",
-			"indices": []
-		},
-		{
 			"loop": false,
 			"offsets": [
 				0,
-				-9
+				0
 			],
-			"anim": "danceLeft",
-			"fps": 24,
-			"name": "GF Dancing Beat",
+			"name": "__BTA_TEMP_SPRITEMAP_PACKED_SYMBOL",
 			"indices": [
-				30,
 				0,
 				1,
 				2,
@@ -51,14 +28,14 @@
 			]
 		},
 		{
+			"anim": "danceRight",
+			"fps": 24,
 			"loop": false,
 			"offsets": [
 				0,
-				-9
+				0
 			],
-			"anim": "danceRight",
-			"fps": 24,
-			"name": "GF Dancing Beat",
+			"name": "__BTA_TEMP_SPRITEMAP_PACKED_SYMBOL",
 			"indices": [
 				15,
 				16,
@@ -73,16 +50,72 @@
 				25,
 				26,
 				27,
-				28,
-				29
+				28
+			]
+		},
+		{
+			"anim": "combo50",
+			"fps": 24,
+			"loop": false,
+			"offsets": [
+				0,
+				0
+			],
+			"name": "__BTA_TEMP_SPRITEMAP_PACKED_SYMBOL",
+			"indices": [
+				108,
+				109,
+				110,
+				111,
+				112,
+				113,
+				114,
+				115,
+				116,
+				117,
+				118,
+				119,
+				120,
+				121,
+				122,
+				123,
+				124,
+				125,
+				126,
+				127
+			]
+		},
+		{
+			"anim": "drop70",
+			"fps": 24,
+			"loop": false,
+			"offsets": [
+				0,
+				0
+			],
+			"name": "__BTA_TEMP_SPRITEMAP_PACKED_SYMBOL",
+			"indices": [
+				29,
+				30,
+				31,
+				32,
+				33,
+				34,
+				35,
+				36,
+				37,
+				38,
+				39,
+				40,
+				41
 			]
 		}
 	],
 	"no_antialiasing": false,
-	"image": "characters/gfChristmas",
+	"image": "characters/gf-christmas",
 	"position": [
-		0,
-		0
+		409,
+		343
 	],
 	"healthicon": "gf",
 	"flip_x": false,

@@ -3,7 +3,9 @@ package backend;
 import flixel.graphics.FlxGraphic;
 import openfl.display.BitmapData;
 import openfl.geom.Matrix;
+#if sys
 import sys.FileSystem;
+#end
 
 /**
  * loading 盖板：强调色底 + funkay 插画，合成成一张整屏图。

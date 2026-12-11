@@ -293,7 +293,7 @@ class SearchSubState extends MusicBeatSubstate
                 dragStartY = FlxG.mouse.viewY;
                 dragStartScroll = scrollOffset;
                 lastDragY = dragStartY;
-                lastDragTime = Sys.time();
+                lastDragTime = haxe.Timer.stamp();
                 dragVelocity = 0;
             }
         }
@@ -303,7 +303,7 @@ class SearchSubState extends MusicBeatSubstate
             if (FlxG.mouse.pressed)
             {
                 var deltaY = FlxG.mouse.viewY - lastDragY;
-                var currentTime = Sys.time();
+                var currentTime = haxe.Timer.stamp();
                 var dt = currentTime - lastDragTime;
                 if (dt > 0.001)
                 {

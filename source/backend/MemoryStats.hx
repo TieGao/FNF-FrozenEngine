@@ -355,6 +355,7 @@ class MemoryStats
 	/** 把完整报告写到 logs/memory-<时间戳>.txt，并往 logs/memory-session.txt 追加一行摘要。返回文件路径。 */
 	public static function dumpReport():String
 	{
+		#if sys
 		var now = Date.now();
 		var stamp = '${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}';
 		var dir:String = 'logs';
@@ -372,6 +373,9 @@ class MemoryStats
 
 		trace('[MemoryStats] $path');
 		return path;
+		#else
+		return null; // HTML5 无磁盘文件系统，报告导出是桌面专属工具
+		#end
 	}
 
 	public static function buildReport():String

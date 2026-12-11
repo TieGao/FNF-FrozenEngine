@@ -263,8 +263,10 @@ class ToolBar extends FlxSpriteGroup
             {label: Language.getPhrase("gameplay", "GAMEPLAY"), needsSong: false, action: openGameplayChangers},
             {label: Language.getPhrase("reset", "RESET"), needsSong: true, action: resetScore},
             {label: Language.getPhrase("random", "RANDOM"), needsSong: true, action: randomSong},
-            {label: Language.getPhrase("listen", "LISTEN"), needsSong: true, action: toggleListenMode},
-            {label: Language.getPhrase("editor", "EDITOR"), needsSong: true, action: openChartEditor}
+            {label: Language.getPhrase("listen", "LISTEN"), needsSong: true, action: toggleListenMode}
+            #if sys
+            ,{label: Language.getPhrase("editor", "EDITOR"), needsSong: true, action: openChartEditor}
+            #end
         ];
         hasExtraButton = Paths.isCustomChartCategory();
         if (hasExtraButton)

@@ -3,7 +3,9 @@ package states;
 import flixel.FlxObject;
 import flixel.effects.FlxFlicker;
 import lime.app.Application;
+#if desktop
 import states.editors.MasterEditorMenu;
+#end
 import options.psychoptions.PsychOptionsState;
 import options.OptionsState;
 import options.keoptions.KEOptionsMenu;

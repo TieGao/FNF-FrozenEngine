@@ -2,7 +2,9 @@ package states.editors.content;
 
 import haxe.Json;
 import moonchart.formats.BasicFormat;
+#if sys
 import sys.io.File;
+#end
 
 using StringTools;
 

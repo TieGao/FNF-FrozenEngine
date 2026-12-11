@@ -8,125 +8,333 @@
 			"loop": false,
 			"fps": 24,
 			"anim": "idle",
-			"indices": [],
+			"flip_x": true,
+			"indices": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
+				11,
+				12,
+				13
+			],
 			"name": "Tankman Idle Dance"
 		},
 		{
 			"offsets": [
-				28,
-				54
+				0,
+				0
 			],
 			"loop": false,
 			"fps": 24,
-			"anim": "singUP",
-			"indices": [],
-			"name": "Tankman UP note 1"
+			"anim": "singLEFT",
+			"flip_x": true,
+			"indices": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9
+			],
+			"name": "Tankman Right Note"
 		},
 		{
 			"offsets": [
-				66,
-				-107
+				19,
+				-105
 			],
 			"loop": false,
 			"fps": 24,
 			"anim": "singDOWN",
-			"indices": [],
-			"name": "Tankman DOWN note 1"
+			"flip_x": true,
+			"indices": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9
+			],
+			"name": "Tankman DOWN note"
 		},
 		{
 			"offsets": [
-				-12,
-				-8
+				41,
+				44
 			],
 			"loop": false,
 			"fps": 24,
-			"anim": "singUP-alt",
-			"indices": [],
-			"name": "TANKMAN UGH"
-		},
-		{
-			"offsets": [
-				101,
-				16
+			"anim": "singUP",
+			"flip_x": true,
+			"indices": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9
 			],
-			"loop": false,
-			"fps": 24,
-			"anim": "singDOWN-alt",
-			"indices": [],
-			"name": "PRETTY GOOD tankman"
+			"name": "Tankman UP note"
 		},
 		{
 			"offsets": [
 				28,
-				54
+				-31
 			],
 			"loop": false,
 			"fps": 24,
-			"anim": "singUPmiss",
-			"indices": [],
-			"name": "Tankman UP note MISS"
-		},
-		{
-			"offsets": [
-				66,
-				-107
-			],
-			"loop": false,
-			"fps": 24,
-			"anim": "singDOWNmiss",
-			"indices": [],
-			"name": "Tankman DOWN note MISS"
-		},
-		{
-			"loop": false,
-			"offsets": [
-				-21,
-				-11
-			],
 			"anim": "singRIGHT",
-			"fps": 24,
-			"name": "Tankman Right Note 1",
-			"indices": []
+			"flip_x": true,
+			"indices": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7
+			],
+			"name": "Tankman Note Left"
 		},
 		{
-			"loop": false,
 			"offsets": [
-				-16,
-				-11
+				11,
+				-226
 			],
-			"anim": "singRIGHTmiss",
+			"loop": false,
 			"fps": 24,
-			"name": "Tankman Right Note MISS",
-			"indices": []
+			"anim": "hehPrettyGood",
+			"flip_x": false,
+			"indices": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
+				11,
+				12,
+				13,
+				14,
+				15,
+				16,
+				17,
+				18,
+				19,
+				20,
+				21,
+				22,
+				23,
+				24,
+				25,
+				26,
+				27,
+				28,
+				29,
+				30,
+				31,
+				32,
+				33,
+				34,
+				35,
+				36,
+				37,
+				38,
+				39,
+				40,
+				41,
+				42,
+				43,
+				44,
+				45,
+				46,
+				47,
+				48,
+				49,
+				50,
+				51,
+				52,
+				53,
+				54,
+				55,
+				56,
+				57,
+				58,
+				59,
+				60,
+				61,
+				62,
+				63,
+				64,
+				65,
+				66
+			],
+			"name": "ex_PRETTY GOOD tankman",
+			"assetPath": "characters/tankman_extra-animations"
 		},
 		{
-			"loop": false,
 			"offsets": [
-				91,
-				-23
+				11,
+				-226
 			],
-			"anim": "singLEFT",
+			"loop": false,
 			"fps": 24,
-			"name": "Tankman Note Left 1",
-			"indices": []
+			"anim": "ugh",
+			"flip_x": false,
+			"indices": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
+				11,
+				12,
+				13,
+				14,
+				15
+			],
+			"name": "ex_TANKMAN UGH",
+			"assetPath": "characters/tankman_extra-animations"
 		},
 		{
-			"loop": false,
 			"offsets": [
-				91,
-				-23
+				-100,
+				-228
 			],
-			"anim": "singLEFTmiss",
+			"loop": false,
 			"fps": 24,
-			"name": "Tankman Note Left MISS",
-			"indices": []
+			"anim": "laugh",
+			"flip_x": false,
+			"indices": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
+				11,
+				12,
+				13,
+				14,
+				15,
+				16,
+				17,
+				18,
+				19,
+				20,
+				21,
+				22,
+				23
+			],
+			"name": "ex_tankman laugh",
+			"assetPath": "characters/tankman_extra-animations"
+		},
+		{
+			"offsets": [
+				-100,
+				-228
+			],
+			"loop": false,
+			"fps": 24,
+			"anim": "beat it",
+			"flip_x": false,
+			"indices": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
+				11,
+				12,
+				13,
+				14,
+				15,
+				16
+			],
+			"name": "ex_tankman beat it",
+			"assetPath": "characters/tankman_extra-animations"
+		},
+		{
+			"offsets": [
+				-100,
+				-228
+			],
+			"loop": false,
+			"fps": 24,
+			"anim": "augh",
+			"flip_x": false,
+			"indices": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
+				11,
+				12,
+				13,
+				14,
+				15,
+				16,
+				17
+			],
+			"name": "ex_tankman ARGH",
+			"assetPath": "characters/tankman_extra-animations"
 		}
 	],
 	"no_antialiasing": false,
-	"image": "characters/tankmanCaptain",
+	"image": "characters/tankman",
 	"position": [
-		0,
-		240
+		400,
+		210
 	],
 	"healthicon": "tankman",
 	"flip_x": true,
@@ -136,9 +344,13 @@
 		225
 	],
 	"camera_position": [
-		0,
-		0
+		-300,
+		220
 	],
 	"sing_duration": 4,
-	"scale": 1
+	"scale": 1,
+	"anim_aliases": {
+		"singUP-alt": "ugh",
+		"singDOWN-alt": "hehPrettyGood"
+	}
 }

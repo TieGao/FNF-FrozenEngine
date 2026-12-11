@@ -109,6 +109,7 @@ class ReplayLauncher
 			jsonToLoad = songName + diffSuffix;
 			trace('Loading JSON: $jsonToLoad (contentRoot=$replayContentRoot variant=$replayVariant)');
 
+			#if sys
 			if (rep.replay.chartCategory != null && rep.replay.chartCategory.length > 0
 				&& Paths.isCustomChartCategory(rep.replay.chartCategory))
 			{
@@ -145,6 +146,7 @@ class ReplayLauncher
 				StageData.loadDirectory(PlayState.SONG);
 			}
 			else
+			#end
 			{
 				// 普通歌 / 内容包回放：清掉上一次 content 浏览留下的谱面上下文，
 				// 否则 PlayState.create() 会把普通歌误判成 content 模式。

@@ -4,7 +4,9 @@ import flash.net.FileFilter;
 
 #if sys
 import sys.io.File;
+#if sys
 import sys.FileSystem;
+#end
 #end
 
 /**

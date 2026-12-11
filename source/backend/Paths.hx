@@ -17,6 +17,7 @@ import lime.media.AudioBuffer;
 import flash.media.Sound;
 
 import haxe.Json;
+import backend.Cache;
 
 #if sys
 import sys.FileSystem;
@@ -1755,13 +1756,13 @@ class Paths
 		if(spriteJson != null)
 		{
 			changedAtlasJson = true;
-			spriteJson = File.getContent(spriteJson);
+			spriteJson = assetText(spriteJson);
 		}
 
 		if(animationJson != null) 
 		{
 			changedAnimJson = true;
-			animationJson = File.getContent(animationJson);
+			animationJson = assetText(animationJson);
 		}
 
 		// is folder or image path

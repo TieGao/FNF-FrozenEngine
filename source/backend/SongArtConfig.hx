@@ -1,8 +1,12 @@
 package backend;
 
 import haxe.Json;
+#if sys
 import sys.io.File;
+#end
+#if sys
 import sys.FileSystem;
+#end
 #if MODS_ALLOWED
 import backend.Mods;
 #end
@@ -60,6 +64,7 @@ class SongArtConfig
     
     public static function tryLoadModConfig(modName:String):Void
     {
+        #if sys
         if (loadedMods.contains(modName)) return;
         
         var hasSongArt:Bool = FileSystem.exists('mods/$modName/songArts.json');
@@ -71,8 +76,10 @@ class SongArtConfig
         
         if (hasSongArt) loadSongArt(modName);
         if (hasCharArt) loadCharacterArt(modName);
+        #end
     }
     
+    #if sys
     private static function loadSongArt(modName:String):Void
     {
         try
@@ -149,6 +156,7 @@ class SongArtConfig
             trace('Error loading character art from $modName: $e');
         }
     }
+    #end
     
     public static function getArtForSong(songName:String, ?modFolder:String = null):String
     {

@@ -31,7 +31,9 @@ import openfl.filters.BitmapFilterQuality;
 
 #if sys
 import sys.FileSystem;
+#if sys
 import sys.io.File;
+#end
 import haxe.Json;
 #end
 

@@ -8,6 +8,24 @@ class LanguageSubState extends MusicBeatSubstate
 	var languages:Array<String> = [];
 	var displayLanguages:Map<String, String> = [];
 	var curSelected:Int = 0;
+	/** 登记一个语言文件；txt 为 null 表示该语言没有可用资源，直接跳过。 */
+	function addLanguage(langFile:String, txt:String):Void
+	{
+		if (langFile == null || langFile.length == 0 || txt == null || txt.length == 0) return;
+		if(!languages.contains(langFile))
+			languages.push(langFile);
+
+		if(displayLanguages.exists(langFile)) return;
+
+		var id:Int = txt.indexOf('\n');
+		if(id > 0) //language display name shouldnt be an empty string or null
+		{
+			var name:String = txt.substr(0, id).trim();
+			if(!name.contains(':')) displayLanguages.set(langFile, name);
+		}
+		else if(txt.trim().length > 0 && !txt.contains(':')) displayLanguages.set(langFile, txt.trim());
+	}
+
 	public function new()
 	{
 		super();
@@ -21,33 +39,21 @@ class LanguageSubState extends MusicBeatSubstate
 
 		languages.push(ClientPrefs.defaultData.language); //English (US)
 		displayLanguages.set(ClientPrefs.defaultData.language, Language.defaultLangName);
+		#if sys
 		var directories:Array<String> = Mods.directoriesWithFile(Paths.getSharedPath(), 'data/');
 		for (directory in directories)
 		{
 			for (file in FileSystem.readDirectory(directory))
 			{
 				if(file.toLowerCase().endsWith('.lang'))
-				{
-					var langFile:String = file.substring(0, file.length - '.lang'.length).trim();
-					if(!languages.contains(langFile))
-						languages.push(langFile);
-
-					if(!displayLanguages.exists(langFile))
-					{
-						var path:String = '$directory/$file';
-						var txt:String = Paths.assetText(path);
-
-						var id:Int = txt.indexOf('\n');
-						if(id > 0) //language display name shouldnt be an empty string or null
-						{
-							var name:String = txt.substr(0, id).trim();
-							if(!name.contains(':')) displayLanguages.set(langFile, name);
-						}
-						else if(txt.trim().length > 0 && !txt.contains(':')) displayLanguages.set(langFile, txt.trim());
-					}
-				}
+					addLanguage(file.substring(0, file.length - '.lang'.length).trim(), Paths.assetText('$directory/$file'));
 			}
 		}
+		#else
+		// 浏览器目标没有目录枚举：按内置语言清单探测资源是否存在
+		for (langFile in ['zh-CN', 'zh-TW', 'pt-BR'])
+			addLanguage(langFile, Paths.assetText('data/$langFile.lang'));
+		#end
 
 		languages.sort(function(a:String, b:String)
 		{

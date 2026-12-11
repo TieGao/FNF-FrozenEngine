@@ -80,6 +80,10 @@ class Mods
 			paths.remove(defaultPath);
 			paths.insert(0, defaultPath);
 		}
+		#if !sys
+		// 浏览器目标枚举不了目录，只能读编译期内嵌的默认路径
+		if(paths.length == 0) paths.push(defaultPath);
+		#end
 
 		for (file in paths)
 		{
@@ -119,14 +123,14 @@ class Mods
 	{
 		var foldersToCheck:Array<String> = [];
 		//Main folder
-		if(FileSystem.exists(path + fileToFind))
+		if(#if sys FileSystem.exists(path + fileToFind) #else false #end)
 			foldersToCheck.push(path + fileToFind);
 
 		// Week folder
 		if(Paths.currentLevel != null && Paths.currentLevel != path)
 		{
 			var pth:String = Paths.getFolderPath(fileToFind, Paths.currentLevel);
-			if(!foldersToCheck.contains(pth) && FileSystem.exists(pth))
+			if(!foldersToCheck.contains(pth) && #if sys FileSystem.exists(pth) #else false #end)
 				foldersToCheck.push(pth);
 		}
 

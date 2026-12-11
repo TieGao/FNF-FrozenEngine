@@ -828,7 +828,9 @@ class KEOptionsMenu extends MusicBeatState
 		ClientPrefs.loadPrefs();
 
 		// 分辨率随默认值重新应用（string 标签走 Main 的 Dynamic 入口）
+		#if (cpp || hl)
 		Main.applyRenderResolution(ClientPrefs.data.renderResolution, ClientPrefs.data.wideScreen, !ClientPrefs.data.useDpiSettings);
+		#end
 
 		// 重建行 + 复位滚动 + 选中刷新（值全变默认了）
 		doSwitchToCat(options[selectedCatIndex], false);
@@ -1270,6 +1272,7 @@ class KEOptionsMenu extends MusicBeatState
 		return [
 			KEOption.create("Low Quality", "Reduce graphics for performance", "lowQuality", "bool"),
 			KEOption.create("Anti-Aliasing", "Smoother visuals", "antialiasing", "bool"),
+			KEOption.create("Legacy BF Sprites", "Draw Boyfriend with the old sparrow sheet instead of the V-Slice atlas. Turn on if a mod expects the old BF art", "legacyBF", "bool"),
 			// Resolution：string 选择（与 Win10 页同一套标签），旧 Int 存档由 Main.getRenderResolutionIndex 兼容
 			KEOption.create("Resolution", "Change the game's render resolution.", "renderResolution", "string", GraphicsData.getResolutionLabels()),
 			KEOption.create("DPI Scale", "Scale the game based on your screen's DPI", "useDpiSettings", "bool"),
@@ -1279,6 +1282,7 @@ class KEOptionsMenu extends MusicBeatState
 			// TPS/FPS 拆分已废弃：flixel 的 updateFramerate 依赖 fixedTimestep，本引擎关掉了（见 ClientPrefs.applyFrameTiming）。
 			// KEOption.create("Divide Draw And Update", "Draw and Update in separate threads", "devideDrawAndUpdate", "bool"),
 			KEOption.create("Framerate", "Target framerate", "framerate", "int", 60, 60, 480, 1),
+			KEOption.create("VSync", "Sync frame presentation to the display refresh rate to remove tearing. Ignored while Unlimited FPS is on", "vsync", "bool"),
 			// KEOption.create("Update Rate", "Target update rate", "updaterate", "int", 60, 60, 480, 1),
 			KEOption.create("Unlimited FPS", "Remove framerate cap (lime UNCAPPED, takes priority over FPS Rework)", "unlimitedFPS", "bool"),
 			KEOption.create("FPS Rework", "Make ur game more smooth", "fpsRework", "bool"),

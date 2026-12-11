@@ -4,8 +4,12 @@ import haxe.io.Bytes;
 import haxe.io.BytesInput;
 import haxe.zip.Entry;
 import haxe.zip.Reader;
+#if sys
 import sys.io.File;
+#end
+#if sys
 import sys.FileSystem;
+#end
 
 
  typedef ExtractResult = {

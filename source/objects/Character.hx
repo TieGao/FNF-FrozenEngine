@@ -83,6 +83,8 @@ class Character extends FlxSprite
 	public var animFlipXMap:Map<String, Bool> = new Map();
 	/** 当前动画的逐动画翻转状态（copyAtlasValues 时与整体 flipX 异或） */
 	public var animFlipX:Bool = false;
+	/** 动画别名（json `anim_aliases`）：引擎请求的名字 → 本角色实际有的名字，例如 `singUP-alt → ugh` */
+	public var animAliases:Map<String, String> = new Map();
 	public var editorIsPlayer:Null<Bool> = null;
 
 	public function new(x:Float, y:Float, ?character:String = 'bf', ?isPlayer:Bool = false)
@@ -114,6 +116,13 @@ class Character extends FlxSprite
 		var characterPath:String = 'characters/$character.json';
 
 		var path:String = Paths.getPath(characterPath, TEXT);
+		// BF 新旧美术：内置 bf 换成 V-Slice 分尸图后，老 sparrow 版留在 bf-legacy.json 兜底。
+		// mod 自带的 characters/bf.json 不动（mods/ 里优先命中的那份原样加载）。
+		if (character == 'bf' && ClientPrefs.data.legacyBF && !path.startsWith('mods/'))
+		{
+			var legacyPath:String = Paths.getPath('characters/bf-legacy.json', TEXT);
+			if (Paths.assetExists(legacyPath)) path = legacyPath;
+		}
 		if (!Paths.assetExists(path))
 		{
 			path = Paths.getSharedPath('characters/' + DEFAULT_CHARACTER + '.json'); //If a character couldn't be found, change him to BF just to prevent a crash
@@ -223,6 +232,14 @@ class Character extends FlxSprite
 
 		// animations
 		animationsArray = json.animations;
+		// 动画别名：json 里 `"anim_aliases": {"singUP-alt": "ugh"}` ——
+		// 用于 V-Slice 命名的角色补上 Psych 的触发点（引擎会按 altAnim 段自动请求 `singX-alt`）
+		animAliases = new Map<String, String>();
+		if(json.anim_aliases != null)
+		{
+			for(k in Reflect.fields(json.anim_aliases))
+				animAliases.set(k, '' + Reflect.field(json.anim_aliases, k));
+		}
 		if(animationsArray != null && animationsArray.length > 0) {
 			for (anim in animationsArray) {
 				var animAnim:String = '' + anim.anim;
@@ -310,7 +327,21 @@ class Character extends FlxSprite
 					playAnim('shoot' + noteData, true);
 					animationNotes.shift();
 				}
-				if(isAnimationFinished()) playAnim(getAnimationName(), false, false, animation.curAnim.frames.length - 3);
+				// 播完回到末尾前 3 帧重播 —— pico-speaker 的「转枪」就在这几帧里，
+				// 跳过这段枪就不转了。atlas 没有 animation.curAnim，帧数走 atlas.anim.length。
+				if(isAnimationFinished())
+				{
+					var startAt:Int = 0;
+					if(!isAnimateAtlas)
+					{
+						if(animation.curAnim != null) startAt = animation.curAnim.frames.length - 3;
+					}
+					#if flxanimate
+					else startAt = atlas.anim.length - 3;
+					#end
+					if(startAt < 0) startAt = 0;
+					playAnim(getAnimationName(), false, false, startAt);
+				}
 		}
 
 		if (getAnimationName().startsWith('sing')) holdTimer += elapsed;
@@ -403,6 +434,22 @@ class Character extends FlxSprite
 
 	public function playAnim(AnimName:String, Force:Bool = false, Reversed:Bool = false, Frame:Int = 0):Void
 	{
+		// 没有这个动画时的回退，按优先级：
+		//   1. json 里声明的别名（V-Slice 命名的角色，如 tankman 的 singUP-alt → ugh）
+		//   2. 去掉 `-alt` 后缀，退回普通 sing（altAnim 段落自动加后缀，很多角色没有 -alt 变体）
+		// 不能靠"同一符号再注册一条动画"来补 —— flxanimate 会把两条搅在一起（tankman 的 ugh 就是这么坏的）。
+		if(!hasAnimation(AnimName))
+		{
+			var alias:String = animAliases.get(AnimName);
+			if(alias != null && hasAnimation(alias))
+				AnimName = alias;
+			else if(AnimName.length > 4 && AnimName.endsWith('-alt'))
+			{
+				var baseAnim:String = AnimName.substr(0, AnimName.length - 4);
+				if(hasAnimation(baseAnim)) AnimName = baseAnim;
+			}
+		}
+
 		specialAnim = false;
 		if(!isAnimateAtlas)
 		{
@@ -492,7 +539,9 @@ class Character extends FlxSprite
 
 	// Atlas support
 	// special thanks ne_eo for the references, you're the goat!!
+	#if sys
 	@:allow(states.editors.CharacterEditorState)
+	#end
 	public var isAnimateAtlas(default, null):Bool = false;
 	#if flxanimate
 	public var atlas:FlxAnimate;
@@ -555,6 +604,28 @@ class Character extends FlxSprite
 			atlas.colorTransform = colorTransform;
 			atlas.color = color;
 		}
+	}
+
+	/** 当前帧渲染内容的 [左, 上, 宽, 高]；atlas 角色的 width/height 恒为 0，不能用它算站位。 */
+	public function getVisualBounds():Array<Float>
+	{
+		if (!isAnimateAtlas)
+			return [x, y, frameWidth * scale.x, frameHeight * scale.y];
+
+		if (atlas == null || atlas.anim == null || atlas.anim.curInstance == null)
+			return [x, y, 0, 0];
+
+		// FlxAnimate.draw() 才会把当前帧的渲染边界写进 frameWidth/frameHeight/relativeX/Y。
+		if (atlas.frameWidth <= 0 || atlas.frameHeight <= 0)
+		{
+			copyAtlasValues();
+			var lastAlpha = atlas.alpha;
+			atlas.alpha = 1;
+			atlas.draw();
+			atlas.alpha = lastAlpha;
+		}
+		return [x + atlas.relativeX, y + atlas.relativeY,
+			atlas.frameWidth * scale.x, atlas.frameHeight * scale.y];
 	}
 
 	public override function destroy()

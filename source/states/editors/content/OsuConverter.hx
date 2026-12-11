@@ -2,8 +2,12 @@ package states.editors.content;
 
 import backend.Song;
 import haxe.Json;
+#if sys
 import sys.io.File;
+#end
+#if sys
 import sys.FileSystem;
+#end
 import haxe.ds.StringMap;
 import states.editors.content.ChartTimingUtil.ChartSectionSpan;
 

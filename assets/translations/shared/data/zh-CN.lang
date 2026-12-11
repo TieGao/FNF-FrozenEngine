@@ -336,6 +336,8 @@ setting_framerate: "帧率"
 description_framerate: "画面每秒刷新次数"
 setting_unlimited_fps: "解除帧率限制"
 description_unlimited_fps: "移除帧率上限(对游戏速度也适用)"
+setting_vsync: "垂直同步"
+description_vsync: "与显示器刷新率同步画面输出，消除画面撕裂。开启无限帧率时无效。"
 setting_fps_rework: "FPS优化"
 description_fps_rework: "让游戏更流畅"
 setting_idle_fps_saver: "闲置节能"
@@ -1101,6 +1103,8 @@ setting_player_mode-coop: "合作"
 // Graphics Settings
 setting_anti-aliasing: "抗锯齿"
 description_anti-aliasing: "关闭后提升性能，但画面会变得不平滑"
+setting_legacy_bf_sprites: "旧版 BF 立绘"
+description_legacy_bf_sprites: "用旧版 sparrow 图集绘制男友。某些 mod 的舞台或脚本是按老 BF 写的，画面不对时打开这项"
 
 // Visuals Settings
 setting_note_skins-default: "默认"

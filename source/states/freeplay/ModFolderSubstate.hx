@@ -197,6 +197,7 @@ class ModFolderSubstate extends MusicBeatSubstate
 
 		// 「模组菜单」快捷入口：叠在「打开文件夹」正上方，面板任何层级都可见可点。
 		// 打开后由 ModsMenuState 的 BACK 回到 Freeplay。
+		#if MODS_ALLOWED
 		modsMenuButton = new PsychUIButton(openFolderX, FlxG.height - 122,
 			Language.getPhrase('mod_folder_mods_menu', 'MODS MENU'), goToModsMenu, BUTTON_WIDTH, 44);
 		modsMenuButton.text.setFormat(Paths.font('vcr.ttf'), 20, FlxColor.WHITE, CENTER);
@@ -206,6 +207,7 @@ class ModFolderSubstate extends MusicBeatSubstate
 		modsMenuButton.clickStyle = {bgColor: 0xFF7FA8D8, textColor: FlxColor.WHITE, bgAlpha: 1};
 		modsMenuButton.scrollFactor.set();
 		add(modsMenuButton);
+		#end
 
 		// 建列表（定位依赖 bgList，必须排在面板创建之后）
 		buildList();
@@ -222,7 +224,9 @@ class ModFolderSubstate extends MusicBeatSubstate
 	selectedModDesc.x = startX;
 	selectedModInfo.x = startX;
 	openFolderButton.x = startX + (openFolderX - targetX);
+	#if MODS_ALLOWED
 	modsMenuButton.x = startX + (openFolderX - targetX);
+	#end
 
 	for (item in modsGroup)
 		item.x = startX + 10;
@@ -235,7 +239,9 @@ class ModFolderSubstate extends MusicBeatSubstate
 	FlxTween.tween(selectedModDesc, {x: targetX + PANEL_WIDTH + 50}, 0.6, {ease: FlxEase.circOut});
 	FlxTween.tween(selectedModInfo, {x: targetX + PANEL_WIDTH + 50}, 0.6, {ease: FlxEase.circOut});
 	FlxTween.tween(openFolderButton, {x: openFolderX}, 0.6, {ease: FlxEase.circOut});
+	#if MODS_ALLOWED
 	FlxTween.tween(modsMenuButton, {x: openFolderX}, 0.6, {ease: FlxEase.circOut});
+	#end
 
 		for (item in modsGroup)
 			FlxTween.tween(item, {x: targetX + 10}, 0.6, {ease: FlxEase.circOut});
@@ -933,7 +939,9 @@ class ModFolderSubstate extends MusicBeatSubstate
 		FlxTween.tween(selectedModDesc, {x: startX}, 0.6, {ease: FlxEase.circOut});
 		FlxTween.tween(selectedModInfo, {x: startX}, 0.6, {ease: FlxEase.circOut});
 		FlxTween.tween(openFolderButton, {x: startX + (openFolderX - targetX)}, 0.6, {ease: FlxEase.circOut});
+		#if MODS_ALLOWED
 		FlxTween.tween(modsMenuButton, {x: startX + (openFolderX - targetX)}, 0.6, {ease: FlxEase.circOut});
+		#end
 
 		for (item in modsGroup)
 		{

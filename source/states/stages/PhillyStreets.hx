@@ -1012,6 +1012,10 @@ class PhillyStreets extends BaseStage
 	function showPicoFade()
 	{
 		if(ClientPrefs.data.lowQuality) return;
+		// 分尸图角色（V-Slice 版 bf / pico-playable）没有 frames —— 帧在 FlxAnimate 内部，
+		// 照抄下面那句 `picoFade.frames = boyfriend.frames` 会拿到 null，alpha 抬起来时
+		// FlxCamera.queue() 直接抛（2HOT 崩过）。残影是纯装饰，跳过即可。
+		if(boyfriend.isAnimateAtlas || boyfriend.frames == null) return;
 
 		picoFade.setPosition(boyfriend.x, boyfriend.y);
 		picoFade.frames = boyfriend.frames;

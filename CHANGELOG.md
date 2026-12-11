@@ -7,12 +7,22 @@
 
 ### 中文
 
+#### 新功能
+
+- 图形设置新增「垂直同步」开关（新版 / KE / 原版三套菜单），切换后即时生效。
+- 原版角色换成 V-Slice 分尸图（bf / gf / dad / monster / parents / 小车 / darnell / pico / nene / tankman 等 16 个），动画表现更细；图形设置新增「旧版 BF 立绘」开关，部分 mod 按老 BF 画时可一键退回旧 sparrow 图集。
+
 #### 修复
 
 - 修复 Android CI 在 Intel runner 上因找不到 Java 17 路径而失败的问题。
 - 修复 Linux ARM64 链接 x86_64 版 LuaJIT 静态库导致的编译失败，新增 Linux ARM64 专修构建。
 
 ### English
+
+#### Added
+
+- Added a VSync toggle to the graphics settings in the new, KE and legacy option menus; it applies immediately.
+- Swapped the vanilla cast (bf / gf / dad / monster / parents / cars / darnell / pico / nene / tankman and more, 16 characters) to V-Slice animate atlases for smoother animation. A new "Legacy BF Sprites" graphics option falls back to the old sparrow Boyfriend for mods that expect the original art.
 
 #### Fixed
 

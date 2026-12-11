@@ -1,254 +1,435 @@
 {
 	"animations": [
 		{
-			"offsets": [
-				2,
-				0
-			],
-			"loop": false,
 			"anim": "idle",
 			"fps": 24,
-			"name": "Parent Christmas Idle",
-			"indices": []
-		},
-		{
-			"offsets": [
-				-47,
-				24
-			],
 			"loop": false,
-			"anim": "singUP",
-			"fps": 24,
-			"name": "Parent Up Note Dad",
-			"indices": []
-		},
-		{
 			"offsets": [
-				-31,
-				-29
-			],
-			"loop": false,
-			"anim": "singDOWN",
-			"fps": 24,
-			"name": "Parent Down Note Dad",
-			"indices": []
-		},
-		{
-			"offsets": [
-				-30,
-				16
-			],
-			"loop": false,
-			"anim": "singLEFT",
-			"fps": 24,
-			"name": "Parent Left Note Dad",
-			"indices": []
-		},
-		{
-			"offsets": [
-				-1,
-				-23
-			],
-			"loop": false,
-			"anim": "singRIGHT",
-			"fps": 24,
-			"name": "Parent Right Note Dad",
-			"indices": []
-		},
-		{
-			"offsets": [
-				-1,
-				-24
-			],
-			"loop": false,
-			"anim": "singRIGHT-alt",
-			"fps": 24,
-			"name": "Parent Right Note Mom",
-			"indices": []
-		},
-		{
-			"offsets": [
-				-30,
-				-27
-			],
-			"loop": false,
-			"anim": "singDOWN-alt",
-			"fps": 24,
-			"name": "Parent Down Note Mom",
-			"indices": []
-		},
-		{
-			"offsets": [
-				-30,
-				15
-			],
-			"loop": false,
-			"anim": "singLEFT-alt",
-			"fps": 24,
-			"name": "Parent Left Note Mom",
-			"indices": []
-		},
-		{
-			"offsets": [
-				-47,
-				24
-			],
-			"loop": false,
-			"anim": "singUP-alt",
-			"fps": 24,
-			"name": "Parent Up Note Mom",
-			"indices": []
-		},
-		{
-			"offsets": [
-				2,
+				0,
 				0
 			],
+			"name": "__BTA_TEMP_SPRITEMAP_PACKED_SYMBOL",
 			"indices": [
-				10,
-				11,
-				12,
-				13
-			],
-			"fps": 24,
-			"anim": "idle-loop",
-			"loop": true,
-			"name": "Parent Christmas Idle"
+				112,
+				113,
+				114,
+				115,
+				116,
+				117,
+				118,
+				119,
+				120,
+				121,
+				122,
+				123,
+				124
+			]
 		},
 		{
-			"offsets": [
-				-47,
-				24
-			],
-			"indices": [
-				10,
-				11,
-				12,
-				13
-			],
+			"anim": "idle-hold",
 			"fps": 24,
-			"anim": "singUP-loop",
 			"loop": true,
-			"name": "Parent Up Note Dad"
+			"offsets": [
+				0,
+				0
+			],
+			"name": "__BTA_TEMP_SPRITEMAP_PACKED_SYMBOL",
+			"indices": [
+				122,
+				123,
+				124
+			]
 		},
 		{
+			"anim": "singLEFT",
+			"fps": 24,
+			"loop": false,
 			"offsets": [
-				-30,
-				16
+				0,
+				0
 			],
+			"name": "__BTA_TEMP_SPRITEMAP_PACKED_SYMBOL",
 			"indices": [
-				12,
-				13,
+				97,
+				98,
+				99,
+				100,
+				101,
+				102,
+				103,
+				104,
+				105,
+				106,
+				107,
+				108,
+				109,
+				110,
+				111
+			]
+		},
+		{
+			"anim": "singLEFT-hold",
+			"fps": 24,
+			"loop": true,
+			"offsets": [
+				0,
+				0
+			],
+			"name": "__BTA_TEMP_SPRITEMAP_PACKED_SYMBOL",
+			"indices": [
+				101,
+				102,
+				103,
+				104,
+				105,
+				106,
+				107,
+				108,
+				109,
+				110,
+				111
+			]
+		},
+		{
+			"anim": "singDOWN",
+			"fps": 24,
+			"loop": false,
+			"offsets": [
+				0,
+				0
+			],
+			"name": "__BTA_TEMP_SPRITEMAP_PACKED_SYMBOL",
+			"indices": [
 				14,
-				15
-			],
-			"fps": 24,
-			"anim": "singLEFT-loop",
-			"loop": true,
-			"name": "Parent Left Note Dad"
+				15,
+				16,
+				17,
+				18,
+				19,
+				20,
+				21,
+				22,
+				23,
+				24,
+				25,
+				26,
+				27
+			]
 		},
 		{
-			"offsets": [
-				-31,
-				-29
-			],
-			"indices": [
-				11,
-				12,
-				13,
-				14
-			],
+			"anim": "singDOWN-hold",
 			"fps": 24,
-			"anim": "singDOWN-loop",
 			"loop": true,
-			"name": "Parent Down Note Dad"
+			"offsets": [
+				0,
+				0
+			],
+			"name": "__BTA_TEMP_SPRITEMAP_PACKED_SYMBOL",
+			"indices": [
+				18,
+				19,
+				20,
+				21,
+				22,
+				23,
+				24,
+				25,
+				26,
+				27
+			]
 		},
 		{
-			"offsets": [
-				-1,
-				-23
-			],
-			"indices": [
-				12,
-				13,
-				14,
-				15
-			],
+			"anim": "singUP",
 			"fps": 24,
-			"anim": "singRIGHT-loop",
-			"loop": true,
-			"name": "Parent Right Note Dad"
+			"loop": false,
+			"offsets": [
+				0,
+				0
+			],
+			"name": "__BTA_TEMP_SPRITEMAP_PACKED_SYMBOL",
+			"indices": [
+				41,
+				42,
+				43,
+				44,
+				45,
+				46,
+				47,
+				48,
+				49,
+				50,
+				51,
+				52,
+				53
+			]
 		},
 		{
-			"offsets": [
-				-1,
-				-24
-			],
-			"indices": [
-				11,
-				12,
-				13,
-				14
-			],
+			"anim": "singUP-hold",
 			"fps": 24,
-			"anim": "singRIGHT-alt-loop",
 			"loop": true,
-			"name": "Parent Right Note Mom"
+			"offsets": [
+				0,
+				0
+			],
+			"name": "__BTA_TEMP_SPRITEMAP_PACKED_SYMBOL",
+			"indices": [
+				45,
+				46,
+				47,
+				48,
+				49,
+				50,
+				51,
+				52,
+				53
+			]
 		},
 		{
+			"anim": "singRIGHT",
+			"fps": 24,
+			"loop": false,
 			"offsets": [
-				-47,
-				24
+				0,
+				0
 			],
+			"name": "__BTA_TEMP_SPRITEMAP_PACKED_SYMBOL",
 			"indices": [
+				68,
+				69,
+				70,
+				71,
+				72,
+				73,
+				74,
+				75,
+				76,
+				77,
+				78,
+				79,
+				80,
+				81,
+				82
+			]
+		},
+		{
+			"anim": "singRIGHT-hold",
+			"fps": 24,
+			"loop": true,
+			"offsets": [
+				0,
+				0
+			],
+			"name": "__BTA_TEMP_SPRITEMAP_PACKED_SYMBOL",
+			"indices": [
+				72,
+				73,
+				74,
+				75,
+				76,
+				77,
+				78,
+				79,
+				80,
+				81,
+				82
+			]
+		},
+		{
+			"anim": "singLEFT-alt",
+			"fps": 24,
+			"loop": false,
+			"offsets": [
+				0,
+				0
+			],
+			"name": "__BTA_TEMP_SPRITEMAP_PACKED_SYMBOL",
+			"indices": [
+				83,
+				84,
+				85,
+				86,
+				87,
+				88,
+				89,
+				90,
+				91,
+				92,
+				93,
+				94,
+				95,
+				96
+			]
+		},
+		{
+			"anim": "singLEFT-alt-hold",
+			"fps": 24,
+			"loop": true,
+			"offsets": [
+				0,
+				0
+			],
+			"name": "__BTA_TEMP_SPRITEMAP_PACKED_SYMBOL",
+			"indices": [
+				87,
+				88,
+				89,
+				90,
+				91,
+				92,
+				93,
+				94,
+				95,
+				96
+			]
+		},
+		{
+			"anim": "singDOWN-alt",
+			"fps": 24,
+			"loop": false,
+			"offsets": [
+				0,
+				0
+			],
+			"name": "__BTA_TEMP_SPRITEMAP_PACKED_SYMBOL",
+			"indices": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9,
 				10,
 				11,
 				12,
 				13
-			],
-			"fps": 24,
-			"anim": "singUP-alt-loop",
-			"loop": true,
-			"name": "Parent Up Note Mom"
+			]
 		},
 		{
+			"anim": "singDOWN-alt-hold",
+			"fps": 24,
+			"loop": true,
 			"offsets": [
-				-30,
-				15
+				0,
+				0
 			],
+			"name": "__BTA_TEMP_SPRITEMAP_PACKED_SYMBOL",
 			"indices": [
+				4,
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
 				11,
 				12,
-				13,
-				14
-			],
-			"fps": 24,
-			"anim": "singLEFT-alt-loop",
-			"loop": true,
-			"name": "Parent Left Note Mom"
+				13
+			]
 		},
 		{
-			"offsets": [
-				-30,
-				-27
-			],
-			"indices": [
-				11,
-				12,
-				13,
-				14
-			],
+			"anim": "singUP-alt",
 			"fps": 24,
-			"anim": "singDOWN-alt-loop",
+			"loop": false,
+			"offsets": [
+				0,
+				0
+			],
+			"name": "__BTA_TEMP_SPRITEMAP_PACKED_SYMBOL",
+			"indices": [
+				28,
+				29,
+				30,
+				31,
+				32,
+				33,
+				34,
+				35,
+				36,
+				37,
+				38,
+				39,
+				40
+			]
+		},
+		{
+			"anim": "singUP-alt-hold",
+			"fps": 24,
 			"loop": true,
-			"name": "Parent Down Note Mom"
+			"offsets": [
+				0,
+				0
+			],
+			"name": "__BTA_TEMP_SPRITEMAP_PACKED_SYMBOL",
+			"indices": [
+				32,
+				33,
+				34,
+				35,
+				36,
+				37,
+				38,
+				39,
+				40
+			]
+		},
+		{
+			"anim": "singRIGHT-alt",
+			"fps": 24,
+			"loop": false,
+			"offsets": [
+				0,
+				0
+			],
+			"name": "__BTA_TEMP_SPRITEMAP_PACKED_SYMBOL",
+			"indices": [
+				54,
+				55,
+				56,
+				57,
+				58,
+				59,
+				60,
+				61,
+				62,
+				63,
+				64,
+				65,
+				66,
+				67
+			]
+		},
+		{
+			"anim": "singRIGHT-alt-hold",
+			"fps": 24,
+			"loop": true,
+			"offsets": [
+				0,
+				0
+			],
+			"name": "__BTA_TEMP_SPRITEMAP_PACKED_SYMBOL",
+			"indices": [
+				58,
+				59,
+				60,
+				61,
+				62,
+				63,
+				64,
+				65,
+				66,
+				67
+			]
 		}
 	],
 	"no_antialiasing": false,
-	"image": "characters/mom_dad_christmas_assets",
+	"image": "characters/parents-christmas",
 	"position": [
-		-500,
-		0
+		-61,
+		388
 	],
 	"healthicon": "parents",
 	"flip_x": false,

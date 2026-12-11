@@ -15,8 +15,12 @@ import openfl.ui.Keyboard;
 import haxe.CallStack;
 import haxe.io.Path;
 import lime.app.Application;
+#if sys
 import sys.FileSystem;
+#end
+#if sys
 import sys.io.File;
+#end
 
 /**
  * 崩溃处理：捕获 Haxe 层未捕获异常，写崩溃报告，并按设置决定用蓝屏界面还是原生弹窗呈现。
@@ -149,7 +153,11 @@ class BlueScreenCrashHandler extends Sprite
 			if (!nativePopupShown)
 			{
 				nativePopupShown = true;
+				#if sys
 				try Application.current.window.alert(report, 'Error!') catch (_:Dynamic) {}
+				#else
+				try trace(report) catch (_:Dynamic) {}
+				#end
 			}
 			exitGame();
 			return;
@@ -175,7 +183,11 @@ class BlueScreenCrashHandler extends Sprite
 		if (!nativePopupShown)
 		{
 			nativePopupShown = true;
+			#if sys
 			try Application.current.window.alert(report, 'Error!') catch (_:Dynamic) {}
+			#else
+			try trace(report) catch (_:Dynamic) {}
+			#end
 		}
 		exitGame();
 	}
@@ -232,7 +244,11 @@ class BlueScreenCrashHandler extends Sprite
 					case FilePos(_, file, line, _):
 						errMsg += file + ' (line ' + line + ')\n';
 					default:
+						#if sys
 						Sys.println(stackItem);
+						#else
+						trace(stackItem);
+						#end
 				}
 			}
 		}
@@ -253,6 +269,7 @@ class BlueScreenCrashHandler extends Sprite
 	{
 		var path:String = null;
 
+		#if sys
 		try
 		{
 			var dateNow:String = Date.now().toString();
@@ -273,6 +290,7 @@ class BlueScreenCrashHandler extends Sprite
 			Sys.println('Crash dump saved in ' + Path.normalize(path));
 		}
 		catch (_:Dynamic) {}
+		#end
 
 		return path;
 	}
@@ -296,7 +314,9 @@ class BlueScreenCrashHandler extends Sprite
 	static function exitGame():Void
 	{
 		try Main.saveSessionPlaytime() catch (_:Dynamic) {}
+		#if sys
 		Sys.exit(1);
+		#end
 	}
 
 	/** 设置里的"崩溃测试"按钮：故意触发一次空对象崩溃，用来验证整条崩溃链路。 */

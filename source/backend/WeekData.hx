@@ -85,18 +85,25 @@ class WeekData {
 
 	// HELP: Is there any way to convert a WeekFile to WeekData without having to put all variables there manually? I'm kind of a noob in haxe lmao
 	public function new(weekFile:WeekFile, fileName:String) {
-		// 先设置所有字段
-		for (field in Reflect.fields(weekFile))
-			if(Reflect.fields(this).contains(field)) // Reflect.hasField() won't fucking work :/
-				Reflect.setProperty(this, field, Reflect.getProperty(weekFile, field));
+		// 逐字段赋值。不能靠 Reflect.fields(this) 做交集：js 上它只返回**已赋过值**的自有属性，
+		// 没有初始化的字段（songs / weekBefore 这些）根本不在里面，反射拷贝会把整份 week 数据丢掉。
+		this.songs = weekFile.songs;
+		this.weekCharacters = weekFile.weekCharacters;
+		this.weekBackground = weekFile.weekBackground;
+		this.weekBefore = weekFile.weekBefore;
+		this.storyName = weekFile.storyName;
+		this.weekName = weekFile.weekName;
+		this.startUnlocked = weekFile.startUnlocked;
+		this.hiddenUntilUnlocked = weekFile.hiddenUntilUnlocked;
+		this.hideStoryMode = weekFile.hideStoryMode;
+		this.hideFreeplay = weekFile.hideFreeplay;
+		this.difficulties = weekFile.difficulties;
 
-		// 处理可选的section字段
-		if (weekFile.section != null) {
-			this.section = weekFile.section;
-		} else {
-			this.section = 0; // 默认值
-		}
+		this.contentRoot = weekFile.contentRoot;
+		this.variant = weekFile.variant;
+		this.variantLabel = weekFile.variantLabel;
 
+		this.section = (weekFile.section != null) ? weekFile.section : 0;
 		this.fileName = fileName;
 	}
 

@@ -1,141 +1,211 @@
 {
 	"animations": [
 		{
-			"offsets": [
-				3,
-				0
-			],
-			"loop": false,
 			"anim": "idle",
 			"fps": 24,
-			"name": "monster idle",
-			"indices": []
-		},
-		{
-			"offsets": [
-				-20,
-				94
-			],
 			"loop": false,
-			"anim": "singUP",
-			"fps": 24,
-			"name": "monster up note",
-			"indices": []
-		},
-		{
-			"offsets": [
-				-30,
-				20
-			],
-			"loop": false,
-			"anim": "singLEFT",
-			"fps": 24,
-			"name": "Monster left note",
-			"indices": []
-		},
-		{
-			"offsets": [
-				-51,
-				30
-			],
-			"loop": false,
-			"anim": "singRIGHT",
-			"fps": 24,
-			"name": "Monster Right note",
-			"indices": []
-		},
-		{
-			"offsets": [
-				-50,
-				-80
-			],
-			"loop": false,
-			"anim": "singDOWN",
-			"fps": 24,
-			"name": "monster down",
-			"indices": []
-		},
-		{
-			"offsets": [
-				3,
-				0
-			],
-			"indices": [
-				12,
-				13,
-				14
-			],
-			"fps": 24,
-			"anim": "idle-loop",
-			"loop": true,
-			"name": "monster idle"
-		},
-		{
-			"offsets": [
-				-30,
-				20
-			],
-			"indices": [
-				17,
-				18,
-				19
-			],
-			"fps": 24,
-			"anim": "singLEFT-loop",
-			"loop": true,
-			"name": "Monster left note"
-		},
-		{
 			"offsets": [
 				0,
 				0
 			],
+			"name": "! Monster ALL ANIMS",
 			"indices": [
-				21,
-				22,
-				23
-			],
-			"fps": 24,
-			"anim": "singUP-loop",
-			"loop": true,
-			"name": "monster up note"
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
+				11,
+				12,
+				13,
+				14,
+				15
+			]
 		},
 		{
+			"anim": "idle-hold",
+			"fps": 24,
+			"loop": true,
 			"offsets": [
-				-51,
-				30
+				0,
+				0
 			],
+			"name": "! Monster ALL ANIMS",
 			"indices": [
 				12,
 				13,
-				14
-			],
-			"fps": 24,
-			"anim": "singRIGHT-loop",
-			"loop": true,
-			"name": "Monster Right note"
+				14,
+				15
+			]
 		},
 		{
+			"anim": "singLEFT",
+			"fps": 24,
+			"loop": false,
 			"offsets": [
-				-50,
-				-80
+				0,
+				0
 			],
+			"name": "! Monster ALL ANIMS",
 			"indices": [
+				26,
 				27,
 				28,
-				29
-			],
+				29,
+				30,
+				31,
+				32,
+				33,
+				34,
+				35
+			]
+		},
+		{
+			"anim": "singLEFT-hold",
 			"fps": 24,
-			"anim": "singDOWN-loop",
 			"loop": true,
-			"name": "monster down"
+			"offsets": [
+				0,
+				0
+			],
+			"name": "! Monster ALL ANIMS",
+			"indices": [
+				32,
+				33,
+				34,
+				35
+			]
+		},
+		{
+			"anim": "singDOWN",
+			"fps": 24,
+			"loop": false,
+			"offsets": [
+				0,
+				0
+			],
+			"name": "! Monster ALL ANIMS",
+			"indices": [
+				48,
+				49,
+				50,
+				51,
+				52,
+				53,
+				54,
+				55,
+				56,
+				57,
+				58,
+				59
+			]
+		},
+		{
+			"anim": "singDOWN-hold",
+			"fps": 24,
+			"loop": true,
+			"offsets": [
+				0,
+				0
+			],
+			"name": "! Monster ALL ANIMS",
+			"indices": [
+				56,
+				57,
+				58,
+				59
+			]
+		},
+		{
+			"anim": "singUP",
+			"fps": 24,
+			"loop": false,
+			"offsets": [
+				0,
+				0
+			],
+			"name": "! Monster ALL ANIMS",
+			"indices": [
+				36,
+				37,
+				38,
+				39,
+				40,
+				41,
+				42,
+				43,
+				44,
+				45,
+				46,
+				47
+			]
+		},
+		{
+			"anim": "singUP-hold",
+			"fps": 24,
+			"loop": true,
+			"offsets": [
+				0,
+				0
+			],
+			"name": "! Monster ALL ANIMS",
+			"indices": [
+				44,
+				45,
+				46,
+				47
+			]
+		},
+		{
+			"anim": "singRIGHT",
+			"fps": 24,
+			"loop": false,
+			"offsets": [
+				0,
+				0
+			],
+			"name": "! Monster ALL ANIMS",
+			"indices": [
+				16,
+				17,
+				18,
+				19,
+				20,
+				21,
+				22,
+				23,
+				24,
+				25
+			]
+		},
+		{
+			"anim": "singRIGHT-hold",
+			"fps": 24,
+			"loop": true,
+			"offsets": [
+				0,
+				0
+			],
+			"name": "! Monster ALL ANIMS",
+			"indices": [
+				22,
+				23,
+				24,
+				25
+			]
 		}
 	],
 	"no_antialiasing": false,
-	"image": "characters/Monster_Assets",
+	"image": "characters/monster",
 	"position": [
-		0,
-		100
+		-412,
+		-104
 	],
 	"healthicon": "monster",
 	"flip_x": false,

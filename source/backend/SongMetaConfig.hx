@@ -1,8 +1,12 @@
 package backend;
 
 import haxe.Json;
+#if sys
 import sys.io.File;
+#end
+#if sys
 import sys.FileSystem;
+#end
 #if MODS_ALLOWED
 import backend.Mods;
 #end
@@ -63,6 +67,7 @@ class SongMetaConfig
 
 	public static function tryLoadModConfig(modName:String):Void
 	{
+		#if sys
 		if (loadedMods.contains(modName)) return;
 
 		var path:String = 'mods/$modName/songMeta.json';
@@ -70,8 +75,10 @@ class SongMetaConfig
 
 		loadedMods.push(modName);
 		loadSongMeta(modName, path);
+		#end
 	}
 
+	#if sys
 	private static function loadSongMeta(modName:String, path:String):Void
 	{
 		try
@@ -93,6 +100,7 @@ class SongMetaConfig
 			trace('Error loading song meta from $modName: $e');
 		}
 	}
+	#end
 
 	/** 把一条 {musican, charters} 记进三张表。mod 级文件和谱面同目录文件共用这段。 */
 	private static function applySongEntry(baseKey:String, entry:Dynamic):Void
@@ -153,21 +161,24 @@ class SongMetaConfig
 		loadedSongFiles.push(lookupKey);
 
 		var path:String = null;
+		#if sys
 		if (modFolder != null && modFolder.length > 0 && modFolder != "base")
 		{
 			var modPath:String = 'mods/$modFolder/data/$songPath/songMeta.json';
 			if (FileSystem.exists(modPath)) path = modPath;
 		}
+		#end
 		if (path == null)
 		{
+			// 内嵌资源（assets/shared）与磁盘路径用同一套探测，浏览器目标也能读到
 			var sharedPath:String = Paths.getSharedPath('data/$songPath/songMeta.json');
-			if (FileSystem.exists(sharedPath)) path = sharedPath;
+			if (Paths.assetExists(sharedPath)) path = sharedPath;
 		}
 		if (path == null) return;
 
 		try
 		{
-			var content:String = File.getContent(path);
+			var content:String = Paths.assetText(path);
 			if (content == null || content.length == 0) return;
 
 			var parsed:Dynamic = Json.parse(content);

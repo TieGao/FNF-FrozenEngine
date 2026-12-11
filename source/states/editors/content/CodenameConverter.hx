@@ -1,7 +1,11 @@
 package states.editors.content;
 
+#if sys
 import sys.io.File;
+#end
+#if sys
 import sys.FileSystem;
+#end
 import haxe.io.Path;
 import haxe.Json;
 import EReg;

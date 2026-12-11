@@ -7,7 +7,9 @@ import openfl.events.KeyboardEvent;
 import openfl.events.MouseEvent;
 
 import objects.VideoSprite;
+#if sys
 import states.editors.content.EditorPlayState;
+#end
 
 /**
  * 闲置节能（FPS 减速器）：一段时间没有任何输入就压低帧率省电，任意输入立刻恢复。
@@ -108,7 +110,9 @@ class IdleFPSManager
 	static function isOccupied():Bool
 	{
 		if (PlayState.instance != null && !PlayState.instance.paused) return true;
+		#if sys
 		if (Std.isOfType(FlxG.state, EditorPlayState)) return true;
+		#end
 		if (VideoSprite.playingVideos > 0) return true;
 		return false;
 	}

@@ -1,146 +1,231 @@
 {
 	"animations": [
 		{
-			"offsets": [
-				0,
-				0
-			],
-			"loop": false,
 			"anim": "idle",
 			"fps": 24,
-			"name": "Mom Idle",
-			"indices": []
-		},
-		{
-			"offsets": [
-				250,
-				-23
-			],
 			"loop": false,
-			"anim": "singLEFT",
-			"fps": 24,
-			"name": "Mom Left Pose",
-			"indices": []
-		},
-		{
-			"offsets": [
-				10,
-				-60
-			],
-			"loop": false,
-			"anim": "singRIGHT",
-			"fps": 24,
-			"name": "Mom Pose Left",
-			"indices": []
-		},
-		{
-			"offsets": [
-				20,
-				-160
-			],
-			"loop": false,
-			"anim": "singDOWN",
-			"fps": 24,
-			"name": "MOM DOWN POSE",
-			"indices": []
-		},
-		{
-			"offsets": [
-				14,
-				71
-			],
-			"loop": false,
-			"anim": "singUP",
-			"fps": 24,
-			"name": "Mom Up Pose",
-			"indices": []
-		},
-		{
 			"offsets": [
 				0,
 				0
 			],
+			"name": "__BTA_TEMP_SPRITEMAP_PACKED_SYMBOL",
 			"indices": [
+				46,
+				47,
+				48,
+				49,
+				50,
+				51,
+				52,
+				53,
+				54,
+				55,
+				56,
+				57,
+				58
+			]
+		},
+		{
+			"anim": "idle-hold",
+			"fps": 24,
+			"loop": true,
+			"offsets": [
+				0,
+				0
+			],
+			"name": "__BTA_TEMP_SPRITEMAP_PACKED_SYMBOL",
+			"indices": [
+				56,
+				57,
+				58
+			]
+		},
+		{
+			"anim": "singLEFT",
+			"fps": 24,
+			"loop": false,
+			"offsets": [
+				0,
+				0
+			],
+			"name": "__BTA_TEMP_SPRITEMAP_PACKED_SYMBOL",
+			"indices": [
+				37,
+				38,
+				39,
+				40,
+				41,
+				42,
+				43,
+				44,
+				45
+			]
+		},
+		{
+			"anim": "singLEFT-hold",
+			"fps": 24,
+			"loop": true,
+			"offsets": [
+				0,
+				0
+			],
+			"name": "__BTA_TEMP_SPRITEMAP_PACKED_SYMBOL",
+			"indices": [
+				39,
+				40,
+				41,
+				42,
+				43,
+				44,
+				45
+			]
+		},
+		{
+			"anim": "singDOWN",
+			"fps": 24,
+			"loop": false,
+			"offsets": [
+				0,
+				0
+			],
+			"name": "__BTA_TEMP_SPRITEMAP_PACKED_SYMBOL",
+			"indices": [
+				23,
+				24,
+				25,
+				26,
+				27,
+				28,
+				29,
+				30,
+				31,
+				32,
+				33,
+				34,
+				35,
+				36
+			]
+		},
+		{
+			"anim": "singDOWN-hold",
+			"fps": 24,
+			"loop": true,
+			"offsets": [
+				0,
+				0
+			],
+			"name": "__BTA_TEMP_SPRITEMAP_PACKED_SYMBOL",
+			"indices": [
+				25,
+				26,
+				27,
+				28,
+				29,
+				30,
+				31,
+				32,
+				33,
+				34,
+				35,
+				36
+			]
+		},
+		{
+			"anim": "singUP",
+			"fps": 24,
+			"loop": false,
+			"offsets": [
+				0,
+				0
+			],
+			"name": "__BTA_TEMP_SPRITEMAP_PACKED_SYMBOL",
+			"indices": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9,
 				10,
 				11,
 				12,
 				13
-			],
-			"fps": 24,
-			"anim": "idle-loop",
-			"loop": true,
-			"name": "Mom Idle"
+			]
 		},
 		{
+			"anim": "singUP-hold",
+			"fps": 24,
+			"loop": true,
 			"offsets": [
-				250,
-				-23
+				0,
+				0
 			],
+			"name": "__BTA_TEMP_SPRITEMAP_PACKED_SYMBOL",
 			"indices": [
+				2,
+				3,
+				4,
+				5,
 				6,
 				7,
 				8,
-				9
-			],
-			"fps": 24,
-			"anim": "singLEFT-loop",
-			"loop": true,
-			"name": "Mom Left Pose"
-		},
-		{
-			"offsets": [
-				14,
-				71
-			],
-			"indices": [
-				11,
-				12,
-				13,
-				14
-			],
-			"fps": 24,
-			"anim": "singUP-loop",
-			"loop": true,
-			"name": "Mom Up Pose"
-		},
-		{
-			"offsets": [
+				9,
 				10,
-				-60
-			],
-			"indices": [
-				6,
-				7,
-				8,
-				9
-			],
-			"fps": 24,
-			"anim": "singRIGHT-loop",
-			"loop": true,
-			"name": "Mom Pose Left"
-		},
-		{
-			"offsets": [
-				20,
-				-160
-			],
-			"indices": [
 				11,
 				12,
-				13,
-				14
-			],
+				13
+			]
+		},
+		{
+			"anim": "singRIGHT",
 			"fps": 24,
-			"anim": "singDOWN-loop",
+			"loop": false,
+			"offsets": [
+				0,
+				0
+			],
+			"name": "__BTA_TEMP_SPRITEMAP_PACKED_SYMBOL",
+			"indices": [
+				14,
+				15,
+				16,
+				17,
+				18,
+				19,
+				20,
+				21,
+				22
+			]
+		},
+		{
+			"anim": "singRIGHT-hold",
+			"fps": 24,
 			"loop": true,
-			"name": "MOM DOWN POSE"
+			"offsets": [
+				0,
+				0
+			],
+			"name": "__BTA_TEMP_SPRITEMAP_PACKED_SYMBOL",
+			"indices": [
+				16,
+				17,
+				18,
+				19,
+				20,
+				21,
+				22
+			]
 		}
 	],
 	"no_antialiasing": false,
-	"image": "characters/momCar",
+	"image": "characters/mom-car",
 	"position": [
-		0,
-		0
+		232,
+		405
 	],
 	"healthicon": "mom",
 	"flip_x": false,

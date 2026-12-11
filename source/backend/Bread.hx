@@ -11,6 +11,7 @@ class Bread
 
 	public static function crumb(msg:String):Void
 	{
+		#if sys
 		try
 		{
 			var f:sys.io.FileOutput = sys.io.File.append(path, false);
@@ -18,5 +19,8 @@ class Bread
 			f.close();
 		}
 		catch (e:Dynamic) {}
+		#else
+		trace('[bread] ' + msg); // HTML5 无磁盘文件系统，面包屑退化为 trace
+		#end
 	}
 }

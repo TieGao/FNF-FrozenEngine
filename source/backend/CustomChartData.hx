@@ -1,9 +1,11 @@
 package backend;
 
 import haxe.Json;
+#if sys
 import states.editors.content.CodenameConverter;
 import states.editors.content.OsuConverter;
 import states.editors.content.VSlice;
+#end
 
 #if sys
 import sys.FileSystem;
@@ -81,10 +83,15 @@ class CustomChartData
     /** 该歌该难度是否已确认转换失败（Freeplay 用它跳过重复入队）。 */
     public static function isChartFailed(song:CustomChartSong, difficulty:String):Bool
     {
+        #if !sys
+        // 浏览器目标没有磁盘，谱面永远加载不出来，直接当作"已失败"
+        return true;
+        #else
         if (song == null) return true;
         var chart:CustomChartDifficulty = getDifficulty(song, difficulty);
         if (chart == null) return true;
         return failedCharts.exists(chart.path + '|' + difficulty);
+        #end
     }
 
     /** 清空失败记录（重新扫盘 / 修好谱面后想再试一次时调用）。 */

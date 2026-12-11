@@ -1,8 +1,12 @@
 package backend;
 
 import openfl.utils.Assets;
+#if sys
 import sys.io.File;
+#end
+#if sys
 import sys.FileSystem;
+#end
 import haxe.Json;
 import backend.Song;
 import backend.DiffRating;

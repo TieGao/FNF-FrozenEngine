@@ -1,24 +1,41 @@
 {
 	"animations": [
 		{
-			"loop": false,
-			"offsets": [
-				2,
-				0
-			],
-			"anim": "singUP",
+			"anim": "danceLeft",
 			"fps": 24,
-			"name": "GF Dancing Beat Hair blowing CAR",
-			"indices": []
-		},
-		{
 			"loop": false,
 			"offsets": [
 				0,
 				0
 			],
-			"fps": 24,
+			"name": "GF ALL ANIMS CAR",
+			"indices": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
+				11,
+				12,
+				13,
+				14
+			]
+		},
+		{
 			"anim": "danceRight",
+			"fps": 24,
+			"loop": false,
+			"offsets": [
+				0,
+				0
+			],
+			"name": "GF ALL ANIMS CAR",
 			"indices": [
 				15,
 				16,
@@ -35,43 +52,62 @@
 				27,
 				28,
 				29
-			],
-			"name": "GF Dancing Beat Hair blowing CAR"
+			]
 		},
 		{
+			"anim": "idle-hold",
+			"fps": 24,
+			"loop": true,
+			"offsets": [
+				0,
+				0
+			],
+			"name": "GF ALL ANIMS CAR",
+			"indices": [
+				10,
+				11,
+				12,
+				25,
+				26,
+				27
+			]
+		},
+		{
+			"anim": "duck",
+			"fps": 24,
 			"loop": false,
 			"offsets": [
 				0,
 				0
 			],
-			"fps": 24,
-			"anim": "danceLeft",
+			"name": "GF ALL ANIMS CAR",
 			"indices": [
 				30,
-				0,
-				1,
-				2,
-				3,
-				4,
-				5,
-				6,
-				7,
-				8,
-				9,
-				10,
-				11,
-				12,
-				13,
-				14
-			],
-			"name": "GF Dancing Beat Hair blowing CAR"
+				31,
+				32,
+				33,
+				33,
+				33,
+				33,
+				33,
+				33,
+				33,
+				33,
+				33,
+				33,
+				33,
+				33,
+				33,
+				33,
+				33
+			]
 		}
 	],
 	"no_antialiasing": false,
-	"image": "characters/gfCar",
+	"image": "characters/gf-car",
 	"position": [
-		0,
-		0
+		149,
+		308
 	],
 	"healthicon": "gf",
 	"flip_x": false,

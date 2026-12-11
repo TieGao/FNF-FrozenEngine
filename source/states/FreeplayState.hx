@@ -41,7 +41,9 @@ import openfl.filters.BitmapFilterQuality;
 
 #if sys
 import sys.io.File;
+#if sys
 import sys.FileSystem;
+#end
 #end
 
 class FreeplayState extends MusicBeatState
@@ -1137,6 +1139,9 @@ class FreeplayState extends MusicBeatState
 
     private function loadCustomChart(index:Int):Bool
     {
+        #if !sys
+        return false;
+        #else
         if (index < 0 || index >= songs.length || songs[index].customChart == null || !songs[index].customChart.isValid())
             return false;
 
@@ -1177,6 +1182,7 @@ class FreeplayState extends MusicBeatState
             trace('Failed to load custom chart: $e');
             return false;
         }
+        #end
     }
     #if sys
     /**
@@ -3537,10 +3543,12 @@ class FreeplayState extends MusicBeatState
      */
     public function openChartEditor():Void
     {
+        #if sys
         if (!prepareSongLoad()) return;
 
         LoadingState.loadAndSwitchState(new states.editors.ChartingState(), false);
         finishSongLoad();
+        #end
     }
 
     function selectSong()
@@ -4420,6 +4428,9 @@ class FreeplayState extends MusicBeatState
      */
     public function openModsMenu():Void
     {
+        #if !MODS_ALLOWED
+        return;
+        #else
         if (leavingForModsMenu) return;
         leavingForModsMenu = true;
         inModFolderSelector = false;
@@ -4430,6 +4441,7 @@ class FreeplayState extends MusicBeatState
         pendingReturnFilter = (searchBar != null) ? searchBar.getText() : filterRawQuery;
 
         MusicBeatState.switchState(new ModsMenuState(null, true));
+        #end
     }
 
     /**

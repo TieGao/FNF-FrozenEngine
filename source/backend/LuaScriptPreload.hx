@@ -1,8 +1,12 @@
 package backend;
 
 #if (LUA_ALLOWED && sys)
+#if sys
 import sys.FileSystem;
+#end
+#if sys
 import sys.io.File;
+#end
 import backend.Song; // SwagSong / SwagSection
 import cutscenes.DialogueBoxPsych;
 import flixel.FlxG;
