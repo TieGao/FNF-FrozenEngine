@@ -1536,7 +1536,9 @@ class KEOptionsMenu extends MusicBeatState
 
 	return [
 			KEOption.create("Check Updates", "Check for game updates", "checkForUpdates", "bool"),
-			KEOption.create("Beta Updates", "Change the channel to beta", "betaUpdates", "bool"),
+			KEOption.create("Update Channel", "major: any newer 0.x.0; minor: only the current 0.x; patch: only hotfix and coldfix; preview: major plus pre-release", "updateChannel", "string", ['major', 'minor', 'patch', 'preview']),
+			KEOption.create("Update Click Action", "What clicking the update notification does", "updateClickAction", "string", ['announcement', 'browser']),
+			KEOption.create("Check Now", "Run an update check immediately", "", "action"),
 			KEOption.create("Loading Screen", "Show loading screen", "loadingScreen", "bool"),
 			KEOption.create('Lua Text Antialiasing', "Enable antialiasing on lua texts", "luatextantialiasing", "bool"),
 			KEOption.create("Frequent GC", "Full GC + heap compact on every state transition: returns freed textures to the OS, may cause short hitches", "frequentGC", "bool"),

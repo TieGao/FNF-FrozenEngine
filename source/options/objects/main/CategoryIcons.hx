@@ -78,6 +78,7 @@ class CategoryIcons
 			case 'hud': drawHud(g, s, color, t);
 			case 'menu': drawMenu(g, s, color, t);
 			case 'gpu': drawGpu(g, s, color, t);
+			case 'update': drawUpdate(g, s, color, t);
 			case 'debug': drawDebug(g, s, color, t);
 			default: drawGeneric(g, s, color, t);
 		}
@@ -230,6 +231,24 @@ class CategoryIcons
 		for (i in 0...4)
 			g.drawRect(s * 0.21 + i * s * 0.16, s * 0.72, s * 0.10, s * 0.07);
 		fillEnd(g, color, t);
+	}
+
+	/** Updates：下载箭头（竖杆 + 箭头 + 底部托盘） */
+	static function drawUpdate(g:Graphics, s:Int, color:FlxColor, t:Float):Void
+	{
+		fillBegin(g, color, t);
+		// 竖杆
+		g.drawRect(s * 0.42, s * 0.10, s * 0.16, s * 0.36);
+		// 箭头
+		g.moveTo(s * 0.20, s * 0.42);
+		g.lineTo(s * 0.50, s * 0.72);
+		g.lineTo(s * 0.80, s * 0.42);
+		g.lineTo(s * 0.20, s * 0.42);
+		fillEnd(g, color, t);
+
+		// 托盘
+		g.moveTo(s * 0.14, s * 0.86);
+		g.lineTo(s * 0.86, s * 0.86);
 	}
 
 	/** Advanced：调试（控制台窗口 + 斜放的扳手） */

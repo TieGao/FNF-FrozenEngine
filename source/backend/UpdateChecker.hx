@@ -31,13 +31,38 @@ typedef UpdateCheckResult = {
 	var packs:Array<UpdateAnnouncement>;
 }
 
+/** 版本号拆解结果；`kind` 决定通道过滤，`stage` / `index` 决定同 base 内的排序。 */
+private typedef ParsedVersion = {
+	var base:Array<Int>;
+	var stage:Int;
+	var index:Int;
+	/** `release` / `hotfix` / `coldfix` / `pre` / `other` */
+	var kind:String;
+}
+
 /**
  * 更新检查：引擎版本号 + `update.json` 里的公告正文 + 内容包版本表。
  *
  * 两个文件各管一段，互不依赖：
- *  - `gitVersion.txt`（beta 通道是 `gitBeta.txt`）—— 线上引擎版本号，**唯一**的"有没有新版本"判据；
- *  - `update.json` —— 公告正文与内容包最新版本表，纯增量信息，缺了只是没有正文、没有包检查。
- * 所以清单过期 / 404 / 解析失败时，引擎照样按旧行为提示，不会连"有新版本"都吞掉。
+ *  - `gitVersion.txt`（预览通道是 `gitBeta.txt`）—— 线上引擎版本号，**主**判据；
+ *  - `update.json` —— 公告正文、内容包最新版本表，外加 `engine.versionCode` 这个**可选**的比较值。
+ *
+ * `engine.versionCode` 是给 `gitVersion.txt` 打补丁用的：展示版可以写 `0.6.16h`，比较版写
+ * `0.6.16.1`，两者互补。**只允许往上修**（取较大值），所以清单写歪了最多是少提示一次，
+ * 绝不会把 gitVersion.txt 已经判定的更新压回去。清单 404 / 解析失败时退回单看 gitVersion.txt。
+ *
+ * 版本后缀只认三种（其余一律当未知后缀，排序压到最低）：
+ *  - `hotfix-x` / `h-x`     热修，排在正式版之后
+ *  - `coldfix-x` / `c-x`    冷修，权重高于热修
+ *  - `pre-release-x` / `pre-x` / `rc-x`  预览版，排在正式版之前
+ * 同 base 内的排序：coldfix > hotfix > 正式版 > pre-release > 未知后缀。
+ *
+ * 通道（`ClientPrefs.updateChannel`）只筛**引擎**更新：
+ *  - `major`   跨 0.x.0，收一切正式版 / 热修
+ *  - `minor`   同一 0.x 内，不跨大版本
+ *  - `patch`   只收当前 0.x.x 下的 hotfix / coldfix
+ *  - `preview` 大版本 + pre-release（同时读 beta 通道的版本文件）
+ * 内容包与 Base Pack 的版本各自独立比较，不受通道限制。
  *
  * `notes` 支持两种写法：直接一个字符串（不分语言），或 `{ "zh-CN": "...", "en": "..." }`。
  */
@@ -47,8 +72,21 @@ class UpdateChecker
 
 	static inline var VERSION_URL:String = 'https://raw.githubusercontent.com/TieGao/FNF-FrozenEngine/main/gitVersion.txt';
 	static inline var VERSION_URL_BETA:String = 'https://raw.githubusercontent.com/TieGao/FNF-FrozenEngine/main/gitBeta.txt';
-	static inline var MANIFEST_URL:String = 'https://raw.githubusercontent.com/TieGao/FNF-FrozenEngine/main/update.json';
-	static inline var MANIFEST_URL_BETA:String = 'https://raw.githubusercontent.com/TieGao/FNF-FrozenEngine/main/update-beta.json';
+	public static inline var MANIFEST_URL:String = 'https://raw.githubusercontent.com/TieGao/FNF-FrozenEngine/main/update.json';
+	public static inline var MANIFEST_URL_BETA:String = 'https://raw.githubusercontent.com/TieGao/FNF-FrozenEngine/main/update-beta.json';
+
+	/** 通道名，与 `ClientPrefs.updateChannel` 的取值一一对应。 */
+	public static inline var CHANNEL_MAJOR:String = 'major';
+	public static inline var CHANNEL_MINOR:String = 'minor';
+	public static inline var CHANNEL_PATCH:String = 'patch';
+	public static inline var CHANNEL_PREVIEW:String = 'preview';
+
+	/** 后缀权重：coldfix 高于 hotfix，两者都排在正式版之后。 */
+	static inline var STAGE_COLDFIX:Int = 140;
+	static inline var STAGE_HOTFIX:Int = 120;
+	static inline var STAGE_RELEASE:Int = 100;
+	static inline var STAGE_PRE:Int = 80;
+	static inline var STAGE_OTHER:Int = 10;
 
 	/** 网络卡住时不能把回调永远吊着：到点按"已拿到的部分"收尾。 */
 	static inline var TIMEOUT:Float = 10;
@@ -66,10 +104,12 @@ class UpdateChecker
 	/**
 	 * 发起一次检查。`onResult` 一定会被调一次（成功、失败、超时都算），
 	 * 内容为空时 result 里两项都是空的，调用方自行判断要不要弹提示。
+	 *
+	 * @param force 手动「立即检查」用：忽略 `checkForUpdates` 开关（玩家都主动点了）。
 	 */
-	public static function check(?onResult:UpdateCheckResult->Void):Void
+	public static function check(?onResult:UpdateCheckResult->Void, ?force:Bool = false):Void
 	{
-		if (!ClientPrefs.data.checkForUpdates) return;
+		if (!force && !ClientPrefs.data.checkForUpdates) return;
 		if (pending > 0) return; // 已有请求在跑，别叠
 
 		callback = onResult;
@@ -78,23 +118,23 @@ class UpdateChecker
 		onlineVersion = null;
 		manifest = null;
 
-		var beta:Bool = ClientPrefs.data.betaUpdates;
+		var preview:Bool = ClientPrefs.data.updateChannel == CHANNEL_PREVIEW;
 
-		loadText(beta ? VERSION_URL_BETA : VERSION_URL, function(text) {
+		loadText(preview ? VERSION_URL_BETA : VERSION_URL, function(text) {
 			onlineVersion = firstVersionLine(text);
 			step();
 		}, step);
 
-		loadText(beta ? MANIFEST_URL_BETA : MANIFEST_URL, function(text) {
+		loadText(preview ? MANIFEST_URL_BETA : MANIFEST_URL, function(text) {
 			manifest = parseManifest(text);
 			step();
 		}, function() {
-			if (!beta)
+			if (!preview)
 			{
 				step();
 				return;
 			}
-			// beta 清单是可选的：没有就退回稳定清单，别因为通道不同把内容包公告一起丢掉
+			// 预览清单是可选的：没有就退回稳定清单，别因为通道不同把内容包公告一起丢掉
 			loadText(MANIFEST_URL, function(text) {
 				manifest = parseManifest(text);
 				step();
@@ -156,20 +196,41 @@ class UpdateChecker
 	static function build(result:UpdateCheckResult):Void
 	{
 		var local:String = states.MainMenuState.frozenEngineVersion.trim();
+		var engineNode:Dynamic = manifest != null ? Reflect.field(manifest, 'engine') : null;
 
-		if (onlineVersion != null && isNewerVersion(onlineVersion, local))
+		// 比较用版本：默认就是 gitVersion.txt；`engine.versionCode` 双向互补 ——
+		// gitVersion 拉不到时拿它兜底，能拉到且比它新时以 gitVersion 为准。
+		// 所以展示版写 `0.6.16h`、比较版写 `0.6.16.1` 能对齐，而清单写错也吞不掉更新。
+		var compareVersion:String = onlineVersion;
+		var displayVersion:String = onlineVersion;
+		if (engineNode != null)
 		{
-			var engineNode:Dynamic = manifest != null ? Reflect.field(manifest, 'engine') : null;
-			var key:String = 'engine:$onlineVersion';
+			var code:String = ContentPacks.manifestString(engineNode, 'versionCode');
+			if (code != null)
+			{
+				if (compareVersion == null)
+				{
+					compareVersion = code;
+					displayVersion = code;
+				}
+				else if (compareReleaseVersions(code, compareVersion) > 0)
+					compareVersion = code;
+			}
+		}
+
+		if (compareVersion != null && isNewerVersion(compareVersion, local)
+			&& channelAccepts(local, compareVersion, ClientPrefs.data.updateChannel))
+		{
+			var key:String = 'engine:$displayVersion';
 			if (!isSkipped(key))
 			{
 				var url:String = engineNode == null ? null : ContentPacks.manifestString(engineNode, 'url');
 				if (url == null) url = RELEASES_URL;
 				result.engine = {
 					key: key,
-					version: onlineVersion,
+					version: displayVersion,
 					title: Language.getPhrase('announcement.engine_title', 'Engine Update'),
-					subtitle: 'Frozen Engine v$local → v$onlineVersion',
+					subtitle: 'Frozen Engine v$local → v$displayVersion',
 					body: engineNode == null ? '' : resolveNotes(Reflect.field(engineNode, 'notes')),
 					url: url
 				};
@@ -188,17 +249,18 @@ class UpdateChecker
 			var path:String = ContentPacks.manifestString(pack, 'path');
 			if (path == null) continue;
 
-			// 没装 / 没声明版本 → 没得比；被玩家关掉的包也别再烦他
+			// 没装 / 没声明版本 → 没得比；被玩家关掉的包也别再烦他（base_game 不可关）
 			var info = ContentPacks.getInfo(path);
 			if (info == null || info.version == null) continue;
 			if (ContentPacks.isDisabled(path)) continue;
 
 			var remote:String = ContentPacks.manifestString(pack, 'version');
-			if (remote == null) continue;
-			if (compareReleaseVersions(remote, info.version) <= 0) continue;
+			var needEngine:String = info.minEngineVersion;
+			var engineOk:Bool = needEngine == null || ContentPacks.compareVersions(needEngine, local) <= 0;
 
-			var key:String = 'pack:$path:$remote';
-			if (isSkipped(key)) continue;
+			var hasUpdate:Bool = remote != null && compareReleaseVersions(remote, info.version) > 0;
+			// 既没新版本、引擎又满足 → 这条包没什么可说的
+			if (!hasUpdate && engineOk) continue;
 
 			var display:String = ContentPacks.manifestString(pack, 'name');
 			if (display == null) display = info.displayName != null ? info.displayName : info.name;
@@ -206,12 +268,37 @@ class UpdateChecker
 			var url:String = ContentPacks.manifestString(pack, 'url');
 			if (url == null) url = RELEASES_URL;
 
+			var body:String = resolveNotes(Reflect.field(pack, 'notes'));
+			if (!engineOk)
+			{
+				var warn:String = Language.getPhrase('announcement.need_engine',
+					'This pack requires engine v{1} (current v{2}). Update the engine first.', [needEngine, local]);
+				body = body.length > 0 ? body + '\n\n' + warn : warn;
+			}
+
+			var key:String;
+			var subtitle:String;
+			if (hasUpdate)
+			{
+				// 同版本但引擎要求变了，要能重新提示一次，所以把 needEngine 也编进 key
+				key = 'pack:$path:$remote' + (engineOk ? '' : ':need:$needEngine');
+				subtitle = Language.getPhrase('announcement.pack_subtitle', 'Content pack v{1} → v{2}', [info.version, remote]);
+			}
+			else
+			{
+				key = 'pack:$path:need:$needEngine';
+				subtitle = Language.getPhrase('announcement.need_engine_short',
+					'Requires engine v{1} (current v{2})', [needEngine, local]);
+			}
+
+			if (isSkipped(key)) continue;
+
 			result.packs.push({
 				key: key,
-				version: remote,
+				version: hasUpdate ? remote : info.version,
 				title: display,
-				subtitle: Language.getPhrase('announcement.pack_subtitle', 'Content pack v{1} → v{2}', [info.version, remote]),
-				body: resolveNotes(Reflect.field(pack, 'notes')),
+				subtitle: subtitle,
+				body: body,
 				url: url
 			});
 		}
@@ -258,30 +345,71 @@ class UpdateChecker
 		return list != null && list.indexOf(key) >= 0;
 	}
 
-	/** 只有线上返回合法版本号且严格新于本地时才提示。 */
+	/** 只有线上返回可解析的版本号且严格新于本地时才提示。 */
 	static function isNewerVersion(online:String, local:String):Bool
 	{
 		if (online == null || local == null) return false;
-		if (!~/^[vV]?\d+\.\d+(\.\d+)*[0-9A-Za-z._+-]*$/.match(online)) return false;
+
+		// 不再用白名单正则卡格式：`parseReleaseVersion` 本身只吃前导数字段、其余都当后缀，
+		// 所以 `0.6.16 hotfix`、`v0.6.16`、`0.6.16-h-2` 都能落地。只要求 base 至少两段
+		// （0.6 / 1.2），把 `hotfix`、`2026` 这类脏值挡在外面 —— 宁可少提示，不要乱提示。
+		if (parseReleaseVersion(online).base.length < 2)
+		{
+			trace('UpdateChecker: 线上版本号无法解析，已忽略: "$online"');
+			return false;
+		}
 		return compareReleaseVersions(online, local) > 0;
 	}
 
 	/**
-	 * 更新检查专用的版本比较：数字段之外把 `-RCn` 也算进去。
+	 * 通道是否接受这条线上版本。只作用于引擎更新；调用前需已确认 online 新于 local。
 	 *
-	 * 同一 base（0.6.14）内的排序：正式版 > RCn（n 大者新）> beta > alpha > 其它后缀。
-	 * 阶段之间先比 stage 权重，再比序号，所以 `RC10` 比 `RC9` 新，而不是字符串比较。
+	 * 递进包含：patch ⊂ minor ⊂ major；hotfix / coldfix 任何通道都收，
+	 * pre-release 只有 preview 通道收（其余通道当作更旧的版本处理）。
+	 */
+	public static function channelAccepts(local:String, online:String, channel:String):Bool
+	{
+		if (channel == null || channel == CHANNEL_PREVIEW) return true;
+
+		var up:ParsedVersion = parseReleaseVersion(online);
+		if (up.kind == 'pre') return false;
+
+		var lo:ParsedVersion = parseReleaseVersion(local);
+		if (channel == CHANNEL_PATCH) return sameBasePrefix(lo.base, up.base, 3);
+		if (channel == CHANNEL_MINOR) return sameBasePrefix(lo.base, up.base, 2);
+		return true; // major：跨 0.x.0
+	}
+
+	/** 前 count 段数字是否完全一致；短的一边缺位按 0 补。 */
+	static function sameBasePrefix(a:Array<Int>, b:Array<Int>, count:Int):Bool
+	{
+		for (i in 0...count)
+		{
+			var na:Int = i < a.length ? a[i] : 0;
+			var nb:Int = i < b.length ? b[i] : 0;
+			if (na != nb) return false;
+		}
+		return true;
+	}
+
+	/**
+	 * 更新检查专用的版本比较：数字段之外把 `-hotfix-1` / `-coldfix-1` / `-pre-release-1` 也算进去。
+	 *
+	 * 同一 base（0.6.15）内的排序：coldfix > hotfix > 正式版 > pre-release > 其它后缀。
+	 * 阶段之间先比 stage 权重，再比序号，所以 `hotfix-10` 比 `hotfix-9` 新，而不是字符串比较。
+	 * hotfix 压过正式版是刻意的：热修是正式版之后才发的补丁，已经装了 `0.6.16` 的用户必须能被
+	 * `0.6.16-hotfix-1` 提示到，否则热修只能靠抬数字段（`0.6.16.1`）才发得出去。
 	 *
 	 * ⚠️ 刻意**不改** `ContentPacks.compareVersions` —— 那套是给 `pack.json` 的
 	 * `minEngineVersion` 用的，口径必须保持"只看数字段"，否则包里写 `0.6.14` 会把
-	 * 引擎 `0.6.14-RC3` 判成不满足。两条口径分开走。
+	 * 引擎 `0.6.14-rc-3` 判成不满足。两条口径分开走。
 	 */
 	public static function compareReleaseVersions(a:String, b:String):Int
 	{
 		if (a == null || b == null) return 0;
 
-		var pa = parseReleaseVersion(a);
-		var pb = parseReleaseVersion(b);
+		var pa:ParsedVersion = parseReleaseVersion(a);
+		var pb:ParsedVersion = parseReleaseVersion(b);
 
 		var len:Int = Std.int(Math.max(pa.base.length, pb.base.length));
 		for (i in 0...len)
@@ -297,11 +425,13 @@ class UpdateChecker
 	}
 
 	/**
-	 * `0.6.14-RC3` → `{base: [0,6,14], stage: 80, index: 3}`；
-	 * `0.6.14` → `{base: [0,6,14], stage: 100, index: 0}`（无后缀 = 正式版，最高）。
-	 * 认不出的后缀一律压到 stage 10，行为跟以前的"只看数字段"最接近。
+	 * `0.6.15` → `{base: [0,6,15], stage: 100, index: 0, kind: 'release'}`；
+	 * `0.6.15-hotfix-2` / `0.6.15-h-2` / `0.6.15h2` → hotfix；
+	 * `0.6.15-coldfix-1` / `c-1` → coldfix（权重高于 hotfix）；
+	 * `0.6.15-pre-release-1` / `pre-1` / `rc-1` → pre-release（排在正式版之前）。
+	 * 认不出的后缀（`beta`、`alpha`、`P` 之类）压到最低权重。
 	 */
-	static function parseReleaseVersion(version:String):{base:Array<Int>, stage:Int, index:Int}
+	static function parseReleaseVersion(version:String):ParsedVersion
 	{
 		var str:String = version.trim();
 		if (str.startsWith('v') || str.startsWith('V')) str = str.substr(1);
@@ -329,36 +459,47 @@ class UpdateChecker
 		while (suffix.length > 0 && '-._ '.indexOf(suffix.charAt(0)) >= 0)
 			suffix = suffix.substr(1).trim();
 
-		if (suffix.length < 1) return {base: base, stage: 100, index: 0}; // 正式版
+		if (suffix.length < 1) return {base: base, stage: STAGE_RELEASE, index: 0, kind: 'release'};
 
-		// 拆成「字母前缀 + 数字序号」：RC3 / beta2 / P
+		// 拆成「字母前缀 + 数字序号」：hotfix-2 / h_2 / coldfix.1 / pre-release-3
+		// 前缀只收字母，序号前的分隔符（- _ . 空格）与中间单词（release）一律跳过，
+		// 所以 `pre-release-3` 拿到 kind = 'pre'、index = 3。
 		var kind:String = '';
 		var j:Int = 0;
 		while (j < suffix.length)
 		{
 			var ch:String = suffix.charAt(j);
-			if (ch >= '0' && ch <= '9') break;
+			var isLetter:Bool = (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z');
+			if (!isLetter) break;
 			kind += ch;
+			j++;
+		}
+		while (j < suffix.length)
+		{
+			var ch:String = suffix.charAt(j);
+			if (ch >= '0' && ch <= '9') break;
 			j++;
 		}
 
 		var num:Null<Int> = Std.parseInt(suffix.substr(j).trim());
 		var index:Int = num == null ? 0 : num;
 
-		var stage:Int = 10; // 认不出的后缀（0.6.12P 这类）
+		var stage:Int = STAGE_OTHER;
+		var name:String = 'other';
 		switch (kind.toUpperCase())
 		{
-			case 'RC', 'R':
-				stage = 80;
-			case 'BETA', 'B':
-				stage = 60;
-			case 'ALPHA', 'A':
-				stage = 40;
-			case 'PRE', 'PREVIEW':
-				stage = 20;
+			case 'C', 'CF', 'COLDFIX':
+				stage = STAGE_COLDFIX;
+				name = 'coldfix';
+			case 'H', 'HF', 'HOTFIX':
+				stage = STAGE_HOTFIX;
+				name = 'hotfix';
+			case 'PRE', 'PRERELEASE', 'RC', 'R':
+				stage = STAGE_PRE;
+				name = 'pre';
 		}
 
-		return {base: base, stage: stage, index: index};
+		return {base: base, stage: stage, index: index, kind: name};
 	}
 
 	// ============================================================

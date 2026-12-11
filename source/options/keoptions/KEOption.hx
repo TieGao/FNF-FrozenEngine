@@ -340,6 +340,9 @@ class KEOption implements options.objects.backend.IStringValueSource
 				case "Crash Test":
 					backend.BlueScreenCrashHandler.simulateNullCrash();
 					return false;
+				case "Check Now":
+					backend.UpdateChecker.check(function(result) backend.UpdateNotifier.present(result, true), true);
+					return false;
 			}
 			return true;
 		}

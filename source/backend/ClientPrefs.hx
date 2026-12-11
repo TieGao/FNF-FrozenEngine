@@ -141,6 +141,16 @@ import states.TitleState;
 	public var pauseMusic:String = 'Tea Time';
 	public var checkForUpdates:Bool = true;
 	/**
+	 * 更新通道，决定能收到哪一档更新：
+	 *  - `major`   跨 0.x.0（大版本），收一切正式版 / 热修
+	 *  - `minor`   只在同一 0.x 内（小版本），不跨大版本
+	 *  - `patch`   只收当前 0.x.x 下的 hotfix / coldfix
+	 *  - `preview` 大版本 + 预览版（pre-release）
+	 */
+	public var updateChannel:String = 'major';
+	/** 点更新提示条时的行为：`announcement` = 先看公告面板，`browser` = 直接开下载页。 */
+	public var updateClickAction:String = 'announcement';
+	/**
 	 * 已经点过「跳过」的更新公告 key（`engine:<版本>` / `pack:<包路径>:<版本>`）。
 	 * 同一条公告只烦玩家一次；换版本 key 变了，自然会重新提示。
 	 */
@@ -445,7 +455,6 @@ import states.TitleState;
 	public var luatextantialiasing = true;
 	public var keLike:Bool = false;
 	public var clipoffset:Float = 0;
-	public var betaUpdates:Bool = false;
 	public var optionPreview:Bool = true;
 
 	/**
@@ -997,6 +1006,23 @@ class ClientPrefs {
 			data.optionstype = normalizeOptionType(data.optionstype);
 		}
 
+		// 更新通道取代了旧的 betaUpdates 开关：老存档里开着 beta 的用户直接落到 preview，
+		// 其余走默认 major（与旧的"有新版就提示"行为一致）。手改 json 写错值会让检查
+		// 永远筛不出更新，这里一并收口。
+		if (!Reflect.hasField(FlxG.save.data, 'updateChannel'))
+		{
+			var oldBeta:Dynamic = Reflect.field(FlxG.save.data, 'betaUpdates');
+			if (oldBeta != null && Std.isOfType(oldBeta, Bool) && (cast oldBeta:Bool))
+				data.updateChannel = 'preview';
+		}
+		var channel:String = data.updateChannel;
+		if (channel != 'major' && channel != 'minor' && channel != 'patch' && channel != 'preview')
+			data.updateChannel = 'major';
+
+		var clickAction:String = data.updateClickAction;
+		if (clickAction != 'announcement' && clickAction != 'browser')
+			data.updateClickAction = 'announcement';
+		
 		if(Main.fpsVar != null)
 			Main.fpsVar.visible = data.showFPS;
 

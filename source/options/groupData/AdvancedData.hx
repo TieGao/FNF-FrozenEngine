@@ -11,7 +11,6 @@ class AdvancedData
         var cat = new OptionCategory('Advanced', 'Advanced', 'specIcon');
 
         var sub = cat.section('Advanced', 'Advanced Settings');
-        sub.add(new Option('Check Updates', 'Check for game updates', 'checkForUpdates', BOOL));
 
         var maxSplashes = new Option('Max Note Splashes', 'Max note splashes shown per lane (0 or 100 = unlimited)', 'maxNoteSplashes', INT);
         maxSplashes.minValue = 0; maxSplashes.maxValue = 100; maxSplashes.decimals = 0;
@@ -21,7 +20,6 @@ class AdvancedData
         maxPopups.minValue = 0; maxPopups.maxValue = 100; maxPopups.decimals = 0;
         sub.add(maxPopups);
 
-        sub.add(new Option('Beta Updates', 'Change the channel to beta', 'betaUpdates', BOOL));
         sub.add(new Option('Loading Screen', 'Show loading screen', 'loadingScreen', BOOL));
         sub.add(new Option('Lua Text Antialiasing', 'Enable antialiasing on lua texts', 'luatextantialiasing', BOOL));
         sub.add(new Option('Disable GC While Playing', 'Disable hxcpp garbage collection during gameplay', 'disablePlayStateGC', BOOL));

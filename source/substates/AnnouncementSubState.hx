@@ -5,14 +5,16 @@ import backend.UIControlTheme;
 import backend.UpdateChecker;
 import backend.UpdateChecker.UpdateAnnouncement;
 
+import options.objects.OptionInput;
+
 import flixel.FlxState;
 
 /**
  * 更新公告面板。
  *
  * 更新提示（右上角 toast）不再直接跳浏览器，而是先弹这一层：正文是可以滚的通知内容，
- * 底部两个选项 —— 「前往下载」开链接、「跳过」只看不下载。两者都会把当前这条记成
- * "已看过"（`UpdateChecker.markSkipped`），所以同一版本只烦一次。
+ * 底部三个选项 —— 「前往下载」开链接、「跳过」永久不再提示（`UpdateChecker.markSkipped`）、
+ * 「下次提醒我」只关本次（下次启动照常提示）。
  *
  * 多个条目（引擎 + 若干内容包）排队逐条显示，右上角 `1 / N` 指示进度。
  *
@@ -85,6 +87,7 @@ class AnnouncementSubState extends MusicBeatSubstate
 	static inline var BAR_H:Float = 100; // thumb 基准高，实际靠 scale.y 拉
 
 	var skipBtn:AnnounceButton;
+	var laterBtn:AnnounceButton;
 	var goBtn:AnnounceButton;
 
 	var closing:Bool = false;
@@ -100,6 +103,10 @@ class AnnouncementSubState extends MusicBeatSubstate
 		super.create();
 
 		instance = this;
+
+		// 本面板按屏幕坐标排版，明确声明用默认相机，压掉底下界面可能绑定的相机
+		// （否则 OptionInput 会拿那台相机的 x / zoom 来算，命中区又偏了）。
+		OptionInput.bind(this, null);
 
 		// 父级挂起：FlxState.tryUpdate 只看父级自己的 persistentUpdate，
 		// 光开子状态是拦不住 MainMenu 继续吃上下键的。
@@ -166,12 +173,31 @@ class AnnouncementSubState extends MusicBeatSubstate
 
 		var goW:Float = 176;
 		var skipW:Float = 132;
+		var laterW:Float = 168;
+		var gap:Float = 16;
 		var btnY:Float = panelY + panelH - 20 - BTN_H;
 
+		// 窄窗口下三个按钮会顶出面板：按可用宽度等比压一下
+		var avail:Float = panelW - PAD * 2;
+		var totalW:Float = goW + skipW + laterW + gap * 2;
+		if (totalW > avail)
+		{
+			var k:Float = (avail - gap * 2) / (goW + skipW + laterW);
+			goW *= k;
+			skipW *= k;
+			laterW *= k;
+		}
+
+		// 从右往左：前往下载 → 跳过（永久）→ 下次提醒（只关本次）
 		skipBtn = new AnnounceButton(skipW, BTN_H, Language.getPhrase('announcement.skip', 'Skip'),
 			UITheme.control, UITheme.controlHover, UITheme.controlPress, UITheme.textPrimary);
-		skipBtn.setPos(panelX + panelW - PAD - goW - 16 - skipW, btnY);
+		skipBtn.setPos(panelX + panelW - PAD - goW - gap - skipW, btnY);
 		skipBtn.addTo(this);
+
+		laterBtn = new AnnounceButton(laterW, BTN_H, Language.getPhrase('announcement.later', 'Remind Me Later'),
+			UITheme.control, UITheme.controlHover, UITheme.controlPress, UITheme.textPrimary);
+		laterBtn.setPos(panelX + panelW - PAD - goW - gap - skipW - gap - laterW, btnY);
+		laterBtn.addTo(this);
 
 		goBtn = new AnnounceButton(goW, BTN_H, Language.getPhrase('announcement.download', 'Download'),
 			UITheme.accent, UITheme.accentHover, UITheme.accentPress, UITheme.textOnAccent);
@@ -183,6 +209,9 @@ class AnnouncementSubState extends MusicBeatSubstate
 		scroller = new MouseMove(this, 'scrollPos', [0, maxScroll],
 			[[bodyX, bodyX + bodyW], [bodyTop, bodyTop + bodyH]], layoutLines);
 		scroller.useLerp = true;
+		// 面板按屏幕坐标排版、元素 scrollFactor 全为 0，而 FlxG.mouse.x/y 是世界坐标
+		// （要叠上宿主相机的 scroll）。不切到 view space，命中区会整体偏半个屏幕。
+		scroller.useViewSpace = true;
 		scroller.lerpSmooth = 14;
 		scroller.mouseWheelSensitivity = -280;
 		scroller.dragSensitivity = 1.2;
@@ -330,18 +359,26 @@ class AnnouncementSubState extends MusicBeatSubstate
 
 		if (closing) return;
 
-		var mx:Float = FlxG.mouse.x;
-		var my:Float = FlxG.mouse.y;
+		// 面板元素都是屏幕坐标（scrollFactor 0），鼠标也必须用同一套空间：
+		// FlxG.mouse.x/y 是世界坐标，主菜单相机 follow 在 (0,0) 时会被 scroll 推偏。
+		var mx:Float = OptionInput.mouseX();
+		var my:Float = OptionInput.mouseY();
 		var jp:Bool = FlxG.mouse.justPressed;
 		var pr:Bool = FlxG.mouse.pressed;
 		var jr:Bool = FlxG.mouse.justReleased;
 
 		var skipClicked:Bool = skipBtn.update(mx, my, jp, pr, jr);
+		var laterClicked:Bool = laterBtn.update(mx, my, jp, pr, jr);
 		var goClicked:Bool = goBtn.update(mx, my, jp, pr, jr);
 
 		if (skipClicked)
 		{
 			onSkip();
+			return;
+		}
+		if (laterClicked)
+		{
+			onLater();
 			return;
 		}
 		if (goClicked)
@@ -352,7 +389,8 @@ class AnnouncementSubState extends MusicBeatSubstate
 
 		if (controls.BACK)
 		{
-			onSkip();
+			// BACK 只当「下次提醒」，别让一次误触把这条公告永久吞掉
+			onLater();
 			return;
 		}
 
@@ -370,9 +408,17 @@ class AnnouncementSubState extends MusicBeatSubstate
 		advance();
 	}
 
+	/** 只关本次，不写 skipped —— 下次启动还会再提示。 */
+	function onLater():Void
+	{
+		if (closing) return;
+		closePanel();
+	}
+
 	function onDownload():Void
 	{
 		if (closing) return;
+
 		var url:String = entries[index].url;
 		remember();
 		if (url != null && url.length > 0) CoolUtil.browserLoad(url);
@@ -417,6 +463,8 @@ class AnnouncementSubState extends MusicBeatSubstate
 
 	override function destroy():Void
 	{
+		OptionInput.unbind(this);
+
 		if (host != null)
 		{
 			host.persistentUpdate = prevPersistentUpdate;

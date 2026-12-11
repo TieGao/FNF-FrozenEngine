@@ -261,9 +261,16 @@ class OptionsState extends MusicBeatState
                 'gpu'
             ),
             new CategoryData(
+                'Updates',
+                ['Updates', 'Updates'],
+                ['Channel', 'Check', 'Click'],
+                '',
+                'update'
+            ),
+            new CategoryData(
                 'Advanced',
                 ['Engine', 'Advanced'],
-                ['Updates', 'Discord RPC', 'Reset'],
+                ['Diagnostics', 'Discord RPC', 'Reset'],
                 '',
                 'debug'
             ),
@@ -544,6 +551,7 @@ class OptionsState extends MusicBeatState
             case 'GameUI':     GameUIData.build();
             case 'OuterUI':    OuterUIData.build();
             case 'Graphics':   GraphicsData.build();
+            case 'Updates':    UpdatesData.build();
             case 'Advanced':   AdvancedData.build();
             default:           null;
         }

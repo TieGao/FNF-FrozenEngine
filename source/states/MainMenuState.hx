@@ -11,9 +11,8 @@ import options.OptionsState;
 import options.keoptions.KEOptionsMenu;
 import backend.Highscore;
 import backend.UpdateChecker;
-import backend.UpdateChecker.UpdateAnnouncement;
-import objects.MessageBox;
-import substates.AnnouncementSubState;
+import backend.UpdateChecker.UpdateCheckResult;
+import backend.UpdateNotifier;
 
 enum MainMenuColumn {
 	LEFT;
@@ -184,47 +183,10 @@ class MainMenuState extends MusicBeatState
 	}
 
 	#if CHECK_FOR_UPDATES
-	/**
-	 * 检查结果统一走这条：引擎更新与内容包更新合并成一条 toast，
-	 * 点开是先看公告（substates.AnnouncementSubState），公告底部才是「前往下载 / 跳过」。
-	 */
+	/** 检查结果统一交给 UpdateNotifier：合并成一条 toast，点开看公告或直接跳下载页。 */
 	function onUpdatesChecked(result:UpdateCheckResult):Void
 	{
-		if (result == null) return;
-
-		var entries:Array<UpdateAnnouncement> = [];
-		if (result.engine != null) entries.push(result.engine);
-		for (pack in result.packs) entries.push(pack);
-		if (entries.length < 1) return;
-
-		var hasEngine:Bool = result.engine != null;
-		var packCount:Int = result.packs.length;
-
-		var title:String;
-		var body:String;
-		if (hasEngine && packCount > 0)
-		{
-			title = Language.getPhrase('update.available.title', 'Update Available');
-			body = Language.getPhrase('update.toast.both',
-				'Found v{1}, plus {2} content pack update(s). Click to read the notes.',
-				[result.engine.version, Std.string(packCount)]);
-		}
-		else if (hasEngine)
-		{
-			title = Language.getPhrase('update.available.title', 'Update Available');
-			body = Language.getPhrase('update.toast.engine',
-				'Found v{1}. Click to read the notes.',
-				[result.engine.version]);
-		}
-		else
-		{
-			title = Language.getPhrase('update.toast.pack_title', 'Content Pack Updates');
-			body = Language.getPhrase('update.toast.pack',
-				'{1} content pack(s) have a new version. Click to read the notes.',
-				[Std.string(packCount)]);
-		}
-
-		MessageBox.show(title, body, ACTION, function() AnnouncementSubState.show(entries), 12.0);
+		UpdateNotifier.present(result);
 	}
 	#end
 
