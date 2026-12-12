@@ -9,27 +9,57 @@
 
 #### 新功能
 
-- [移动] 新增「下载资源包」：数据界面与高级设置里直接列出可下载的原版数据与内容包，显示已装与线上版本，支持断点续传，下载完自动解压进数据根。
-- 图形设置新增「垂直同步」开关（新版 / KE / 原版三套菜单），切换后即时生效。
-- 原版角色换成 V-Slice 分尸图（bf / gf / dad / monster / parents / 小车 / darnell / pico / nene / tankman 等 16 个），动画表现更细；图形设置新增「旧版 BF 立绘」开关，部分 mod 按老 BF 画时可一键退回旧 sparrow 图集。
+#### 改动
 
 #### 修复
-
-- 修复 Android CI 在 Intel runner 上因找不到 Java 17 路径而失败的问题。
-- 修复 Linux ARM64 链接 x86_64 版 LuaJIT 静态库导致的编译失败，新增 Linux ARM64 专修构建。
 
 ### English
 
 #### Added
 
-- [Mobile] Added in-game content pack downloads: the data screen and advanced settings list the base data and content packs with installed/online versions, resume-aware downloading and automatic unpacking into the data root.
-- Added a VSync toggle to the graphics settings in the new, KE and legacy option menus; it applies immediately.
-- Swapped the vanilla cast (bf / gf / dad / monster / parents / cars / darnell / pico / nene / tankman and more, 16 characters) to V-Slice animate atlases for smoother animation. A new "Legacy BF Sprites" graphics option falls back to the old sparrow Boyfriend for mods that expect the original art.
+#### Changed
 
 #### Fixed
 
-- Fixed Android CI failing on Intel runners when the Java 17 path was unavailable.
-- Fixed Linux ARM64 builds linking an x86_64 LuaJIT static library; added a dedicated Linux ARM64 build workflow.
+## 0.6.16 — 2026-12-12
+
+### 中文
+
+#### 新功能
+
+- 原版角色换成 V-Slice 分尸图（16 个角色），动画表现更细；图形设置新增「旧版 BF 立绘」开关，老 mod 可一键退回旧画风。
+- 图形设置新增「垂直同步」开关，切换后即时生效。
+- 误差条新增 4 种指针样式：条下方 / 上方的迷你三角，以及对应的只描边折线角。
+- 设置新增「更新」分类：更新通道、更新提示点击行为与「立即检查」；公告面板新增「下次提醒我」。
+- [移动] 游戏内可直接下载原版数据与内容包，显示已装 / 线上版本，支持断点续传与自动解压。
+- [移动] 手机端启用游戏内更新检查（此前仅桌面可用）。
+
+#### 改动
+
+- 判定弹窗的 combo 上限提高到 99999。
+
+#### 修复
+
+- 修复删除资源文件后进自由模式崩溃的问题。
+
+### English
+
+#### Added
+
+- Swapped the vanilla cast (16 characters) to V-Slice animate atlases for smoother animation; a new "Legacy BF Sprites" graphics option restores the original Boyfriend art for mods that need it.
+- Added a VSync toggle to the graphics settings; it applies immediately.
+- Added four hit error bar pointer styles: mini triangles above and below the bar, plus stroke-only chevron variants of both.
+- Added an Updates settings category: update channels, update-notification click behaviour and a manual check; the announcement panel now has "Remind Me Later".
+- [Mobile] Added in-game downloads for base game data and content packs, with installed/online versions, resume support and automatic unpacking.
+- [Mobile] Enabled in-game update checks on phones (previously desktop only).
+
+#### Changed
+
+- Raised the judgement popup combo cap to 99999.
+
+#### Fixed
+
+- Fixed a crash when entering Freeplay after an asset file was deleted from the install.
 
 ## 0.6.15 — 2026-12-08
 

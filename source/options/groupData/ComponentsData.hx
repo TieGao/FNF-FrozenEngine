@@ -12,7 +12,8 @@ class ComponentsData
 
         var sub1 = cat.section('HitErrorBar', 'Hit Error Bar');
         sub1.add(new Option('Hit Error Bar', 'Show hit error bar', 'hitErrorBarVisible', BOOL)).pageGate = true;
-        sub1.add(new Option('Hit Error Bar Pointer Style', 'Style of the hit error bar pointer', 'pointerType', STRING, ['triangle', 'inverted', 'thick_line']));
+        sub1.add(new Option('Hit Error Bar Pointer Style', 'Style of the hit error bar pointer', 'pointerType', STRING,
+            ['triangle', 'inverted', 'thick_line', 'mini_triangle_below', 'mini_triangle_above', 'mini_angle_below', 'mini_angle_above']));
 
         var hitBarLines = new Option('Hit Bar Lines', 'Number of lines on hit error bar', 'hitBarLines', INT);
         hitBarLines.minValue = 0;

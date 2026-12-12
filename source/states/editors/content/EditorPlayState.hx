@@ -635,7 +635,8 @@ class EditorPlayState extends MusicBeatSubstate
 		{
 			var numScore:FlxSprite = new FlxSprite().loadGraphic(Paths.image(uiFolder + 'num' + Std.parseInt(separatedScore.charAt(i)) + PlayState.uiPostfix));
 			numScore.screenCenter();
-			numScore.x = placement + (43 * daLoop) - 90 + ClientPrefs.data.comboOffset[2];
+			// 末位数字锚定：3 位及以下位置不变，4~5 位向左扩展
+			numScore.x = placement + 43 * daLoop - 43 * (separatedScore.length - 1) - 4 + ClientPrefs.data.comboOffset[2];
 			numScore.y += 80 - ClientPrefs.data.comboOffset[3];
 
 			if (!PlayState.isPixelStage) numScore.setGraphicSize(Std.int(numScore.width * 0.5));
@@ -847,7 +848,7 @@ class EditorPlayState extends MusicBeatSubstate
 		if (!note.isSustainNote)
 		{
 			combo++;
-			if(combo > 9999) combo = 9999;
+			if(combo > 99999) combo = 99999;
 			popUpScore(note);
 		}
 

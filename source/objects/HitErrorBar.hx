@@ -6,6 +6,7 @@ import flixel.math.FlxMath;
 import flixel.util.FlxColor;
 import flixel.graphics.FlxGraphic;
 import openfl.display.BitmapData;
+import openfl.display.JointStyle;
 import flixel.util.FlxSpriteUtil;
 import flixel.tweens.FlxTween;
 
@@ -42,6 +43,16 @@ class HitErrorBar extends FlxSpriteGroup
     var barWidth:Float;
     var barHeight:Float = 5;
     
+    // ===== 迷你指针尺寸 =====
+    // 两枚迷你等边三角：底 12、高 10（12×√3/2≈10.4），比老指针（16×20）小一圈。
+    static inline var MINI_TRI_W:Int = 12;
+    static inline var MINI_TRI_H:Int = 10;
+    // 线条角版本（/\ 折线）：画布要留出描边外扩 + 尖角斜接的余量，否则描边会被画布裁掉。
+    static inline var MINI_ANGLE_W:Int = 16;
+    static inline var MINI_ANGLE_H:Int = 14;
+    static inline var MINI_ANGLE_THICK:Int = 2;
+    static inline var MINI_ANGLE_PAD:Float = 2.5;
+    
     // 组本身的原点就在中心，所有子对象相对于中心定位
     var centerX:Float = 0;
     var centerY:Float = 0;
@@ -56,6 +67,18 @@ class HitErrorBar extends FlxSpriteGroup
     
     inline function getRate():Float return playbackRate > 0 ? playbackRate : 1.0;
     inline function getBeatCrochet():Float return beatCrochet > 0 ? beatCrochet : Conductor.crochet;
+    
+    /** 指针是否挂在条下方（迷你三角 / 折线角的那两种），这类样式会占掉条正下方的空间。 */
+    function pointerIsBelowBar():Bool
+    {
+        return pointer != null && pointer.y >= timingBar.y + barHeight - 1;
+    }
+    
+    /** ms 文本的 y：默认贴在条正下方；条下方有指针时按指针高度定值下让（不跟 pointer.y 走，改间距不会把它带飘）。 */
+    inline function msTextY():Float
+    {
+        return pointerIsBelowBar() ? 25 + pointer.height + 2 : 25;
+    }
     
     var ratingColors:Map<String, FlxColor> = [
         'marvelous' => FlxColor.fromRGB(255, 215, 0),
@@ -172,7 +195,8 @@ class HitErrorBar extends FlxSpriteGroup
         var style = ClientPrefs.data.pointerType;
         var pointerColor = FlxColor.WHITE;
         
-        pointer = new FlxSprite().makeGraphic(16, 20, FlxColor.TRANSPARENT);
+        // unique：自绘像素不能落进 FlxG.bitmap 的同尺寸共享位图，否则会串到别的精灵上
+        pointer = new FlxSprite().makeGraphic(16, 20, FlxColor.TRANSPARENT, true);
         
         switch(style)
         {
@@ -195,8 +219,34 @@ class HitErrorBar extends FlxSpriteGroup
             FlxSpriteUtil.drawRect(pointer, 0, lineHeight - 3, pointer.width, 3, pointerColor);
             // 粗竖线向下移动
             pointer.y = timingBar.y - pointer.height + 10; // 原来是 +2，改为 +5
-                
-            default: // 原三角 (default)
+
+        case 'mini_triangle_below': // 迷你等边正三角，贴在条下方，尖朝上顶住条
+            pointer.makeGraphic(MINI_TRI_W, MINI_TRI_H, FlxColor.TRANSPARENT, true);
+            FlxSpriteUtil.drawPolygon(pointer, [
+                FlxPoint.get(MINI_TRI_W / 2, 0),
+                FlxPoint.get(MINI_TRI_W, MINI_TRI_H),
+                FlxPoint.get(0, MINI_TRI_H)
+            ], pointerColor);
+            pointer.y = timingBar.y + barHeight + 6; // 离条留出空隙，+1 时视觉上跟条糊在一起
+
+        case 'mini_triangle_above': // 迷你等边倒三角，贴在条上方，尖朝下顶住条
+            pointer.makeGraphic(MINI_TRI_W, MINI_TRI_H, FlxColor.TRANSPARENT, true);
+            FlxSpriteUtil.drawPolygon(pointer, [
+                FlxPoint.get(0, 0),
+                FlxPoint.get(MINI_TRI_W, 0),
+                FlxPoint.get(MINI_TRI_W / 2, MINI_TRI_H)
+            ], pointerColor);
+            pointer.y = timingBar.y - MINI_TRI_H - 1;
+
+        case 'mini_angle_below': // 上面两枚的线条角版本：条下方 /\
+            drawMiniAngle(true);
+            pointer.y = timingBar.y + barHeight + 5.5; // 比三角少 0.5：画布顶部那 0.7px 是描边余量，补掉后视觉间距一致
+
+        case 'mini_angle_above': // 线条角版本：条上方 \/
+            drawMiniAngle(false);
+            pointer.y = timingBar.y - MINI_ANGLE_H - 0.5;
+
+        default: // 原三角 (default)
                 FlxSpriteUtil.drawPolygon(pointer, [
                     FlxPoint.get(0, 20),
                     FlxPoint.get(8, 0),
@@ -208,6 +258,34 @@ class HitErrorBar extends FlxSpriteGroup
         pointer.updateHitbox();
         pointer.x = (timingBar.width / 2) - (pointer.width / 2);
         add(pointer);
+    }
+    
+    /**
+     * 画"线条角"版迷你指针：一条只描边、不填充的折线。
+     * drawPolygon 不闭合路径，正好得到开口的角 —— apexUp=true 是 /\（条下方），false 是 \/（条上方）。
+     * 尖角用 MITER 才和填充三角的尖一致；画布已按"描边外扩 + 斜接余量"留白（MINI_ANGLE_PAD）。
+     */
+    function drawMiniAngle(apexUp:Bool)
+    {
+        pointer.makeGraphic(MINI_ANGLE_W, MINI_ANGLE_H, FlxColor.TRANSPARENT, true);
+        
+        var apexY:Float = MINI_ANGLE_PAD;
+        var endY:Float = MINI_ANGLE_H - 2;
+        if (!apexUp)
+        {
+            apexY = MINI_ANGLE_H - MINI_ANGLE_PAD;
+            endY = 2;
+        }
+        
+        FlxSpriteUtil.drawPolygon(pointer, [
+            FlxPoint.get(MINI_ANGLE_PAD, endY),
+            FlxPoint.get(MINI_ANGLE_W / 2, apexY),
+            FlxPoint.get(MINI_ANGLE_W - MINI_ANGLE_PAD, endY)
+        ], FlxColor.TRANSPARENT, {
+            thickness: MINI_ANGLE_THICK,
+            color: FlxColor.WHITE, // 白色打底，靠 pointer.color 乘出评级色
+            jointStyle: JointStyle.MITER
+        });
     }
     
     function createMiddleLine()
@@ -262,8 +340,8 @@ class HitErrorBar extends FlxSpriteGroup
         
         var barCenterX:Float = barWidth / 2;
         var pixelsPerMs:Float = barCenterX / maxTiming;
-        // 开着 ms 文本时它占着 bar 正下方（y=25，16px 字高约 20px），计数再往下让开
-        var textY:Float = timingBar.y + barHeight + (ClientPrefs.data.msInErrorBar ? 20 : 1);
+        // 开着 ms 文本时它占着 bar 正下方（约 20px 字高），计数再往下让开
+        var textY:Float = ClientPrefs.data.msInErrorBar ? msTextY() + 20 : msTextY() + 1;
         
         // [评级名, 外边界ms, 内边界ms]，外 = 远离中心，内 = 靠近中心
         var zones:Array<Dynamic> = [
@@ -342,7 +420,7 @@ class HitErrorBar extends FlxSpriteGroup
             }
         }
         currentMsText.x = (timingBar.width / 2) - (currentMsText.width / 2);
-        currentMsText.y = 25;
+        currentMsText.y = msTextY();
 
         var rate:Float = getRate();
         

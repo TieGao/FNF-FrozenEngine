@@ -507,7 +507,7 @@ class Paths
 		return OpenFlAssets.exists(path, type);
 	}
 
-	/** 读文本：磁盘优先，其次编译期资源索引。 */
+	/** 读文本：磁盘优先，其次编译期资源索引。读不出来一律返回 null。 */
 	public static function assetText(path:String):String
 	{
 		if (path == null || path.length == 0) return null;
@@ -517,7 +517,7 @@ class Paths
 			try return File.getContent(path) catch (e:Dynamic) {}
 		}
 		#end
-		return OpenFlAssets.exists(path, TEXT) ? OpenFlAssets.getText(path) : null;
+		return fetchCompiledText(path);
 	}
 
 	/** 读字节：磁盘优先，其次编译期资源索引。 */
@@ -530,7 +530,45 @@ class Paths
 			try return File.getBytes(path) catch (e:Dynamic) {}
 		}
 		#end
-		return OpenFlAssets.exists(path, BINARY) ? OpenFlAssets.getBytes(path) : null;
+		return fetchCompiledBytes(path);
+	}
+
+	/**
+	 * 编译期资源索引里的文本。
+	 * 索引是构建期快照：玩家从安装目录里删掉资源后 exists() 仍为 true，getText() 却会抛
+	 * "TEXT asset ... exists, but failed to load"（weekList.txt 被删就崩在 Freeplay 的
+	 * WeekData.reloadWeekFiles 上）。缺文件的安装应退化成「资源不存在」，不能直接崩。
+	 */
+	static function fetchCompiledText(path:String):String
+	{
+		try
+		{
+			if (OpenFlAssets.exists(path, TEXT)) return OpenFlAssets.getText(path);
+		}
+		catch (e:Dynamic) {}
+		return null;
+	}
+
+	/** 编译期资源索引里的字节；同 fetchCompiledText，读不出来返回 null。 */
+	static function fetchCompiledBytes(path:String):haxe.io.Bytes
+	{
+		try
+		{
+			if (OpenFlAssets.exists(path, BINARY)) return OpenFlAssets.getBytes(path);
+		}
+		catch (e:Dynamic) {}
+		return null;
+	}
+
+	/** 编译期资源索引里的位图；同 fetchCompiledText，读不出来返回 null（调用方自己走占位图）。 */
+	static function fetchCompiledBitmap(path:String):BitmapData
+	{
+		try
+		{
+			if (OpenFlAssets.exists(path, IMAGE)) return OpenFlAssets.getBitmapData(path);
+		}
+		catch (e:Dynamic) {}
+		return null;
 	}
 
 	/**
@@ -1227,8 +1265,8 @@ class Paths
 		#if sys
 		if (file != null && FileSystem.exists(file))
 			bitmap = BitmapData.fromFile(file);
-		else #end if (file != null && OpenFlAssets.exists(file, IMAGE))
-			bitmap = OpenFlAssets.getBitmapData(file);
+		else #end if (file != null)
+			bitmap = fetchCompiledBitmap(file);
 
 		if (bitmap == null)
 		{
@@ -1282,8 +1320,8 @@ class Paths
 			#if sys
 			if (file != null && FileSystem.exists(file))
 				bitmap = BitmapData.fromFile(file);
-			else #end if (file != null && OpenFlAssets.exists(file, IMAGE))
-				bitmap = OpenFlAssets.getBitmapData(file);
+			else #end if (file != null)
+				bitmap = fetchCompiledBitmap(file);
 
 			if (bitmap == null)
 			{

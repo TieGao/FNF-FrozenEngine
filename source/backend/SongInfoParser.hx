@@ -586,11 +586,8 @@ class SongInfoParser
 
     static function loadChartDataFromPath(path:String):String
     {
-        if (path == null) return null;
-        #if sys
-        if (FileSystem.exists(path)) return File.getContent(path);
-        #end
-        return Assets.getText(path);
+        // 走 Paths.assetText：磁盘优先，编译期索引兜底，读不出来返回 null（别让缺谱面直接崩）
+        return Paths.assetText(path);
     }
 
     /**

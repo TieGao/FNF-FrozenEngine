@@ -779,12 +779,9 @@ class CreditsData
 			}
 		}
 		// 磁盘上没有时回退到打包资源（embed 的资源不出现在 bin 目录里）
-		if (OpenFlAssets.exists(path, AssetType.TEXT)) return OpenFlAssets.getText(path);
-		return null;
+		return Paths.assetText(path);
 		#else
-		if (path == null || path.length == 0) return null;
-		if (!OpenFlAssets.exists(path, AssetType.TEXT)) return null;
-		return OpenFlAssets.getText(path);
+		return Paths.assetText(path);
 		#end
 	}
 

@@ -4417,7 +4417,9 @@ public function reloadCounterColors()
             
             numScore.loadGraphic(Paths.image(numPath));
             numScore.y = popupBase.y - numScore.height * 0.5;
-            numScore.x = placement + (43 * i) - 90 + ClientPrefs.data.comboOffset[2];
+            // 以末位数字为锚点向右对齐：3 位及以下位置与原来完全一致，4~5 位向左扩展，
+            // 不把 combo 字样的位置推走（否则会压到右侧的 ms 文本 / 靠近屏幕边缘）
+            numScore.x = placement + 43 * i - 43 * (separatedScore.length - 1) - 4 + ClientPrefs.data.comboOffset[2];
 			numScore.y = numScore.y + 80 - ClientPrefs.data.comboOffset[3]; 
 
 			if (!PlayState.isPixelStage) numScore.setGraphicSize(Std.int(numScore.width * 0.5));
@@ -5279,13 +5281,13 @@ public function reloadCounterColors()
 					{
 						opponentCombo++;
 						if(opponentCombo > opponentHighestCombo) opponentHighestCombo = opponentCombo;
-						if(opponentCombo > 9999) opponentCombo = 9999;
+						if(opponentCombo > 99999) opponentCombo = 99999;
 					}
 					else
 					{
 						playerCombo++;
 						if(playerCombo > playerHighestCombo) playerHighestCombo = playerCombo;
-						if(playerCombo > 9999) playerCombo = 9999;
+						if(playerCombo > 99999) playerCombo = 99999;
 					}
 					if(!note.ratingDisabled)
 					{
@@ -5294,7 +5296,7 @@ public function reloadCounterColors()
 					}
 				}
 				combo++;
-				if(combo > 9999) combo = 9999;
+				if(combo > 99999) combo = 99999;
 				popUpScore(note, replayRawNoteDiff, hitSide);
 			}
 			var gainHealth:Bool = true; // prevent health gain, *if* sustains are treated as a singular note
