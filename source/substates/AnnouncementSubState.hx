@@ -214,7 +214,9 @@ class AnnouncementSubState extends MusicBeatSubstate
 		scroller.useViewSpace = true;
 		scroller.lerpSmooth = 14;
 		scroller.mouseWheelSensitivity = -280;
-		scroller.dragSensitivity = 1.2;
+		// 拖拽方向要和滚轮 / 上下键一致：向上 = 看更早的内容（scrollPos 减小、正文下移）。
+		// MouseMove 默认正灵敏度是「向上拖看更后面」，在这个纯文本面板里方向会反过来。
+		scroller.dragSensitivity = -1.2;
 		scroller.deceleration = 0.92;
 		add(scroller);
 	}

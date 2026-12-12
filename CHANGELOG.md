@@ -41,6 +41,7 @@
 #### 修复
 
 - 修复删除资源文件后进自由模式崩溃的问题。
+- 修复更新公告正文拖拽方向与滚轮 / 键盘相反的问题。
 
 ### English
 
@@ -60,6 +61,7 @@
 #### Fixed
 
 - Fixed a crash when entering Freeplay after an asset file was deleted from the install.
+- Fixed the update announcement body scrolling the opposite way when dragged compared with the mouse wheel and keyboard.
 
 ## 0.6.15 — 2026-12-08
 
