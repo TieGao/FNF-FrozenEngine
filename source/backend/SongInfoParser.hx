@@ -549,29 +549,36 @@ class SongInfoParser
         if (currentModDir != null && currentModDir.length > 0)
         {
             var modPath:String = 'mods/' + currentModDir + '/data/' + songLowercase + '/' + fileName + '.json';
-            if (FileSystem.exists(modPath)) return modPath;
+            // 谱面文件名里的难度后缀按 formatToSongPath 转成了小写（'-utau'），而 mod 里常写成
+            // '-Utau'：大小写敏感的文件系统上必须按磁盘真实名解析，否则整首歌唱不了。
+            var modHit:String = Paths.resolveCasePath(modPath);
+            if (modHit != null) return modHit;
         }
 
         var modPath:String = Paths.modsJson(songLowercase + '/' + fileName);
-        if (FileSystem.exists(modPath)) return modPath;
+        var modHit2:String = Paths.resolveCasePath(modPath);
+        if (modHit2 != null) return modHit2;
         #end
 
         var assetsPath:String = Paths.json(songLowercase + '/' + fileName);
         #if sys
         // 内容包是运行时磁盘资源、不在编译期 assets 清单里，Assets.exists 查不到；
         // getPath 命中内容包时返回的本来就是磁盘路径，先按磁盘判存在。
-        if (FileSystem.exists(assetsPath)) return assetsPath;
+        var assetsHit:String = Paths.resolveCasePath(assetsPath);
+        if (assetsHit != null) return assetsHit;
         #end
         if (Paths.assetExists(assetsPath, TEXT)) return assetsPath;
 
         var directPath:String = 'assets/data/' + songLowercase + '/' + fileName + '.json';
         #if sys
-        if (FileSystem.exists(directPath)) return directPath;
+        var directHit:String = Paths.resolveCasePath(directPath);
+        if (directHit != null) return directHit;
         #end
 
         var sharedPath:String = 'assets/shared/data/' + songLowercase + '/' + fileName + '.json';
         #if sys
-        if (FileSystem.exists(sharedPath)) return sharedPath;
+        var sharedHit:String = Paths.resolveCasePath(sharedPath);
+        if (sharedHit != null) return sharedHit;
         #end
 
         return null;

@@ -2210,10 +2210,10 @@ class FreeplayState extends MusicBeatState
             if (songs[curSelected].customChart == null || !songs[curSelected].customChart.isValid())
             {
                 var chartPath:String = Paths.modsJson(songLowercase + '/' + poop);
-                if (!sys.FileSystem.exists(chartPath))
+                if (Paths.resolveCasePath(chartPath) == null)
                 {
                     chartPath = Paths.json(songLowercase + '/' + poop);
-                    if (!sys.FileSystem.exists(chartPath))
+                    if (Paths.resolveCasePath(chartPath) == null)
                         throw new haxe.Exception('Chart file not found: $poop');
                 }
             }

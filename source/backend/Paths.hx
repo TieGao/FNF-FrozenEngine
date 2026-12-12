@@ -145,6 +145,10 @@ class Paths
 		// 路径解析缓存带 mod / 内容包 / 层级上下文，这里整体丢掉最省心：
 		// 一次场景只重建几十条，换来「重载 mod 后新图立刻可见」。
 		imageResolveCache = new Map();
+		#if sys
+		// 大小写不敏感解析的目录索引同理：重载 mod / 导入新文件后要重新读目录
+		dirCaseCache = new Map();
+		#end
 
 		// FlxG.bitmap 里不属于 Paths 记账的图（makeGraphic / FlxG.bitmap.create 现画的）：
 		// 有 sprite 还在用就留到下一次，别在别人的 update/draw 中间把它抽掉。
@@ -437,7 +441,8 @@ class Paths
 			if (parentfolder != null) customFile = '$parentfolder/$file';
 
 			var modded:String = modFolders(customFile);
-			if(FileSystem.exists(modded)) return modded;
+			var moddedHit:String = resolveCasePath(modded);
+			if (moddedHit != null) return moddedHit;
 		}
 		#end
 
@@ -468,7 +473,8 @@ class Paths
 			for (candidate in contentCandidates)
 			{
 				#if sys
-				if (FileSystem.exists(candidate)) return candidate;
+				var contentHit:String = resolveCasePath(candidate);
+				if (contentHit != null) return contentHit;
 				#else
 				if (OpenFlAssets.exists(candidate, type)) return candidate;
 				#end
@@ -476,15 +482,31 @@ class Paths
 		}
 
 		if (parentfolder != null)
-			return getFolderPath(file, parentfolder);
+		{
+			var folderPath:String = getFolderPath(file, parentfolder);
+			#if sys
+			var folderHit:String = resolveCasePath(folderPath);
+			if (folderHit != null) return folderHit;
+			#end
+			return folderPath;
+		}
 
 		if (currentLevel != null && currentLevel != 'shared')
 		{
 			var levelPath = getFolderPath(file, currentLevel);
+			#if sys
+			var levelHit:String = resolveCasePath(levelPath);
+			if (levelHit != null) return levelHit;
+			#end
 			if (assetExists(levelPath, type))
 				return levelPath;
 		}
-		return getSharedPath(file);
+		var sharedPath = getSharedPath(file);
+		#if sys
+		var sharedHit:String = resolveCasePath(sharedPath);
+		if (sharedHit != null) return sharedHit;
+		#end
+		return sharedPath;
 	}
 
 	inline static public function getFolderPath(file:String, folder = "shared")
@@ -502,7 +524,7 @@ class Paths
 	{
 		if (path == null || path.length == 0) return false;
 		#if sys
-		if (FileSystem.exists(path)) return true;
+		if (resolveCasePath(path) != null) return true;
 		#end
 		return OpenFlAssets.exists(path, type);
 	}
@@ -512,9 +534,10 @@ class Paths
 	{
 		if (path == null || path.length == 0) return null;
 		#if sys
-		if (FileSystem.exists(path))
+		var realPath:String = resolveCasePath(path);
+		if (realPath != null)
 		{
-			try return File.getContent(path) catch (e:Dynamic) {}
+			try return File.getContent(realPath) catch (e:Dynamic) {}
 		}
 		#end
 		return fetchCompiledText(path);
@@ -525,13 +548,98 @@ class Paths
 	{
 		if (path == null || path.length == 0) return null;
 		#if sys
-		if (FileSystem.exists(path))
+		var realPath:String = resolveCasePath(path);
+		if (realPath != null)
 		{
-			try return File.getBytes(path) catch (e:Dynamic) {}
+			try return File.getBytes(realPath) catch (e:Dynamic) {}
 		}
 		#end
 		return fetchCompiledBytes(path);
 	}
+
+	/**
+	 * 大小写不敏感地定位磁盘上的真实路径；找不到返回 null。
+	 *
+	 * Windows（NTFS）与 Android 外置存储本身大小写不敏感，mod 里 `images/WEEK/` 与代码里的
+	 * `images/week/`、谱面 `-Utau.json` 与难度名拼出的 `-utau.json` 混着写也能命中；
+	 * iOS（APFS）/ macOS / Linux 是敏感的 —— 同一份 mod 在 PC 上正常，到敏感文件系统上
+	 * 谱面、贴图、音轨成片找不到。查找层把「不敏感」补回来。
+	 *
+	 * 精确命中只花一次 stat；逐段比对只在 miss 时发生，目录列表按目录缓存
+	 * （随 clearStoredMemory 丢弃，重载 mod 后新文件立刻可见）。
+	 * 不做不敏感解析的平台（windows / android / html5）行为与原来完全一致。
+	 */
+	public static function resolveCasePath(path:String):String
+	{
+		if (path == null || path.length == 0) return null;
+
+		#if sys
+		if (FileSystem.exists(path)) return path;
+		if (!CASE_SENSITIVE_FS) return null;
+
+		var norm:String = StringTools.replace(path, '\\', '/');
+		var prefix:String = '';
+		var rest:String = norm;
+		// 绝对路径：'/' 开头，或盘符 'C:/'
+		if (rest.charCodeAt(0) == '/'.code)
+		{
+			prefix = '/';
+			rest = rest.substr(1);
+		}
+		else if (rest.length > 2 && rest.charCodeAt(1) == ':'.code && rest.charCodeAt(2) == '/'.code)
+		{
+			prefix = rest.substr(0, 3);
+			rest = rest.substr(3);
+		}
+
+		var cur:String = prefix;
+		for (seg in rest.split('/'))
+		{
+			if (seg.length == 0) continue;
+			var next:String = (cur.length == 0) ? seg : (cur.endsWith('/') ? cur + seg : cur + '/' + seg);
+			if (FileSystem.exists(next))
+			{
+				cur = next;
+				continue;
+			}
+			var real:String = matchDirChildCase((cur.length == 0) ? '.' : cur, seg);
+			if (real == null) return null;
+			cur = (cur.length == 0) ? real : (cur.endsWith('/') ? cur + real : cur + '/' + real);
+		}
+		return (cur.length == 0) ? null : cur;
+		#end
+
+		return null;
+	}
+
+	/** 数据根所在文件系统是否区分大小写（决定要不要做逐段不敏感比对）。 */
+	static inline var CASE_SENSITIVE_FS:Bool = #if (ios || mac || linux) true #else false #end;
+
+	#if sys
+	/** resolveCasePath 的目录索引：真实目录 →（小写名 → 磁盘上的真实名）。 */
+	static var dirCaseCache:Map<String, Map<String, String>> = new Map();
+
+	static function matchDirChildCase(dir:String, name:String):String
+	{
+		var index:Map<String, String> = dirCaseCache.get(dir);
+		if (index == null)
+		{
+			index = new Map();
+			try
+			{
+				for (entry in FileSystem.readDirectory(dir))
+					if (!index.exists(entry.toLowerCase()))
+						index.set(entry.toLowerCase(), entry);
+			}
+			catch (e:Dynamic)
+			{
+				return null;
+			}
+			dirCaseCache.set(dir, index);
+		}
+		return index.get(name.toLowerCase());
+	}
+	#end
 
 	/**
 	 * 编译期资源索引里的文本。
@@ -902,9 +1010,10 @@ class Paths
 			return currentTrackedSounds.get(file);
 
 		#if sys
-		if (FileSystem.exists(file))
+		var realFile:String = resolveCasePath(file);
+		if (realFile != null)
 		{
-			var sound:Sound = Sound.fromFile(file);
+			var sound:Sound = Sound.fromFile(realFile);
 			currentTrackedSounds.set(file, sound);
 			return sound;
 		}
@@ -936,13 +1045,14 @@ class Paths
 		if (currentStreamedSounds.exists(key)) return currentStreamedSounds.get(key);
 
 		#if sys
-		if (FileSystem.exists(file))
+		var realFile:String = resolveCasePath(file);
+		if (realFile != null)
 		{
 			var sound:Sound = null;
 			#if lime_stream_audio
 			try
 			{
-				var buffer:AudioBuffer = AudioBuffer.fromFileStream(file);
+				var buffer:AudioBuffer = AudioBuffer.fromFileStream(realFile);
 				if (buffer != null) sound = Sound.fromAudioBuffer(buffer);
 			}
 			catch (e:Dynamic)
@@ -1770,15 +1880,17 @@ class Paths
 		if(Mods.currentModDirectory != null && Mods.currentModDirectory.length > 0)
 		{
 			var fileToCheck:String = mods(Mods.currentModDirectory + '/' + key);
-			if(FileSystem.exists(fileToCheck))
-				return fileToCheck;
+			var currentHit:String = resolveCasePath(fileToCheck);
+			if(currentHit != null)
+				return currentHit;
 		}
 
 		for(mod in Mods.getGlobalMods())
 		{
 			var fileToCheck:String = mods(mod + '/' + key);
-			if(FileSystem.exists(fileToCheck))
-				return fileToCheck;
+			var globalHit:String = resolveCasePath(fileToCheck);
+			if(globalHit != null)
+				return globalHit;
 		}
 		return 'mods/' + key;
 	}
