@@ -3,39 +3,42 @@
 	"engine": {
 		"url": "https://github.com/TieGao/FNF-FrozenEngine/releases",
 		"notes": {
-			"zh-CN": "0.6.16\n\n## 新功能\n- 原版角色换成 V-Slice 分尸图（16 个角色），动画表现更细；图形设置新增「旧版 BF 立绘」开关。\n- 图形设置新增「垂直同步」开关，切换后即时生效。\n- 误差条新增 4 种指针样式：条下方 / 上方的迷你三角，以及对应的只描边折线角。\n- 设置新增「更新」分类：更新通道、更新提示点击行为与「立即检查」；公告面板新增「下次提醒我」。\n- [移动] 游戏内可直接下载原版数据与内容包，支持断点续传与自动解压。\n- [移动] 手机端启用游戏内更新检查。\n\n## 改动\n- 判定弹窗的 combo 上限提高到 99999。\n\n## 修复\n- 修复删除资源文件后进自由模式崩溃的问题。\n- 修复更新公告正文拖拽方向与滚轮 / 键盘相反的问题。",
-			"zh-TW": "0.6.16\n\n## 新功能\n- 原版角色換成 V-Slice 分屍圖（16 個角色），動畫表現更細；圖形設定新增「舊版 BF 立繪」開關。\n- 圖形設定新增「垂直同步」開關，切換後即時生效。\n- 誤差條新增 4 種指標樣式：條下方 / 上方的迷你三角，以及對應的只描邊折線角。\n- 設定新增「更新」分類：更新頻道、更新提示點擊行為與「立即檢查」；公告面板新增「下次提醒我」。\n- [行動] 遊戲內可直接下載原版數據與內容包，支援斷點續傳與自動解壓。\n- [行動] 手機端啟用遊戲內更新檢查。\n\n## 改動\n- 判定彈窗的 combo 上限提高到 99999。\n\n## 修復\n- 修復刪除資源檔案後進入自由模式崩潰的問題。\n- 修復更新公告本文拖曳方向與滾輪 / 鍵盤相反的問題。",
-			"en": "0.6.16\n\n## Added\n- Swapped the vanilla cast (16 characters) to V-Slice animate atlases for smoother animation; a new \"Legacy BF Sprites\" graphics option restores the original Boyfriend art.\n- Added a VSync toggle to the graphics settings; it applies immediately.\n- Added four hit error bar pointer styles: mini triangles above and below the bar, plus stroke-only chevron variants.\n- Added an Updates settings category: update channels, click behaviour and a manual check; the announcement panel now has \"Remind Me Later\".\n- [Mobile] Added in-game downloads for base game data and content packs with resume support and automatic unpacking.\n- [Mobile] Enabled in-game update checks on phones.\n\n## Changed\n- Raised the judgement popup combo cap to 99999.\n\n## Fixed\n- Fixed a crash when entering Freeplay after an asset file was deleted from the install.\n- Fixed the update announcement body scrolling the opposite way when dragged compared with the mouse wheel and keyboard."
+			"zh-CN": "0.6.17\n\n## 重要：本次更新需要重新导入数据包\n- 角色、图集与舞台定义已经统一收进原版数据，Erect / Pico Mix / BF Mix 三个内容包不再自带这些资源，原版数据包本身也变大了。\n- 桌面端：请重新下载 release 里的内容数据包（extra）并覆盖到安装目录。只更新引擎、不更新数据包，部分角色与舞台会缺失。\n- 旧版内容包在 0.6.17 上会缺资源，装包前请先把引擎更新到 0.6.17。\n\n## 改动\n- 统筹角色与舞台资源：所有角色、图集、舞台定义统一收进原版数据，变体包只保留曲目音频、谱面与周定义，避免同一角色在多包各存一份导致表现不一致。\n- 去掉内容包之间的依赖机制：资源查找只走「当前包 → 原版数据」两级，包与包之间不再互相挂靠。\n- 自由模式把原版与模组彻底分开，首次进入先选来源，之后记住你的选择。\n- 重新校准 Nene 坐在 ABot 音箱上的位置：音箱改成跟着人走，横向统一左移 50px。\n\n## 修复\n- 修复 Dad Battle 聚光灯打不到分尸图角色，以及跨臂周闪电时亮暗两套贴图错位的问题。\n- 修复对手 Pico 左右动作方向相反，与官方一致（可玩版 Pico 不受影响）。\n- 修复 Pico Mix 开场替身过场偏右、陷地、锯齿、跳过后整条 HUD 消失的问题。\n- 修复暂停再恢复后 Nene 音响的音频频谱停住，以及自由模式频谱盖到卡片上方的问题。\n- 修复制谱器按 F12 试玩后回到编辑器只剩伴奏，以及删除资源文件后进自由模式崩溃的问题。",
+			"zh-TW": "0.6.17\n\n## 重要：本次更新需要重新匯入資料包\n- 角色、圖集與舞台定義已經統一收進原版資料，Erect / Pico Mix / BF Mix 三個內容包不再自帶這些資源，原版資料包本身也變大了。\n- 桌面端：請重新下載 release 裡的內容資料包（extra）並覆蓋到安裝目錄。只更新引擎、不更新資料包，部分角色與舞台會缺失。\n- 舊版內容包在 0.6.17 上會缺資源，裝包前請先把引擎更新到 0.6.17。\n\n## 改動\n- 統籌角色與舞台資源：所有角色、圖集、舞台定義統一收進原版資料，變體包只保留曲目音頻、譜面與週定義，避免同一角色在多包各存一份導致表現不一致。\n- 去掉內容包之間的依賴機制：資源查找只走「目前包 → 原版資料」兩級，包與包之間不再互相掛靠。\n- 自由模式把原版與模組徹底分開，首次進入先選來源，之後記住你的選擇。\n- 重新校準 Nene 坐在 ABot 音箱上的位置：音箱改成跟著人走，橫向統一向左 50px。\n\n## 修復\n- 修復 Dad Battle 聚光燈打不到分屍圖角色，以及跨臂週閃電時亮暗兩套貼圖錯位的問題。\n- 修復對手 Pico 左右動作方向相反，與官方一致（可玩版 Pico 不受影響）。\n- 修復 Pico Mix 開場替身過場偏右、陷地、鋸齒、跳過後整條 HUD 消失的問題。\n- 修復暫停再恢復後 Nene 音響的音頻頻譜停住，以及自由模式頻譜蓋到卡片上方的問題。\n- 修復製譜器按 F12 試玩後回到編輯器只剩伴奏，以及刪除資源檔案後進自由模式崩潰的問題。",
+			"en": "0.6.17\n\n## Important: re-import your data packs\n- Characters, atlases and stage definitions now all live in the base game data. The Erect / Pico Mix / BF Mix packs no longer ship them, and the base data itself has grown.\n- Desktop: download the release's content data pack (extra) again and overwrite it in your install folder. Updating only the engine without the data will leave some characters and stages missing.\n- Older packs will be missing assets on 0.6.17, so update the engine before installing them.\n\n## Changed\n- Centralized character and stage assets into the base game: characters, atlases and stage definitions live in one place, while variant packs keep only song audio, charts and week data, so the same character can no longer drift apart across packs.\n- Dropped the inter-pack dependency mechanism: asset lookup is just \"current pack, then base data\", and packs no longer lean on each other.\n- Freeplay keeps vanilla and mod songs in separate views; the first visit asks which one you want and remembers the choice.\n- Re-tuned Nene's seat on the ABot speaker: the speaker now follows the character, and the seat is shifted 50px left.\n\n## Fixed\n- Fixed the Dad Battle spotlight missing atlas-based characters and BF / GF's light and dark sprites misaligning during Erect Week 2 lightning.\n- Fixed opponent Pico's left/right poses being swapped; now matches official behavior (playable Pico is unaffected).\n- Fixed the Pico Mix intro cutscene's stand-ins standing too far right, sinking into the street, aliasing, and the HUD staying gone after the skip.\n- Fixed Nene's ABot speaker spectrum freezing after pause/resume and the Freeplay visualizer covering the song cards.\n- Fixed the chart editor losing vocals after an F12 playtest, and a crash when entering Freeplay after deleting an asset file."
 		}
 	},
 	"packs": [
 		{
 			"path": "VanillaSongs/Erect",
 			"name": "Erect",
-			"version": "1.0.0",
+			"version": "1.1.0",
 			"url": "https://github.com/TieGao/FNF-FrozenEngine/releases",
 			"notes": {
-				"zh-CN": "Erect 1.1.0\n\n## 修复\n- 补齐了缺失的 Event\n- 修了部分谱面判定与音轨对不上的问题",
-				"en": "Erect 1.1.0\n\n## Fixed\n- Added the missing events\n- Fixed charts drifting out of sync with the instrumental"
+				"zh-CN": "Erect 1.1.0\n\n## 改动\n- 角色、图集与舞台定义已统一收进原版数据，本包体积因此变小；请连同**原版数据包**一起重新导入，否则部分角色与舞台会缺失。\n- 本包要求引擎 0.6.17，请先更新引擎。",
+				"zh-TW": "Erect 1.1.0\n\n## 改動\n- 角色、圖集與舞台定義已統一收進原版資料，本包體積因此變小；請連同**原版資料包**一起重新匯入，否則部分角色與舞台會缺失。\n- 本包要求引擎 0.6.17，請先更新引擎。",
+				"en": "Erect 1.1.0\n\n## Changed\n- Characters, atlases and stage definitions moved into the base game data, so this pack is smaller now. Re-import it together with the **base data pack**, otherwise some characters and stages will be missing.\n- This pack requires engine 0.6.17; update the engine first."
 			}
 		},
 		{
 			"path": "VanillaSongs/PicoMix",
 			"name": "PicoMix",
-			"version": "1.0.0",
+			"version": "1.1.0",
 			"url": "https://github.com/TieGao/FNF-FrozenEngine/releases",
 			"notes": {
-				"zh-CN": "PicoMix 1.1.0\n\n## 修复\n- 补齐了滚木角色文件\n\n## 改动\n- 优化了场景与表现",
-				"en": "PicoMix 1.1.0\n\n## Fixed\n- Added the missing rolling log character files\n\n## Changed\n- Polished the stage and visuals"
+				"zh-CN": "PicoMix 1.1.0\n\n## 改动\n- 角色、图集与舞台定义已统一收进原版数据，本包体积因此变小；请连同**原版数据包**一起重新导入，否则部分角色与舞台会缺失。\n- 本包要求引擎 0.6.17，请先更新引擎。",
+				"zh-TW": "PicoMix 1.1.0\n\n## 改動\n- 角色、圖集與舞台定義已統一收進原版資料，本包體積因此變小；請連同**原版資料包**一起重新匯入，否則部分角色與舞台會缺失。\n- 本包要求引擎 0.6.17，請先更新引擎。",
+				"en": "PicoMix 1.1.0\n\n## Changed\n- Characters, atlases and stage definitions moved into the base game data, so this pack is smaller now. Re-import it together with the **base data pack**, otherwise some characters and stages will be missing.\n- This pack requires engine 0.6.17; update the engine first."
 			}
 		},
 		{
 			"path": "VanillaSongs/BFMix",
 			"name": "BFMix",
-			"version": "1.0.0",
+			"version": "1.1.0",
 			"notes": {
-				"zh-CN": "BFMix 1.0.0",
-				"en": "BFMix 1.0.0"
+				"zh-CN": "BFMix 1.1.0\n\n## 改动\n- 角色、图集与舞台定义已统一收进原版数据，本包体积因此变小；请连同**原版数据包**一起重新导入，否则部分角色与舞台会缺失。\n- 本包要求引擎 0.6.17，请先更新引擎。",
+				"zh-TW": "BFMix 1.1.0\n\n## 改動\n- 角色、圖集與舞台定義已統一收進原版資料，本包體積因此變小；請連同**原版資料包**一起重新匯入，否則部分角色與舞台會缺失。\n- 本包要求引擎 0.6.17，請先更新引擎。",
+				"en": "BFMix 1.1.0\n\n## Changed\n- Characters, atlases and stage definitions moved into the base game data, so this pack is smaller now. Re-import it together with the **base data pack**, otherwise some characters and stages will be missing.\n- This pack requires engine 0.6.17; update the engine first."
 			}
 		},
 		{
