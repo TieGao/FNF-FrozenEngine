@@ -84,7 +84,6 @@ animate-atlas 角色的动画名不是随便起的：
 ```
 content/VanillaSongs/<包名>/
 ├── week.json                  # variants 接线见 2.4
-├── dependencies.json          # 依赖其他包（如 BFMix 依赖 Erect 的舞台图）
 ├── shared/
 │   ├── characters/            # 角色 JSON + 分尸图目录
 │   ├── data/<歌>/             # 谱面 + events + per-song 脚本(.hx/.lua) + metadata
@@ -102,7 +101,7 @@ content/VanillaSongs/<包名>/
 | 全局 | `mods/*/scripts/` | PlayState.create 开头 |
 | 包级 | `content/<包>/scripts/**`（根 + 一级子目录） | 同上，内容包补扫 |
 | 包级舞台 | `content/<包>/stages/*.hx` | 同上（补齐 startHScriptsNamed 只查 mods/assets 的缺口） |
-| **per-song** | `content/<包>/shared/data/<歌>/*.hx|.lua`（含依赖包回退） | create 靠后，加载谱面时 |
+| **per-song** | `content/<包>/shared/data/<歌>/*.hx|.lua` | create 靠后，加载谱面时 |
 
 per-song 是给"只影响一首歌"的演出的（如 PicoMix 的 ugh/guns/stress 各一份）；全包共用逻辑放 `scripts/`。**脚本无参钩子必须写成 `function onCreatePost(?e)` 或 `function onCreatePost()`，带必选形参 Iris 直接报错**。
 
@@ -112,7 +111,7 @@ per-song 是给"只影响一首歌"的演出的（如 PicoMix 的 ugh/guns/stres
 Paths.video('stressPicoCutscene')  // 返回磁盘绝对路径
 ```
 
-查找顺序：`mods/<当前mod>/videos/` → `content/<包>/videos/<key>.<ext>` → 依赖包 `videos/` → `assets/videos/<key>.<mp4>`。
+查找顺序：`mods/<当前mod>/videos/` → `content/<包>/videos/<key>.<ext>` → `assets/videos/<key>.<mp4>`。
 
 - `VIDEO_EXTS = ['mp4','mkv','webm','ogv']`，hxvlc 按内容探测格式——**官方 mkv 可直接拷进内容包，不必转码**。
 - 脚本里拿到的可能是"不存在"的兜底路径 `assets/videos/<key>.mp4`，判断文件存在请用 `FileSystem.exists(返回值)`（参照 `PicoMix/shared/data/stress/stress.hx` 的 `onStartCountdown`）。

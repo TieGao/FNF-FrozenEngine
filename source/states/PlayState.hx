@@ -1121,22 +1121,19 @@ class PlayState extends MusicBeatState
 		#if sys
 		if (Paths.currentContentRoot != null && Paths.currentContentRoot.length > 0)
 		{
-			var packSongDirs:Array<String> = [Paths.currentContentRoot + '/shared/data/$songName'];
-			for (depRoot in Paths.currentContentDependencyRoots)
-				packSongDirs.push(depRoot + '/shared/data/$songName');
-			for (songDir in packSongDirs)
-				if (FileSystem.exists(songDir) && FileSystem.isDirectory(songDir))
-					for (file in FileSystem.readDirectory(songDir))
-					{
-						#if LUA_ALLOWED
-						if(file.toLowerCase().endsWith('.lua'))
-							new FunkinLua(songDir + '/' + file);
-						#end
-						#if HSCRIPT_ALLOWED
-						if(file.toLowerCase().endsWith('.hx'))
-							initHScript(songDir + '/' + file);
-						#end
-					}
+			var songDir:String = Paths.currentContentRoot + '/shared/data/$songName';
+			if (FileSystem.exists(songDir) && FileSystem.isDirectory(songDir))
+				for (file in FileSystem.readDirectory(songDir))
+				{
+					#if LUA_ALLOWED
+					if(file.toLowerCase().endsWith('.lua'))
+						new FunkinLua(songDir + '/' + file);
+					#end
+					#if HSCRIPT_ALLOWED
+					if(file.toLowerCase().endsWith('.hx'))
+						initHScript(songDir + '/' + file);
+					#end
+				}
 		}
 		#end
 		#end
