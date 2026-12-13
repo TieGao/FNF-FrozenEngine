@@ -29,8 +29,11 @@ class GameOverSubstate extends MusicBeatSubstate
 	public static var deathCamOffsetX:Float = 0;
 	public static var deathCamOffsetY:Float = 0;
 
-	/** nene 扔刀相对 gf 的落点（像素，官方 pico-playable.hxc 用 gf.originalPosition + [120, 0]） */
-	public static var neneKnifeOffset:Array<Float> = [120, 0];
+	/**
+	 * nene 扔刀相对「她自己的可视包围盒」的微调（像素）：正数 = 往右 / 往下。
+	 * 底边默认贴 nene 的脚、左边缘贴她的内容中心（与 weekend1 那套构图一致）；实机要挪就改这里。
+	 */
+	public static var neneKnifeOffset:Array<Float> = [0, 0];
 
 	public static var instance:GameOverSubstate;
 	public function new(?playStateBoyfriend:Character = null)
@@ -62,6 +65,9 @@ class GameOverSubstate extends MusicBeatSubstate
 	var charX:Float = 0;
 	var charY:Float = 0;
 
+	/** nene 的世界包围盒 `[x, y, w, h]`：在重置镜头 scroll 之前取好（见 create） */
+	var neneBounds:Array<Float> = null;
+
 	var overlay:FlxSprite;
 	var overlayConfirmOffsets:FlxPoint = FlxPoint.get();
 	override function create()
@@ -78,6 +84,11 @@ class GameOverSubstate extends MusicBeatSubstate
 		}
 		boyfriend.skipDance = true;
 		add(boyfriend);
+
+		// nene 的可视包围盒必须在这里取：`getVisualBounds()` 靠 FlxAnimate 上一次 draw 写下的
+		// relativeX/Y（相机空间）+ 当前 scroll 反推世界坐标；下面 `scroll.set()` 一重置，
+		// 反推出来的位置就整体差一个镜头位移（PicoMix 扔刀会飞到屏幕外）。
+		if(PlayState.instance.gf != null) neneBounds = PlayState.instance.gf.getVisualBounds();
 
 		FlxG.sound.play(Paths.sound(deathSoundName));
 		FlxG.camera.scroll.set();
@@ -136,7 +147,7 @@ class GameOverSubstate extends MusicBeatSubstate
 		// pico-pixel 和 pico-holding-nene 是另一套基类，官方没有这段，这里跟着不放。
 		else if(isPicoPlayerDeath(characterName) && PlayState.instance.gf != null)
 		{
-			spawnNeneKnife(PlayState.instance.gf.x + neneKnifeOffset[0], PlayState.instance.gf.y + neneKnifeOffset[1]);
+			spawnNeneKnifeOn(PlayState.instance.gf);
 		}
 
 		super.create();
@@ -146,13 +157,37 @@ class GameOverSubstate extends MusicBeatSubstate
 	inline static function isPicoPlayerDeath(char:String):Bool
 		return char == 'pico-playable' || char == 'pico-christmas' || char == 'pico-dark';
 
+	/**
+	 * 在 nene 身上生成扔刀演出。
+	 *
+	 * `NeneKnifeToss` 素材**是一整个 nene 的投掷动作**（344x410 的一只 nene，不是单独的刀），
+	 * 所以不能拿 `gf.x / gf.y` 当左上角摆 —— 图集角色的 (x, y) 在脚下/腰上，
+	 * 直接摆会让她整个人沉到地板里、还整体偏右一大截（PicoMix 里「刀飞哪里去了」就是这个）。
+	 * weekend1 那套 `boyfriend.x - 450 / boyfriend.y - 250` 的构图正好等价于
+	 * 「左上角贴 nene 的内容中心、底边贴她的脚」，这里照同样的构图，用可视包围盒算。
+	 */
+	function spawnNeneKnifeOn(nene:Character):Void
+	{
+		// neneBounds 是重置 scroll 前取好的世界坐标；拿不到才回退到实时读取
+		var bounds:Array<Float> = neneBounds;
+		if (bounds == null || bounds[2] <= 0) bounds = nene.getVisualBounds();
+		var x:Float = bounds[0] + bounds[2] * 0.5 + neneKnifeOffset[0];
+		var y:Float = bounds[1] + bounds[3] - KNIFE_HEIGHT + neneKnifeOffset[1];
+		spawnNeneKnife(x, y, nene);
+	}
+
+	/** `NeneKnifeToss` 单帧的画布高度（xml 里 frameHeight 410）。 */
+	static inline var KNIFE_HEIGHT:Float = 410;
+
 	/** nene 扔刀（官方 NeneKnifeToss，播完自己移除） */
-	function spawnNeneKnife(x:Float, y:Float):Void
+	function spawnNeneKnife(x:Float, y:Float, ?anchor:Character):Void
 	{
 		var neneKnife:FlxSprite = new FlxSprite(x, y);
 		neneKnife.frames = Paths.getSparrowAtlas('NeneKnifeToss');
 		neneKnife.animation.addByPrefix('anim', 'knife toss', 24, false);
 		neneKnife.antialiasing = ClientPrefs.data.antialiasing;
+		if (anchor != null) // nene 在 gfGroup 里是 0.95 滚动系数，演出跟着她一起动
+			neneKnife.scrollFactor.set(anchor.scrollFactor.x, anchor.scrollFactor.y);
 		neneKnife.animation.onFinish.add(function(_)
 		{
 			remove(neneKnife);

@@ -31,6 +31,33 @@ class ABotSpeaker extends FlxSpriteGroup
 	public var eyesPixel:FlxSprite;
 	public var speakerPixel:FlxSprite;
 
+	/**
+	 * 音箱相对 nene **本体**的纵向坐姿差（原版口径：nene.json `position.y = 580`，
+	 * 音箱摆在 `gfGroup.y + 550`，即音箱原点比人高 30px）。
+	 *
+	 * nene 的纵向位置会被角色 json、舞台补偿、子类微调任意改动，音箱必须一起走，
+	 * 否则就会重演「人挪了、凳子没挪」的错位（2026-11-08 与 2026-12-13 都在这上面翻过车）。
+	 * 舞台在 nene 定好位之后调 `placeUnderNene()` 即可，别自己再拼 `gfGroup.y + 550`。
+	 */
+	public static var SEAT_DELTA_Y:Float = -30;
+
+	/**
+	 * 把音箱摆到 nene 的座位下：
+	 * - 横向跟舞台落点 `gfGroup`（原版就是吃 stage json 的 girlfriend 横坐标，不吃角色 x）；
+	 * - 纵向直接跟 nene 本体的 **y**，人怎么动、凳子怎么动。
+	 *
+	 * ⚠️ `Character` 是 gfGroup 的成员，`FlxSpriteGroup.preAdd()` 已经把组的 x/y 加进子对象坐标，
+	 * 所以 `gf.y` 本身就是**世界坐标**，这里**不能**再叠一次 `group.y`
+	 * （2026-12-13 第一次改就踩了这个：音箱凭空低了整个锚点 400~800px）。
+	 * @param xOffset 音箱相对舞台落点的横向微调（原版 0）
+	 */
+	public static function placeUnderNene(abot:ABotSpeaker, group:FlxSpriteGroup, nene:FlxSprite, ?xOffset:Float = 0):Void
+	{
+		if (abot == null) return;
+		abot.x = group.x + xOffset;
+		abot.y = (nene != null ? nene.y : group.y) + SEAT_DELTA_Y;
+	}
+
 	#if funkin.vis
 	var analyzer:SpectralAnalyzer;
 	/** 建分析器那一刻的通道源。暂停 → 恢复会换一个新的，靠它判断分析器是不是该重建。 */

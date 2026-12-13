@@ -75,7 +75,9 @@ class PhillyBlazin extends BaseStage
 			add(additionalLighten);
 		}
 
-		abot = new ABotSpeaker(gfGroup.x, gfGroup.y + 550);
+		// 音箱跟 nene 本体走（纵向坐姿差见 ABotSpeaker.SEAT_DELTA_Y），别自己拼 gfGroup.y + 550。
+		// 这里只建、不摆：create() 跑在 PlayState 建角色之前（gf 还是 null），位置留给 createPost。
+		abot = new ABotSpeaker();
 		add(abot);
 		
 		if(ClientPrefs.data.shaders)
@@ -112,11 +114,14 @@ class PhillyBlazin extends BaseStage
 	
 	override function createPost()
 	{
-		// 原版 weekend1 的 nene 用主版角色 json，其 position 已按 Pico Mix 统一到 380；
-		// 这里把原版舞台的 200 补回本体，音箱基于 gfGroup 独立定位、不受影响，保持「人坐在音箱上」。
+		// nene 的 200px 座位补偿已进 stage json（`phillyBlazin.json` 的 girlfriend y = 795），
+		// 这里不再动角色；横向与 weekend1 同一套口径（图集内容中心偏右），音箱不吃这个值。
 		var gfChar:String = PlayState.SONG.gfVersion;
 		if (gf != null && gfChar != null && gfChar.toLowerCase().startsWith('nene'))
-			gf.y += 200;
+			gf.x += PhillyStreets.NENE_SEAT_X;
+
+		// 角色已建好，音箱按「跟 nene 本体」摆正。
+		ABotSpeaker.placeUnderNene(abot, gfGroup, gf);
 
 		FlxG.camera.focusOn(camFollow.getPosition());
 		FlxG.camera.fade(FlxColor.BLACK, 1.5, true, null, true);
