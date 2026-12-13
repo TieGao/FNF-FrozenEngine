@@ -197,6 +197,13 @@ class PhillyStreets extends BaseStage
 	var noteTypes:Array<String> = [];
 	override function createPost()
 	{
+		// 原版 weekend1 的 nene 用主版角色 json；其 position 已按 Pico Mix 的 V-Slice 舞台统一到 380，
+		// 这里只在本类（非 erect 子类）把原版舞台的 200 补回来，保持 weekend1 原有画面。
+		// 音箱基于 gfGroup 独立定位、不吃角色 position，故只动本体即可维持「人坐在音箱上」。
+		var gfChar:String = PlayState.SONG.gfVersion;
+		if (gf != null && gfChar != null && gfChar.toLowerCase().startsWith('nene'))
+			gf.y += 200;
+
 		var unspawnNotes:Array<Note> = cast game.unspawnNotes;
 		for (note in unspawnNotes)
 		{

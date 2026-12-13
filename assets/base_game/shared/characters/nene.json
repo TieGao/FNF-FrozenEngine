@@ -569,7 +569,7 @@
 	"image": "characters/nene",
 	"position": [
 		390,
-		580
+		380
 	],
 	"healthicon": "face",
 	"flip_x": false,

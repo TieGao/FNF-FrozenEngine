@@ -31,9 +31,11 @@ class PhillyStreetsErect extends PhillyStreets
 	 * 历史：2026-11-08 这里曾写死一句 `gf.y -= 200`，位置写在 abot 的位移之前、
 	 * 而 abot 只抄 GF_OFFSET，结果只有 nene 上移 200、音箱原地不动 ——
 	 * 两者相对距离从 Psych 原版的 350 被拉成 550，实机看着就是错位。
-	 * 现在把这段挪进 NENE_OFFSET 并由 abot 一并吃下，相对关系恢复 350。
+	 * 现在这段归 NENE_OFFSET 统一管、abot 一并吃下。
+	 * 2026-12-13：nene.json 的 position 从 580 统一到 380（对齐 Pico Mix 的 V-Slice 舞台），
+	 * 本值随之从 -200 改为 0，人／音箱一起少压 200，相对距离不变、画面与改前一致。
 	 */
-	static var NENE_OFFSET:Array<Float> = [0, -200]; // 实机调过的 nene 高度（stage json 425 + json position 200 - 200）
+	static var NENE_OFFSET:Array<Float> = [0, 0]; // nene.json 的 position 已统一到 380，这里不再额外下压；相对音箱关系见 applyCharacterOffsets
 
 	/** 雾带配置：6 组 × 3 张，同组互相追尾、出屏后绕回队尾。 */
 	static var MIST_IMAGE:Array<String> = ['mistMid', 'mistMid', 'mistBack', 'mistMid', 'mistBack', 'mistMid'];
@@ -159,7 +161,6 @@ class PhillyStreetsErect extends PhillyStreets
 		paper.visible = false;
 		add(paper);
 	}
-
 	override function createPost():Void
 	{
 		super.createPost(); // 音箱堆 / nene 工具等

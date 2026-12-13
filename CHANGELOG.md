@@ -11,6 +11,7 @@
 
 #### 改动
 
+- 统筹角色与舞台资源：所有角色/图集/舞台定义统一收进主版基础资源，Erect 与 Pico Mix 包只保留曲目音频、谱面与周定义，靠资源回退读取主版，避免同一角色在多包各存一份导致的内容不一致。
 - 自由模式把原版与模组彻底分开，不再混排成一个长列表；首次进入时先让你选原版还是模组，之后记住你的选择。
 
 #### 修复
@@ -32,6 +33,7 @@
 
 #### Changed
 
+- Centralized character and stage assets into the base game: all characters, atlases and stage definitions now live in one place, while Erect / Pico Mix packs keep only song audio, charts and week data and fall back to the base assets, avoiding the same character drifting apart across packs.
 - Freeplay keeps vanilla and mod songs in separate views instead of one long mixed list; the first visit asks which one you want and remembers the choice.
 
 #### Fixed

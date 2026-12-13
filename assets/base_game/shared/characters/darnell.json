@@ -1,410 +1,134 @@
 {
 	"animations": [
 		{
+			"offsets": [0, 0],
+			"fps": 24,
 			"anim": "idle",
-			"fps": 24,
-			"loop": false,
-			"offsets": [
-				0,
-				0
-			],
 			"name": "Darnell ALL ANIMS",
-			"indices": [
-				0,
-				1,
-				2,
-				3,
-				4,
-				5,
-				6,
-				7,
-				8,
-				9,
-				10,
-				11,
-				12,
-				13
-			]
+			"loop": false,
+			"indices": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
 		},
 		{
+			"offsets": [0, 0],
+			"fps": 24,
 			"anim": "singLEFT",
-			"fps": 24,
-			"loop": false,
-			"offsets": [
-				0,
-				0
-			],
 			"name": "Darnell ALL ANIMS",
-			"indices": [
-				14,
-				15,
-				16,
-				17,
-				18,
-				19,
-				20,
-				21,
-				22,
-				23,
-				24,
-				25
-			]
+			"loop": false,
+			"indices": [14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25]
 		},
 		{
+			"offsets": [0, 0],
+			"fps": 24,
 			"anim": "singLEFT-hold",
-			"fps": 24,
-			"loop": true,
-			"offsets": [
-				0,
-				0
-			],
 			"name": "Darnell ALL ANIMS",
-			"indices": [
-				19,
-				20,
-				21,
-				22,
-				23,
-				24,
-				25
-			]
+			"loop": true,
+			"indices": [19, 20, 21, 22, 23, 24, 25]
 		},
 		{
+			"offsets": [0, 0],
+			"fps": 24,
 			"anim": "singDOWN",
-			"fps": 24,
-			"loop": false,
-			"offsets": [
-				0,
-				0
-			],
 			"name": "Darnell ALL ANIMS",
-			"indices": [
-				26,
-				27,
-				28,
-				29,
-				30,
-				31,
-				32,
-				33,
-				34,
-				35,
-				36,
-				37
-			]
+			"loop": false,
+			"indices": [26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37]
 		},
 		{
+			"offsets": [0, 0],
+			"fps": 24,
 			"anim": "singDOWN-hold",
-			"fps": 24,
-			"loop": true,
-			"offsets": [
-				0,
-				0
-			],
 			"name": "Darnell ALL ANIMS",
-			"indices": [
-				33,
-				34,
-				35,
-				36,
-				37
-			]
+			"loop": true,
+			"indices": [33, 34, 35, 36, 37]
 		},
 		{
+			"offsets": [0, 0],
+			"fps": 24,
 			"anim": "singUP",
-			"fps": 24,
-			"loop": false,
-			"offsets": [
-				0,
-				0
-			],
 			"name": "Darnell ALL ANIMS",
-			"indices": [
-				50,
-				51,
-				52,
-				53,
-				54,
-				55,
-				56,
-				57,
-				58,
-				59,
-				60,
-				61
-			]
+			"loop": false,
+			"indices": [50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61]
 		},
 		{
+			"offsets": [0, 0],
+			"fps": 24,
 			"anim": "singUP-hold",
-			"fps": 24,
-			"loop": true,
-			"offsets": [
-				0,
-				0
-			],
 			"name": "Darnell ALL ANIMS",
-			"indices": [
-				57,
-				58,
-				59,
-				60,
-				61
-			]
+			"loop": true,
+			"indices": [57, 58, 59, 60, 61]
 		},
 		{
+			"offsets": [0, 0],
+			"fps": 24,
 			"anim": "singRIGHT",
-			"fps": 24,
-			"loop": false,
-			"offsets": [
-				0,
-				0
-			],
 			"name": "Darnell ALL ANIMS",
-			"indices": [
-				38,
-				39,
-				40,
-				41,
-				42,
-				43,
-				44,
-				45,
-				46,
-				47,
-				48,
-				49
-			]
+			"loop": false,
+			"indices": [38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49]
 		},
 		{
+			"offsets": [0, 0],
+			"fps": 24,
 			"anim": "singRIGHT-hold",
-			"fps": 24,
+			"name": "Darnell ALL ANIMS",
 			"loop": true,
-			"offsets": [
-				0,
-				0
-			],
-			"name": "Darnell ALL ANIMS",
-			"indices": [
-				43,
-				44,
-				45,
-				46,
-				47,
-				48,
-				49
-			]
+			"indices": [43, 44, 45, 46, 47, 48, 49]
 		},
 		{
+			"offsets": [0, 0],
+			"fps": 24,
 			"anim": "laugh",
-			"fps": 24,
-			"loop": false,
-			"offsets": [
-				0,
-				0
-			],
 			"name": "Darnell ALL ANIMS",
-			"indices": [
-				62,
-				63,
-				64,
-				65,
-				66,
-				67,
-				68,
-				69,
-				70,
-				71,
-				72,
-				73
-			]
+			"loop": false,
+			"indices": [62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73]
 		},
 		{
+			"offsets": [0, 0],
+			"fps": 24,
 			"anim": "laughCutscene",
-			"fps": 24,
-			"loop": false,
-			"offsets": [
-				0,
-				0
-			],
 			"name": "Darnell ALL ANIMS",
-			"indices": [
-				63,
-				64,
-				65,
-				66,
-				67,
-				68,
-				63,
-				64,
-				65,
-				66,
-				67,
-				68,
-				63,
-				64,
-				65,
-				66,
-				67,
-				68,
-				63,
-				64,
-				65,
-				66,
-				67,
-				68,
-				63,
-				64,
-				65,
-				66,
-				67,
-				68
-			]
+			"loop": false,
+			"indices": [63, 64, 65, 66, 67, 68, 63, 64, 65, 66, 67, 68, 63, 64, 65, 66, 67, 68, 63, 64, 65, 66, 67, 68, 63, 64, 65, 66, 67, 68]
 		},
 		{
+			"offsets": [0, 0],
+			"fps": 24,
 			"anim": "lightCan",
-			"fps": 24,
-			"loop": false,
-			"offsets": [
-				0,
-				0
-			],
 			"name": "Darnell ALL ANIMS",
-			"indices": [
-				74,
-				75,
-				76,
-				77,
-				78,
-				79,
-				80,
-				81,
-				82,
-				83,
-				84,
-				85,
-				86,
-				87,
-				88
-			]
+			"loop": false,
+			"indices": [74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88]
 		},
 		{
+			"offsets": [0, 0],
+			"fps": 24,
 			"anim": "kickCan",
-			"fps": 24,
-			"loop": false,
-			"offsets": [
-				0,
-				0
-			],
 			"name": "Darnell ALL ANIMS",
-			"indices": [
-				89,
-				90,
-				91,
-				92,
-				93,
-				94,
-				95,
-				96,
-				97,
-				98,
-				99,
-				100
-			]
+			"loop": false,
+			"indices": [89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100]
 		},
 		{
+			"offsets": [0, 0],
+			"fps": 24,
 			"anim": "kneeCan",
-			"fps": 24,
-			"loop": false,
-			"offsets": [
-				0,
-				0
-			],
 			"name": "Darnell ALL ANIMS",
-			"indices": [
-				101,
-				102,
-				103,
-				104,
-				105,
-				106,
-				107,
-				108,
-				109,
-				110,
-				111
-			]
+			"loop": false,
+			"indices": [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111]
 		},
 		{
-			"anim": "pissed",
+			"offsets": [0, 0],
 			"fps": 24,
-			"loop": false,
-			"offsets": [
-				0,
-				0
-			],
+			"anim": "pissed",
 			"name": "Darnell ALL ANIMS",
-			"indices": [
-				112,
-				113,
-				114,
-				115,
-				116,
-				117,
-				118,
-				119,
-				120,
-				121,
-				122,
-				123,
-				124,
-				125,
-				126,
-				127,
-				128,
-				129,
-				130,
-				131,
-				132,
-				133,
-				134,
-				135,
-				136,
-				137,
-				138,
-				139,
-				140,
-				141,
-				142,
-				143,
-				144,
-				145,
-				146,
-				147,
-				148,
-				149,
-				150,
-				151
-			]
+			"loop": false,
+			"indices": [112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151]
 		}
 	],
 	"vocals_file": "",
 	"no_antialiasing": false,
 	"image": "characters/darnell",
-	"position": [
-		479,
-		568
-	],
+	"position": [479, 568],
 	"healthicon": "darnell",
 	"flip_x": false,
-	"healthbar_colors": [
-		115,
-		94,
-		176
-	],
-	"camera_position": [
-		-150,
-		100
-	],
+	"healthbar_colors": [115, 94, 176],
+	"camera_position": [-310, 70],
 	"sing_duration": 6.1,
 	"scale": 1,
 	"_editor_isPlayer": false

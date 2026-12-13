@@ -112,6 +112,12 @@ class PhillyBlazin extends BaseStage
 	
 	override function createPost()
 	{
+		// 原版 weekend1 的 nene 用主版角色 json，其 position 已按 Pico Mix 统一到 380；
+		// 这里把原版舞台的 200 补回本体，音箱基于 gfGroup 独立定位、不受影响，保持「人坐在音箱上」。
+		var gfChar:String = PlayState.SONG.gfVersion;
+		if (gf != null && gfChar != null && gfChar.toLowerCase().startsWith('nene'))
+			gf.y += 200;
+
 		FlxG.camera.focusOn(camFollow.getPosition());
 		FlxG.camera.fade(FlxColor.BLACK, 1.5, true, null, true);
 
