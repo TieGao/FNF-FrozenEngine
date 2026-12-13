@@ -77,6 +77,18 @@ class AudioVisSupport
 		return buffer != null && !isDecoded(buffer);
 	}
 
+	/**
+		当前通道上真正在播的源。
+
+		暂停 / 停播时 `FlxSound` 会把整条 `SoundChannel` 丢掉（连同它的 `AudioSource` 一起 dispose），
+		恢复时 `play()` 再新建一个 —— 分析器手里的那个就此变成死源。
+	**/
+	public static function liveSource(snd:FlxSound):AudioSource
+	{
+		if (snd == null) return null;
+		return analysisSource(snd);
+	}
+
 	static function sourceBuffer(snd:FlxSound):AudioBuffer
 	{
 		var sound:Sound = @:privateAccess snd._sound;

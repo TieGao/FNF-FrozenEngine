@@ -2,6 +2,7 @@ package objects;
 
 #if funkin.vis
 import funkin.vis.dsp.SpectralAnalyzer;
+import lime.media.AudioSource;
 #if funkin_vis_v2_bar
 import funkin.vis.dsp.Bar;
 #else
@@ -14,6 +15,8 @@ class AudioDisplay extends FlxSpriteGroup
 {
 	#if funkin.vis
 	var analyzer:SpectralAnalyzer;
+	/** 建分析器那一刻的通道源。暂停 → 恢复会换一个新的，靠它判断分析器是不是该重建。 */
+	var analyzerSource:AudioSource;
 	#end
 
 	public var snd:FlxSound;
@@ -48,9 +51,7 @@ class AudioDisplay extends FlxSpriteGroup
 		if (snd != null)
 		{
 			#if funkin.vis
-			var quality:Int = ClientPrefs.data.relaxAudioDisplayQuality;
-			if (quality < 1) quality = 1;
-			analyzer = AudioVisSupport.makeAnalyzer(snd, line, 1, 5, 256 * quality);
+			buildAnalyzer(snd);
 			#end
 		}
 	}
@@ -81,6 +82,7 @@ class AudioDisplay extends FlxSpriteGroup
 		}
 
 		#if funkin.vis
+		refreshAnalyzer();
 		if (analyzer != null)
 			getValues = analyzer.getLevels();
 		else
@@ -113,16 +115,16 @@ class AudioDisplay extends FlxSpriteGroup
 		if (snd != null)
 		{
 			#if funkin.vis
-			var quality:Int = ClientPrefs.data.relaxAudioDisplayQuality;
-			if (quality < 1) quality = 1;
-			analyzer = AudioVisSupport.makeAnalyzer(snd, line, 1, 5, 256 * quality);
+			buildAnalyzer(snd);
 			stopUpdate = false;
 			#end
 		}
 		else
 		{
 			#if funkin.vis
+			if (analyzer != null) analyzer.dispose();
 			analyzer = null;
+			analyzerSource = null;
 			#end
 			stopUpdate = true;
 		}
@@ -133,12 +135,47 @@ class AudioDisplay extends FlxSpriteGroup
 		#if funkin.vis
 		if (snd != null && analyzer == null)
 		{
-			var quality:Int = ClientPrefs.data.relaxAudioDisplayQuality;
-			if (quality < 1) quality = 1;
-			analyzer = AudioVisSupport.makeAnalyzer(snd, line, 1, 5, 256 * quality);
+			buildAnalyzer(snd);
 		}
 		#end
 	}
+
+	#if funkin.vis
+	/** 建分析器，并记下当时的通道源（暂停 / 恢复后靠它判断要不要重建）。 */
+	function buildAnalyzer(s:FlxSound):Void
+	{
+		if (analyzer != null)
+		{
+			analyzer.dispose();
+			analyzer = null;
+		}
+		if (s == null)
+		{
+			analyzerSource = null;
+			return;
+		}
+
+		var quality:Int = ClientPrefs.data.relaxAudioDisplayQuality;
+		if (quality < 1) quality = 1;
+
+		analyzerSource = AudioVisSupport.liveSource(s);
+		analyzer = AudioVisSupport.makeAnalyzer(s, line, 1, 5, 256 * quality);
+	}
+
+	/**
+		`FlxSound.pause()` 会停掉并销毁通道（`AudioSource` 一起 dispose），恢复时 `play()` 新建一个。
+		分析器绑的还是旧的死源：`isPlaying()` 恒假 → 频谱一直停在最后一帧，条形图不再跳动。
+	**/
+	function refreshAnalyzer():Void
+	{
+		if (analyzer == null) return;
+
+		var live:AudioSource = AudioVisSupport.liveSource(snd);
+		if (live == null || live == analyzerSource) return;
+
+		buildAnalyzer(snd);
+	}
+	#end
 
 	var animFrame:Int = 0;
 
@@ -187,8 +224,10 @@ class AudioDisplay extends FlxSpriteGroup
 		#if funkin.vis
 		if (analyzer != null)
 		{
+			analyzer.dispose();
 			analyzer = null;
 		}
+		analyzerSource = null;
 		#end
 		super.destroy();
 	}

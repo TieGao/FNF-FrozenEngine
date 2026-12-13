@@ -83,7 +83,16 @@ class StageWeek1 extends BaseStage
 						new FlxTimer().start(0.12, function(tmr:FlxTimer) {
 							dadbattleLight.alpha = 0.375;
 						});
-						dadbattleLight.setPosition(who.getGraphicMidpoint().x - dadbattleLight.width / 2, who.y + who.height - dadbattleLight.height + 50);
+
+						// 分尸图（animate atlas）角色没有 hitbox（width/height 恒为 0），
+						// 照 getMidpoint() / y+height 算会把聚光灯挪到腰上、亮部沉到地板下面。
+						var b:Array<Float> = (who != null && who.isAnimateAtlas) ? who.getVisualBounds() : null;
+						if (b != null && b[2] > 0 && b[3] > 0)
+							dadbattleLight.setPosition(b[0] + b[2] * 0.5 - dadbattleLight.width / 2,
+								b[1] + b[3] - dadbattleLight.height + 50);
+						else if (who != null)
+							dadbattleLight.setPosition(who.getGraphicMidpoint().x - dadbattleLight.width / 2,
+								who.y + who.height - dadbattleLight.height + 50);
 						FlxTween.tween(dadbattleFog, {alpha: 0.7}, 1.5, {ease: FlxEase.quadInOut});
 
 					default:

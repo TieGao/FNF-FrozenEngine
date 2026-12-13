@@ -331,11 +331,7 @@ class ModFolderSubstate extends MusicBeatSubstate
 		var contentMode:Bool = parent != null && parent.isContentMode();
 		var filter:String = FreeplayState.sourceFilter;
 
-		addItem(Language.getPhrase('mod_folder_all', 'ALL'),
-			Language.getPhrase('mod_folder_all_desc', 'Show all songs'),
-			null, null, KIND_FILTER, itemIndex, startY, !contentMode && filter == 'all', 'all', null);
-		itemIndex++;
-
+		// 不再提供 ALL：原版与模组的歌不混在一个列表里，进哪一栏就看哪一栏
 		addItem(Language.getPhrase('mod_folder_vanilla', 'Vanilla'),
 			Language.getPhrase('mod_folder_vanilla_desc', 'Official songs: base weeks + content packs'),
 			null, 'vanilla', KIND_SOURCE, itemIndex, startY, !contentMode && filter == 'vanilla');
@@ -910,6 +906,10 @@ class ModFolderSubstate extends MusicBeatSubstate
 	{
         parent.inModFolderSelector = false;
 		super.close();
+        // 首启引导被 ESC 关掉（而不是真的选了一栏）时兜底选一栏，别让玩家每次进来都被拦。
+        // 必须在 super.close() 之后：否则子状态还挂着，父状态会因为 inModFolderSelector 已放开
+        // 而先按新列表摆一帧卡片。
+        parent.onSourcePickerDismissed();
 	}
 
 	var closingTimer:Float = 0;

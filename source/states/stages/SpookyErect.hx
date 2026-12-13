@@ -35,18 +35,24 @@ class SpookyErect extends BaseStage
 	static inline var DARK_TINT:Int = 0x070711;
 
 	/**
-	 * 亮色孪生与暗色本体（VS 分尸图）的**视觉中心注册差**。
-	 * 分尸图内容画在原点左上、sparrow 在右下，直接同步 x/y 会错开几百像素：
+	 * 亮色孪生与暗色本体的**视觉中心注册差**。
 	 * 补偿 = dark视觉中心 − light视觉中心（对齐到首帧 bbox，见 fnf-vslice-atlas-porting skill §3）。
-	 * 只列差得远的成对角色；官方成对导出的（spooky-dark/pico-dark 对 base 图）差异可忽略。
+	 *
+	 * 2026-12 bf / gf 换成 V-Slice 分尸图以后，这对明暗**两侧都是 atlas 且逐帧同源导出**：
+	 * 逐帧比对 214 帧（bf）/ 67 帧（gf），中心差在 idle 与全部常用帧上恒为 0；
+	 * 只有 cheer（bf，差 35px）和 singLEFT/DOWN/UP（gf，差 2~11px）因为原画内容本身画得不同
+	 * 才有偏移 —— 那是贴图内容而不是注册点，且闪电视觉下播的是 scared 不是这几个，不用补偿。
+	 *
+	 * 旧值 `bf-dark [-203,-210]` / `gf-dark [-149,-325]` 是 light 侧还是 sparrow 时的量：
+	 * 现在沿用会把亮色孪生整体推偏两百多像素，闪电瞬间看到的正是"亮暗两套没对齐"。
 	 */
 	static var TWIN_CENTER_OFFSET:Map<String, Array<Float>> = [
-		// dark: nene-dark 与 light: nene 自 10-18 起 PicoMix 两侧都是同一套官方 atlas（几何同源）→ 差为 0
+		// dark: nene-dark 与 light: nene 两侧都是同一套官方 atlas（几何同源）→ 差为 0
 		'nene-dark' => [0, 0],
-		// dark: bf-dark(atlas Erect 包) 中心(0.7,6.1)；light: base bf(sparrow) 中心(204,216)
-		'bf-dark' => [-203, -210],
-		// dark: gf-dark(atlas Erect 包) 中心(202.3,5.7)；light: base gf(sparrow) 中心(351.5,330.5)
-		'gf-dark' => [-149, -325],
+		// dark: bf-dark(atlas) 与 light: bf(atlas) 同源导出 → 0（旧值按 sparrow 算，已作废）
+		'bf-dark' => [0, 0],
+		// dark: gf-dark(atlas) 与 light: gf(atlas) 同源导出 → 0（同上）
+		'gf-dark' => [0, 0],
 	];
 
 	/**

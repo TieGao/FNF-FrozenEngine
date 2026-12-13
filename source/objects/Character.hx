@@ -606,7 +606,15 @@ class Character extends FlxSprite
 		}
 	}
 
-	/** 当前帧渲染内容的 [左, 上, 宽, 高]；atlas 角色的 width/height 恒为 0，不能用它算站位。 */
+	/**
+	 * 当前帧渲染内容的 [左, 上, 宽, 高]（世界坐标）；atlas 角色的 width/height 恒为 0，不能用它算站位。
+	 *
+	 * ⚠️ `atlas.relativeX/relativeY` 是 flxanimate 在 `draw()` 里按 **「世界坐标 − 相机 scroll」** 量的
+	 * （`drawLimb` 用的是 `getScreenPosition()`，矩阵交给 `camera.drawPixels` 后就是相机空间），
+	 * 所以玩法中相机跟着角色跑时直接把它当世界坐标，包围盒会整体被推掉一个镜头位移。
+	 * 这里加回 scroll —— 用法见 `StageErect` 的聚光灯、`PhillyErect` 的替身站位。
+	 * 另外 `frameWidth/Height` 是 `draw()` 量出来的实际渲染尺寸，**已经含 scale / flip**，不要再乘。
+	 */
 	public function getVisualBounds():Array<Float>
 	{
 		if (!isAnimateAtlas)
@@ -624,8 +632,11 @@ class Character extends FlxSprite
 			atlas.draw();
 			atlas.alpha = lastAlpha;
 		}
-		return [x + atlas.relativeX, y + atlas.relativeY,
-			atlas.frameWidth * scale.x, atlas.frameHeight * scale.y];
+		var cam:FlxCamera = getDefaultCamera();
+		var scrollX:Float = (cam != null) ? cam.scroll.x * scrollFactor.x : 0;
+		var scrollY:Float = (cam != null) ? cam.scroll.y * scrollFactor.y : 0;
+		return [x + atlas.relativeX + scrollX, y + atlas.relativeY + scrollY,
+			atlas.frameWidth, atlas.frameHeight];
 	}
 
 	public override function destroy()

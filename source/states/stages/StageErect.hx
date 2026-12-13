@@ -3,7 +3,6 @@ package states.stages;
 #if STAGE_ERECT
 import flixel.FlxSprite;
 import flixel.math.FlxPoint;
-import flixel.math.FlxRect;
 import flixel.util.FlxTimer;
 import flixel.tweens.FlxTween;
 import flixel.tweens.FlxEase;
@@ -132,16 +131,16 @@ class StageErect extends BaseStage
 			if (who != null && spotlight != null)
 			{
 				// 分尸图（animate atlas）角色没有 hitbox：Character 从不设 frames，width/height 恒为 0，
-				// getMidpoint() 会塌成 (x, y) = 精灵左上角、who.y + who.height 也等于顶边
-				// → 聚光灯跑到角色左上角。改用 FlxAnimate 自己按帧算出的绘制包围盒当锚点。
+				// getMidpoint() / getGraphicBounds() 只会落到精灵原点（≈ 脚底上方几百像素），
+				// 聚光灯于是挪到角色腰上、亮的那一头沉到地板下面（看着就是「变小 + 没打在 dad 上」）。
+				// 改用渲染内容盒的「底边中点」当锚点。
+				var b:Array<Float> = who.isAnimateAtlas ? who.getVisualBounds() : null;
 				var anchorX:Float;
 				var anchorY:Float;
-				if (who.isAnimateAtlas && who.atlas != null && who.atlas.frameWidth > 0)
+				if (b != null && b[2] > 0 && b[3] > 0)
 				{
-					var bounds:FlxRect = who.atlas.getGraphicBounds();
-					anchorX = bounds.left + bounds.width * 0.5;
-					anchorY = bounds.bottom;
-					bounds.put();
+					anchorX = b[0] + b[2] * 0.5;
+					anchorY = b[1] + b[3];
 				}
 				else
 				{

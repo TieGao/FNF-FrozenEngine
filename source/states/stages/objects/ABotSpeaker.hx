@@ -2,6 +2,7 @@ package states.stages.objects;
 
 #if funkin.vis
 import funkin.vis.dsp.SpectralAnalyzer;
+import lime.media.AudioSource;
 #if funkin_vis_v2_bar
 import funkin.vis.dsp.Bar;
 #else
@@ -32,6 +33,8 @@ class ABotSpeaker extends FlxSpriteGroup
 
 	#if funkin.vis
 	var analyzer:SpectralAnalyzer;
+	/** 建分析器那一刻的通道源。暂停 → 恢复会换一个新的，靠它判断分析器是不是该重建。 */
+	var analyzerSource:AudioSource;
 	#end
 	var volumes:Array<Float> = [];
 
@@ -40,6 +43,11 @@ class ABotSpeaker extends FlxSpriteGroup
 	{
 		snd = changed;
 		#if funkin.vis
+		if (analyzer != null)
+		{
+			analyzer.dispose();
+			analyzer = null;
+		}
 		initAnalyzer();
 		#end
 		return snd;
@@ -165,6 +173,9 @@ class ABotSpeaker extends FlxSpriteGroup
 	{
 		super.update(elapsed);
 
+		// 暂停 → 恢复换过通道时，分析器还绑着已 dispose 的旧源，频谱会一直停在最后一帧
+		refreshAnalyzer();
+
 		// 没接频谱（snd 未设置）时也能跟着节拍蹦
 		if (analyzer == null && FlxG.state == PlayState.instance)
 		{
@@ -214,8 +225,27 @@ class ABotSpeaker extends FlxSpriteGroup
 	}
 
 	#if funkin.vis
+	/**
+		`FlxSound.pause()` 会停掉并销毁通道（`AudioSource` 一起 dispose），恢复时 `play()` 新建一个。
+		分析器绑的还是旧的死源：`isPlaying()` 恒假 → `SpectralAnalyzer` 一直返回上一帧的频谱，
+		谱柱就定住不动。检测到通道源换了就重建一次分析器。
+	**/
+	function refreshAnalyzer():Void
+	{
+		if (analyzer == null) return;
+
+		var live:AudioSource = AudioVisSupport.liveSource(snd);
+		if (live == null || live == analyzerSource) return;
+
+		analyzer.dispose();
+		analyzer = null;
+		initAnalyzer();
+	}
+
 	public function initAnalyzer()
 	{
+		analyzerSource = AudioVisSupport.liveSource(snd);
+
 		// 流式音轨没有整轨 PCM，这里会退回“单独解一份只给分析用”的路径（见 AudioVisSupport）
 		analyzer = AudioVisSupport.makeAnalyzer(snd, VIZ_MAX, 0.1, 40, #if desktop 256 #else 4096 #end);
 		if (analyzer == null) return;

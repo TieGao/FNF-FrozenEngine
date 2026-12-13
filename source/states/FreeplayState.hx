@@ -199,6 +199,12 @@ class FreeplayState extends MusicBeatState
     var visibleCardMax:Int = -1;
     // 卡片绘制的锚点：懒加载的卡片插入到它之前，保证始终画在背景/信息栏的底层。
     var cardLayer:FlxSprite;
+    /**
+     * 卡片层的"下锚点"：音频频谱这类**必须压在卡片下面**的后景元素插在它之前。
+     * 卡片统一插在 cardLayer 之前，两个锚点把区间切开 —— 层序不再取决于 add 时机
+     * （此前频谱直接 add 到 state 末尾，音乐播放中重建一次就跑到卡片上面去了）。
+     */
+    var cardUnderLayer:FlxSprite;
     
     public var musicPlayer:MusicPlayerLegacy;
 
@@ -306,6 +312,8 @@ class FreeplayState extends MusicBeatState
      * 这里记一个待办，等选择器关掉后的第一帧统一重建。
      */
     var cardsNeedRefresh:Bool = false;
+    /** 首启引导：界面建完的第一帧拉起来源选择器（create 里直接开会拿到半成品布局）。 */
+    var pendingSourcePicker:Bool = false;
 
     /**
      * 顶部搜索栏（Win10 手感）。
@@ -390,6 +398,11 @@ class FreeplayState extends MusicBeatState
     {
         sourceFilter = (filter == null || filter.length == 0) ? 'all' : filter;
         sourceSubFilter = (sub != null && sub.length > 0) ? sub : null;
+        // 选完就写进全局存档：重启仍停在同一来源，首启引导也不会再弹
+        ClientPrefs.data.freeplaySource = sourceFilter;
+        ClientPrefs.data.freeplaySourceSub = (sourceSubFilter == null) ? '' : sourceSubFilter;
+        ClientPrefs.data.freeplaySourceChosen = true;
+        ClientPrefs.saveFreeplayViewState();
         Paths.setChartContext(null, null);
         Mods.currentModDirectory = null;
         onModFolderChanged();
@@ -432,6 +445,11 @@ class FreeplayState extends MusicBeatState
         idleInput = 0;
         lastWindowSelected = -1;
         WeekData.reloadWeekFiles(false);
+        // 恢复上次的来源：原版与模组不再混排，进 Freeplay 直接落在上次那一栏
+        if (ClientPrefs.data.freeplaySource != null && ClientPrefs.data.freeplaySource.length > 0)
+            sourceFilter = ClientPrefs.data.freeplaySource;
+        sourceSubFilter = (ClientPrefs.data.freeplaySourceSub != null && ClientPrefs.data.freeplaySourceSub.length > 0)
+            ? ClientPrefs.data.freeplaySourceSub : null;
         options.keoptions.KEOptionsMenu.isFreeplay = true;
         options.keoptions.KEOptionsMenu.onPlayState = false;
 
@@ -444,6 +462,10 @@ class FreeplayState extends MusicBeatState
         var hasSongs:Bool = loadSongs();
 
         Mods.loadTopMod();
+        // 存档里记的"上次浏览的模组文件夹"优先于 loadTopMod 的"第一个启用模组"
+        if (!isContentMode() && ClientPrefs.data.freeplayLastModFolder != null
+            && ClientPrefs.data.freeplayLastModFolder.length > 0)
+            Mods.currentModDirectory = ClientPrefs.data.freeplayLastModFolder;
         if (isContentMode())
             Mods.currentModDirectory = ClientPrefs.data.customChartModFolder;
 
@@ -480,6 +502,9 @@ class FreeplayState extends MusicBeatState
         }
 
         FlxG.mouse.visible = true;
+
+        // 整个存档第一次进 Freeplay：先让玩家选原版还是模组，别把两堆歌混在一个列表里
+        pendingSourcePicker = !ClientPrefs.data.freeplaySourceChosen;
 
         startRankAnimIfPending();
 
@@ -645,6 +670,11 @@ class FreeplayState extends MusicBeatState
     private function buildCardLayer():Void
     {
         initializeCardSlots();
+
+        cardUnderLayer = new FlxSprite();
+        cardUnderLayer.visible = false;
+        cardUnderLayer.active = false;
+        add(cardUnderLayer);
 
         cardLayer = new FlxSprite();
         cardLayer.visible = false;
@@ -2492,6 +2522,19 @@ class FreeplayState extends MusicBeatState
         {
             super.update(elapsed);
             return;
+        }
+
+        // 首启引导：等界面建完的第一帧再拉选择器。开完这一帧直接收手 ——
+        // 否则同一帧的按键会先被选择器吃掉、再被下面 handleKeyboardInput 处理一次。
+        if (pendingSourcePicker)
+        {
+            pendingSourcePicker = false;
+            if (!inModFolderSelector)
+            {
+                openModFolderSelector();
+                super.update(elapsed);
+                return;
+            }
         }
 
         updateBackgroundScroll();
@@ -4422,6 +4465,38 @@ class FreeplayState extends MusicBeatState
     }
 
     /**
+     * 首启引导被 ESC 关掉、而不是真的选了一栏：给个兜底分类并落盘，
+     * 别让玩家每次进 Freeplay 都被这个选择器拦一次。
+     */
+    public function onSourcePickerDismissed():Void
+    {
+        if (ClientPrefs.data.freeplaySourceChosen) return;
+
+        var hasMods:Bool = false;
+        for (song in allSongs)
+            if (song.folder != null && song.folder.length > 0)
+            {
+                hasMods = true;
+                break;
+            }
+        applySourceFilter(hasMods ? 'mods' : 'vanilla', null);
+    }
+
+    /**
+     * 把"要压在卡片下面"的后景元素挂进 state（音频频谱用）。
+     * 插在 cardUnderLayer 之前 —— 卡片一律插在 cardLayer 之前，所以无论谁先建，
+     * 频谱都恒在卡片之下。
+     */
+    public function attachBelowCards(spr:FlxBasic):Void
+    {
+        if (spr == null || members == null) return;
+        if (members.indexOf(spr) >= 0) return;
+        var idx:Int = (cardUnderLayer != null) ? members.indexOf(cardUnderLayer) : -1;
+        if (idx >= 0) insert(idx, spr);
+        else add(spr);
+    }
+
+    /**
      * ModFolder 面板的「模组菜单」快捷入口。
      * 选中歌与搜索词先做快照（和进 PlayState 同一套），ModsMenu 的 BACK
      * 用 new FreeplayState() 回来时，restoreReturnSelection() 会按全量列表还原选中项。
@@ -4522,6 +4597,13 @@ class FreeplayState extends MusicBeatState
         // 选择器还开着（inModFolderSelector = true）时上面的 updateCardsPosition 是空转，
         // 卡片只能等关掉之后再建 —— 这里挂个待办，保证一定会重建一遍。
         cardsNeedRefresh = true;
+
+        // 记下这次浏览的模组文件夹，下次启动直接回到这里
+        if (!isContentMode())
+        {
+            ClientPrefs.data.freeplayLastModFolder = (Mods.currentModDirectory == null) ? '' : Mods.currentModDirectory;
+            ClientPrefs.saveFreeplayViewState();
+        }
 
         curSelected = 0;
         var selectedSong:NewSongMetaData = songs.length > 0 ? songs[curSelected] : null;

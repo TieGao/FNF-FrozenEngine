@@ -199,8 +199,14 @@ class ToolBar extends FlxSpriteGroup
         audioDisplay.inRelax = true;
         audioDisplay.stopUpdate = false;
         
-        // 添加到父状态
-        if (parentState != null)
+        // 挂到父状态时**固定压在卡片之下**：走 FreeplayState 的下锚点插入。
+        // 别退回 parentState.add() —— 那是追加到 members 末尾，音乐播放中重建一次
+        // 频谱就跑到卡片上面去了（层序随 add 时机漂移）。
+        if (freeplayState != null)
+        {
+            freeplayState.attachBelowCards(audioDisplay);
+        }
+        else if (parentState != null)
         {
             parentState.add(audioDisplay);
         }

@@ -11,7 +11,20 @@
 
 #### 改动
 
+- 自由模式把原版与模组彻底分开，不再混排成一个长列表；首次进入时先让你选原版还是模组，之后记住你的选择。
+
 #### 修复
+
+- 修复暂停再恢复后 Nene 的 ABot 音响音频频谱不再跳动的问题（恢复时音轨换了新的播放源，旧的分析器读不到数据）。
+- 修复自由模式音频频谱在试听重建后盖到卡片上方的问题，现在固定在卡片之下。
+- 修复 Dad Battle 的舞台聚光灯打不到分尸图角色（erect / Pico Mix）的问题：现在按角色的实际绘制范围定位，灯锥压在脚下、左右居中。
+- 修复对手 Pico 按左右键时动作方向相反的问题，与官方一致（可玩版 Pico 不受影响）。
+- 修复 Pico Mix「Pico」开场替身过场里两只 Pico 站位偏右、脚陷进地面的问题：现在按各自正戏角色的实际内容中心（含对手的镜像偏移）与脚底对齐，过场前后站位连续；同时给两只替身和血泊补上抗锯齿。
+- 修复跳过该过场时音效不会停止、跳过提示不显示、跳过后整条 HUD 消失的问题：提示文字和黑幕改挂过场专用相机（不再随镜头缩放飞出屏幕、也不会被隐藏的 HUD 相机吞掉），按一次即可跳过，跳过后正常恢复界面并开始倒计时。
+- 修复该过场的两只替身与血泊没有吃到舞台调色（比正戏角色更亮更艳）的问题：过场在角色拿到 shader 之前就开跑，改为使用舞台自己的染色 shader。
+- 修复 Erect 万圣节周闪电时 BF / GF 的亮色和暗色两套贴图错开两百多像素的问题（分尸图化后旧的对齐补偿失效）。
+- 修正 Pico Mix 的 Tankman 待机动画被设成循环的问题，与官方的单次播放一致。
+- 清理内容包里已无引用的旧散图（Erect 的 `bf_dark` / `gf_dark`，基础资源里 Pico 旧三图集残留），减少约 5 MB。
 
 ### English
 
@@ -19,7 +32,20 @@
 
 #### Changed
 
+- Freeplay keeps vanilla and mod songs in separate views instead of one long mixed list; the first visit asks which one you want and remembers the choice.
+
 #### Fixed
+
+- Fixed Nene's ABot speaker spectrum freezing after pausing and resuming (resuming swaps in a new playback source that the old analyzer can no longer read).
+- Fixed the Freeplay audio visualizer covering the song cards after being rebuilt during playback; it now stays behind the cards.
+- Fixed the Dad Battle stage spotlight missing atlas-based characters (erect / Pico Mix); it now uses the character's actual drawn bounds, so the cone lands on their feet and stays centered.
+- Fixed opponent Pico's left/right pose animations being swapped; now matches official behavior (playable Pico is unaffected).
+- Fixed the Pico Mix "Pico" intro cutscene standing too far right and sinking into the street: each stand-in now lines up with its own character's real drawn center (mirror included for the opponent) and feet, so the framing stays continuous before and after; both stand-ins and the blood pool are anti-aliased.
+- Fixed cutscene sounds continuing to play when the intro is skipped, the skip hint never showing, and the whole HUD staying gone after skipping: the hint and the fade now live on a dedicated cutscene camera (so they neither zoom off screen nor get swallowed by the hidden HUD camera), one press skips, and the HUD and countdown come back properly afterwards.
+- Fixed the cutscene's stand-ins and blood pool missing the stage colour grade (looking brighter and more saturated than the real characters): the cutscene starts before the characters receive their shader, so it now uses the stage's own shader instance.
+- Fixed BF / GF's light and dark sprites misaligning by hundreds of pixels during Erect Week 2 lightning (the old alignment compensation stopped applying once they moved to atlas art).
+- Fixed Pico Mix Tankman's idle animation being set to loop; it plays once again like vanilla.
+- Removed unused legacy spritesheets (Erect's `bf_dark` / `gf_dark` and the old Pico three-atlas leftovers in base assets), about 5 MB saved.
 
 ## 0.6.16 — 2026-12-12
 

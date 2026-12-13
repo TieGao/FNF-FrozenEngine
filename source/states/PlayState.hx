@@ -4105,13 +4105,17 @@ public function reloadCounterColors()
 		{
 			effectiveNoteDiff = cpuControlled ? 0 : note.strumTime - Conductor.songPosition + ClientPrefs.data.ratingOffset;
 		}
+		// strumTime / songPosition 都在歌曲时间轴上，倍速下要除以 playbackRate 才是玩家的真实偏差。
+		// 判定窗口（45ms 等）按真实时间定义，所以判定 / 显示 / 误差条 / 录制必须共用这个口径，
+		// 否则高倍速下 ms 文本显示的是 真实值 × playbackRate（60+ 仍判 sick）。
+		var realNoteDiff:Float = effectiveNoteDiff / playbackRate;
 		var isSus:Bool = note.isSustainNote;
 		if (ClientPrefs.data.hitErrorBarVisible) 
 		{
 			var targetHitErrorBar:HitErrorBar = getSideHitErrorBar(note);
-			if (targetHitErrorBar != null && (!isSus)) targetHitErrorBar.registerHit(-effectiveNoteDiff);
+			if (targetHitErrorBar != null && (!isSus)) targetHitErrorBar.registerHit(-realNoteDiff);
 		}
-		var noteDiff = Math.abs(effectiveNoteDiff);
+		var noteDiff = Math.abs(realNoteDiff);
         vocals.volume = 1;
 		if(!isPlayerMode() && opponentVocals != null)
 			opponentVocals.volume = 1;
@@ -4149,7 +4153,7 @@ public function reloadCounterColors()
 		// 判定弹窗位置（UI / 跟随 BF·GF / 场景中心）：只算 x / y 基准，相机已在 create 里设好
 		var popupBase = getJudgementPopupBase(side);
 		var placement:Float = popupBase.x;
-		var daRating:Rating = Conductor.judgeNote(ratingsData, noteDiff / playbackRate);
+		var daRating:Rating = Conductor.judgeNote(ratingsData, noteDiff);
 		if (!note.ratingDisabled)
 		{
 			var sideRatings:Array<Rating> = getSideRatingsData(side);
@@ -4162,7 +4166,7 @@ public function reloadCounterColors()
         if(!note.ratingDisabled) daRating.hits++;
         note.rating = daRating.name;
         
-		if(frameRep != null) frameRep.recordJudgment(note.strumTime, note.noteData, effectiveNoteDiff / playbackRate, daRating.name, note.isSustainNote);
+		if(frameRep != null) frameRep.recordJudgment(note.strumTime, note.noteData, realNoteDiff, daRating.name, note.isSustainNote);
 		
         if(daRating.noteSplash && !note.noteSplashData.disabled)
             spawnNoteSplashOnNote(note);
@@ -4189,7 +4193,7 @@ public function reloadCounterColors()
         var antialias:Bool = uiInfo.antialias;
         
         // 处理Forever套系逻辑
-        var foreverLogic = processForeverUILogic(daRating, noteDiff, effectiveNoteDiff);
+        var foreverLogic = processForeverUILogic(daRating, noteDiff, realNoteDiff);
         var ratingImageToUse:String = foreverLogic.imageName;
         var useGoldenNumbers:Bool = foreverLogic.useGoldenNumbers;
         
@@ -4241,7 +4245,7 @@ public function reloadCounterColors()
 		if (!ClientPrefs.data.hideHud && daRating.name != "marvelous" && daRating.name != "sick" && ClientPrefs.data.customUI.toLowerCase().contains("forever") && ClientPrefs.data.showEarlyLate)
 		{
 			// 判断是early还是late
-			var isLate:Bool = effectiveNoteDiff > 0;
+			var isLate:Bool = realNoteDiff > 0;
 			var earlyLateType:String = isLate ? "early" : "late";
 			var earlyLatePath:String = "ratings/" + earlyLateType + uiPostfix;
 			
@@ -4304,7 +4308,7 @@ public function reloadCounterColors()
             msText.antialiasing = ClientPrefs.data.antialiasing;
 			msText.setFormat(GameFont.resolve('pixel-latin.ttf'), 16, FlxColor.WHITE, CENTER, OUTLINE, FlxColor.BLACK);
             
-			var msTiming:Float = Math.round(effectiveNoteDiff * 100) / 100;
+			var msTiming:Float = Math.round(realNoteDiff * 100) / 100;
             msText.text = (msTiming >= 0 ? "+" : "") + msTiming + Language.getPhrase('ms', 'ms');
             
             if (ClientPrefs.data.customColor)

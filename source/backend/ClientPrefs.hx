@@ -202,6 +202,18 @@ import states.TitleState;
 	public var cardGlow:Bool = true; // 新增：在 Freeplay 卡片下显示呼吸发光
 	public var freeplayModFolder:Bool = true; // 使用模组文件夹管理器隔离歌曲
 	/**
+	 * Freeplay 上次选择的来源：'vanilla'（原版）/ 'mods'（模组）。
+	 * 原版与模组**不混排**，这个值决定进 Freeplay 时打开哪一栏；
+	 * 首次进入（freeplaySourceChosen = false）会先弹出来源选择器让玩家选。
+	 */
+	public var freeplaySource:String = 'all';
+	/** 来源的二级细分：vanilla → 内容包资源根（或 '__vanilla_base__'）；mods → 模组目录名；空 = 该来源全部。 */
+	public var freeplaySourceSub:String = '';
+	/** 上次浏览的模组文件夹（Mods.currentModDirectory）；启动 Mods.loadTopMod() 之后用它恢复。 */
+	public var freeplayLastModFolder:String = '';
+	/** 是否已经选过来源分类 —— 首次进入 Freeplay 的来源选择引导只弹一次。 */
+	public var freeplaySourceChosen:Bool = false;
+	/**
 	 * Freeplay 列表项（搜索 / 模组选择 / 回放选择）的背景风格。
 	 *   'blur'  → FlxFilteredSprite + BlurFilter 柔光面板（默认）
 	 *   'win8'  → 直角扁平色块
@@ -852,6 +864,18 @@ class ClientPrefs {
 	{
 		defaultKeys = keyBinds.copy();
 		defaultButtons = gamepadBinds.copy();
+	}
+
+	/**
+	 * Freeplay 视图状态（来源分类 / 二级细分 / 最近模组文件夹 / 是否选过来源）即时落盘。
+	 * 不走 saveSettings()：那个会连 controls_v3 一起重写一遍，而切分类这种操作
+	 * 频率不低，没必要连带写第二份存档。
+	 */
+	public static function saveFreeplayViewState():Void
+	{
+		for (key in ['freeplaySource', 'freeplaySourceSub', 'freeplayLastModFolder', 'freeplaySourceChosen'])
+			Reflect.setField(FlxG.save.data, key, Reflect.field(data, key));
+		FlxG.save.flush();
 	}
 
 	public static function saveSettings() {

@@ -65,6 +65,15 @@ class PhillyErect extends BaseStage
 		street = new BGSprite('philly/erect/street', -299, 144, 1, 1);
 		add(street);
 
+		// 舞台调色 shader 必须在这里建：过场在 PlayState.create() 里就开跑了
+		// （startCallback() 在 create() 第 1150 行，createPost() 在第 1168 行），
+		// 那时 boyfriend.shader 还是 null，过场替身会整层漏掉调色。
+		if (ClientPrefs.data.shaders)
+		{
+			stageColorShader = new AdjustColorShader();
+			stageColorShader.apply(-26, -16, -5, 0);
+		}
+
 		// 官方 phillyTrainErect.hxc：玩家为 pico-playable（Pico Mix week3）时先播替身开场过场
 		// 死亡重试会重建 stage，用时间戳避免 2 分钟内重播
 		if (PlayState.SONG != null && PlayState.SONG.player1 == 'pico-playable' && !PlayState.chartingMode)
@@ -76,13 +85,11 @@ class PhillyErect extends BaseStage
 
 	override function createPost()
 	{
-		if (ClientPrefs.data.shaders)
+		if (stageColorShader != null)
 		{
-			var colorShader:AdjustColorShader = new AdjustColorShader();
-			colorShader.apply(-26, -16, -5, 0);
-			applyCharShader(boyfriend, colorShader);
-			applyCharShader(dad, colorShader);
-			applyCharShader(gf, colorShader);
+			applyCharShader(boyfriend, stageColorShader);
+			applyCharShader(dad, stageColorShader);
+			applyCharShader(gf, stageColorShader);
 		}
 	}
 
@@ -151,15 +158,12 @@ class PhillyErect extends BaseStage
 				if (spr.anim.finished) spr.anim.play(spr == dopPlayer ? 'loopPlayer' : 'loopOpponent', true);
 			}
 		}
-		if (dopCutActive && !dopCutSkipped && Controls.instance.justPressed('accept'))
+		// 跳过：提示文本常显，按一次即可跳过（官方是"第一下亮提示、第二下才跳"的两段式，
+		// 实机上第一下看起来完全没反应，所以这里合并成一次按下 + 0.4s 保护期）。
+		if (dopCutActive && !dopCutSkipped && dopPlayer != null)
 		{
-			if (!dopCanSkip)
-			{
-				dopCanSkip = true;
-				if (dopSkipText != null)
-					FlxTween.tween(dopSkipText, {alpha: 1}, 0.5, {ease: FlxEase.quadOut});
-			}
-			else dopSkip();
+			dopCutElapsed += elapsed;
+			if (dopCutElapsed >= 0.4 && dopSkipPressed()) dopSkip();
 		}
 	}
 
@@ -304,7 +308,8 @@ class PhillyErect extends BaseStage
 	var dopCutArmed:Bool = false;
 	var dopCutActive:Bool = false;
 	var dopCutSkipped:Bool = false;
-	var dopCanSkip:Bool = false;
+	/** 过场已播时长：跳过给 0.4s 保护期，避免上一屏残留的 accept 把过场秒掉 */
+	var dopCutElapsed:Float = 0;
 	var dopCutGen:Int = 0;
 	var dopTimers:Array<FlxTimer> = [];
 	var dopPlayer:FlxAnimate;
@@ -319,40 +324,41 @@ class PhillyErect extends BaseStage
 	var dopWasExplodeKill:Bool = false;
 	static var dopLastPlayedAt:Float = 0;
 
+	/** 舞台调色 shader（hue -26 / sat -16 / bright -5 / contrast 0），角色与过场替身共用同一份 */
+	var stageColorShader:AdjustColorShader;
+	/** 过场的独立屏幕相机（官方 camCutscene）：提示文本与黑幕都挂它，不受世界镜头缩放/平移影响 */
+	var camCutscene:FlxCamera;
+
 	/** 射手那只（活下来开枪的） */
 	var dopShooter:FlxAnimate;
 	/** 被打死那只（开场抽着烟、倒地的那只） */
 	var dopDead:FlxAnimate;
-	var dopShooterCenterX:Float = 0;
-	var dopDeadCenterX:Float = 0;
+	/** 过场镜头焦点（创建时由正戏角色的内容中点算出，官方对应 cameraFocusPoint） */
+	var dopShooterFocus:Array<Float> = [0, 0];
+	var dopCigaretteFocus:Array<Float> = [0, 0];
+	/** 过场里播的一次性音效，跳过时要能掐掉（官方 PicoDopplegangerSprite.cancelSounds） */
+	var dopSounds:Array<FlxSound> = [];
 
+	// ---------------------------------------------------------------------------
+	// 站位几何（全部来自实测，不是估算）
+	//
+	// `pico` / `pico-playable` 图集（base 与 PicoMix 是同一份）用 MX 矩阵，
+	// 内容相对注册点：中心 +223、底边（鞋底）+475 —— 由 Animation.json 的 MX 逐帧合成算出。
+	//
+	// `pico_doppleganger` 用 M3D + TRP 结构，静态解算不可靠；这组数是从运行日志反推的：
+	// 过场 0.5s 时 `spr.x + relativeX + cam.scroll` 与 `frameWidth/Height` 给出
+	// 内容中心 +187.75、底边 +74.73（≈75，与旧版手抄常量一致，侧面证明这组数可信）。
+	// ---------------------------------------------------------------------------
+	static inline var PICO_CENTER_X:Float = 223;
+	static inline var PICO_FEET_Y:Float = 475;
 	/**
-	 * 替身过场两个 pico 的落点微调（像素，正数 = 往下 / 往右）。
-	 * 实机对标直接改这里；Y 每 +100 过场整体下移 100，镜头焦点跟着精灵走。
+	 * 替身图集的内容中心，**按动作家族分开**：`*Player` 与 `*Opponent` 两套画法不同。
+	 * 实测（日志反解，两个分支各一次）：Player 家族 +187.75 / +189.25，Opponent 家族 +132.34 / +132.35。
+	 * 用同一个数会让站错侧的那只偏 55px。
 	 */
-	public static var dopplegangerOffsetX:Float = -100;
-	public static var dopplegangerOffsetY:Float = 100;
-
-	/**
-	 * `pico_doppleganger` 图集的几何量（相对精灵注册锚点，像素）。
-	 * 锚点在 pico 膝盖附近：内容从锚点往上约 440、脚底在 +91，左右中心在锚点右侧
-	 * （玩家那只是镜像图，中心偏 171；对手那只 151）。
-	 */
-	static inline var DOP_FEET_Y:Float = 91;
-	static inline var DOP_PLAYER_CENTER_X:Float = 171;
-	static inline var DOP_OPPONENT_CENTER_X:Float = 151;
-	/** 两只 pico 站在街上的横向间距 */
-	static inline var DOP_GAP_X:Float = 700;
-	/** 嘴的位置（相对锚点），香烟从这里飞出去 */
-	static inline var DOP_MOUTH_X:Float = 145;
-	static inline var DOP_MOUTH_Y:Float = -225;
-	/** `cigarette` 图集第 0 帧的内容中心：画布右侧 515 / 翻转后左侧 42，纵向 74 */
-	static inline var CIG_FRAME_RIGHT_X:Float = 515;
-	static inline var CIG_FRAME_LEFT_X:Float = 42;
-	static inline var CIG_FRAME_Y:Float = 74;
-	/** `bloodPool` 图集内容中心（相对锚点） */
-	static inline var BLOOD_CENTER_X:Float = 1362;
-	static inline var BLOOD_CENTER_Y:Float = 626;
+	static inline var DOP_PLAYER_CENTER_X:Float = 188;
+	static inline var DOP_OPPONENT_CENTER_X:Float = 132;
+	static inline var DOP_FEET_Y:Float = 75;
 
 	/**
 	 * 把图集里的帧标签注册成动画。
@@ -368,6 +374,20 @@ class PhillyErect extends BaseStage
 			if (spr.anim.existsByName(name)) continue;
 			spr.anim.addByFrameLabel(name, name, 24, base == 'loop');
 		}
+	}
+
+	/** 播一个过场音效并留引用，跳过时要能掐掉（`Paths.sound()` 返回的是 Sound 对象，不是路径串） */
+	function dopSound(sound:Dynamic):Void
+	{
+		var s:FlxSound = FlxG.sound.play(sound, 1);
+		if (s != null) dopSounds.push(s);
+	}
+
+	function dopStopSounds():Void
+	{
+		for (s in dopSounds)
+			if (s != null) s.stop();
+		dopSounds = [];
 	}
 
 	function createDopplegangerAssets():Void
@@ -387,35 +407,54 @@ class PhillyErect extends BaseStage
 		registerDopplegangerAnims(dopPlayer, 'Player');
 		registerDopplegangerAnims(dopOpponent, 'Opponent');
 
-		// 站位：脚底贴对手的脚底，玩家那只按间距往右挪。
-		// atlas 角色的 x/y 是画布原点且 width/height 恒为 0，必须用渲染内容边界换算。
-		var dadBounds:Array<Float> = dad.getVisualBounds();
-		var groundY:Float = dadBounds[1] + dadBounds[3];
-		var opponentCenterX:Float = dadBounds[0] + dadBounds[2] / 2;
-		var playerCenterX:Float = opponentCenterX + DOP_GAP_X;
+		// 抗锯齿：FlxAnimate 默认 antialiasing = false，分尸图按 .9 缩放后边缘全是硬锯齿。
+		// 这里走 drawPixels 的 smoothing（纹理层过滤），跟全局「抗锯齿」开关一致。
+		var aa:Bool = ClientPrefs.data.antialiasing;
+		dopPlayer.antialiasing = aa;
+		dopOpponent.antialiasing = aa;
+		dopBloodPool.antialiasing = aa;
 
-		dopPlayer.setPosition(playerCenterX - DOP_PLAYER_CENTER_X + dopplegangerOffsetX,
-			groundY - DOP_FEET_Y + dopplegangerOffsetY);
-		dopOpponent.setPosition(opponentCenterX - DOP_OPPONENT_CENTER_X + dopplegangerOffsetX,
-			groundY - DOP_FEET_Y + dopplegangerOffsetY);
+		// 先定两只各自的动作（官方 PicoDopplegangerSprite.doAnim 只决定播哪段）
+		dopPlayer.anim.play((dopPlayerShoots ? 'shoot' : (dopExplode ? 'explode' : 'cigarette')) + 'Player', true);
+		dopOpponent.anim.play((!dopPlayerShoots ? 'shoot' : (dopExplode ? 'explode' : 'cigarette')) + 'Opponent', true);
+
+		// 站位：`char.x/y` **已经含组位移**（`FlxSpriteGroup.add()` 会把 group.x/y 加进成员），
+		// 所以不能再加一次 `+ boyfriendGroup.x`。
+		//
+		// ⚠️ 关键一步：**对手是镜像绘制的**。`flxanimate/FlxAnimate.draw()` 里
+		// `if (flipX) _matrix.a *= -1;`（`tx += width` 那行是注释掉的）→ 绕**本地原点**镜像，
+		// 内容中心相对注册点直接反号。pico.json 的 `flip_x = true` 且它是 player2，
+		// `Character` 里 `flipX = (json.flip_x != isPlayer)` → 对手那只的可见身体在
+		// `dad.x - 223`（336），不是 `dad.x + 223`（782）。漏掉这一步整组会偏 223px。
+		var bfCenterX:Float = boyfriend.x + (boyfriend.flipX ? -PICO_CENTER_X : PICO_CENTER_X);
+		var dadCenterX:Float = dad.x + (dad.flipX ? -PICO_CENTER_X : PICO_CENTER_X);
+		var groundY:Float = boyfriend.y + PICO_FEET_Y;
+
+		// 每只替身压在自己那只正戏角色的内容中心上 → 过场前后站位连续，间距自然等于正戏的 ~670
+		dopPlayer.setPosition(bfCenterX - DOP_PLAYER_CENTER_X, groundY - DOP_FEET_Y);
+		dopOpponent.setPosition(dadCenterX - DOP_OPPONENT_CENTER_X, groundY - DOP_FEET_Y);
 
 		dopShooter = dopPlayerShoots ? dopPlayer : dopOpponent;
 		dopDead = dopPlayerShoots ? dopOpponent : dopPlayer;
-		dopShooterCenterX = dopPlayerShoots ? DOP_PLAYER_CENTER_X : DOP_OPPONENT_CENTER_X;
-		dopDeadCenterX = dopPlayerShoots ? DOP_OPPONENT_CENTER_X : DOP_PLAYER_CENTER_X;
+		// 倒地那只自己的内容中心（Player / Opponent 两套画法数不同）
+		var deadCenterX:Float = dopPlayerShoots ? DOP_OPPONENT_CENTER_X : DOP_PLAYER_CENTER_X;
 
-		// 血泊铺在倒地那只的脚下
-		dopBloodPool.setPosition(dopDead.x + dopDeadCenterX - BLOOD_CENTER_X,
-			dopDead.y + DOP_FEET_Y - BLOOD_CENTER_Y);
+		// 血泊铺在倒地那只脚下（替身自己的脚底 = 原点 + DOP_FEET_Y）
+		dopBloodPool.setPosition(dopDead.x + deadCenterX - 60, dopDead.y + DOP_FEET_Y - 40);
 
-		// 香烟从倒地那只嘴里飞出去：玩家朝左不翻转（往左飞），对手朝右翻转（往右飞）。
-		// 必须把动画名传进 BGSprite 构造 —— 不传 animArray 时 BGSprite 走 loadGraphic，
+		// 香烟：必须把动画名传进 BGSprite 构造 —— 不传 animArray 时 BGSprite 走 loadGraphic，
 		// 整张 cigarette.png 会被当成一帧画出来（看到的"一整个图集"）。
 		dopCigarette = new BGSprite('philly/erect/cigarette', 0, 0, 1, 1, ['cigarette spit'], false);
+		dopCigarette.antialiasing = aa;
 		dopCigarette.flipX = dopPlayerShoots;
-		dopCigarette.setPosition(dopDead.x + DOP_MOUTH_X - (dopPlayerShoots ? CIG_FRAME_LEFT_X : CIG_FRAME_RIGHT_X),
-			dopDead.y + DOP_MOUTH_Y - CIG_FRAME_Y);
+		dopCigarette.setPosition(dopDead.x + deadCenterX - 120, dopDead.y + DOP_FEET_Y - 230);
 		dopCigarette.visible = false;
+
+		// 镜头焦点（官方 cameraFocusPoint）：角色内容中心 + 阵营偏移（对手 +150 / 玩家 -100），纵向取身体中段
+		var bfFocus:Array<Float> = [bfCenterX - 100, groundY - 337];
+		var dadFocus:Array<Float> = [dadCenterX + 150, groundY - 337];
+		dopShooterFocus = dopPlayerShoots ? bfFocus : dadFocus;
+		dopCigaretteFocus = dopPlayerShoots ? dadFocus : bfFocus;
 
 		// 分层：血泊/香烟垫底，射手一侧的替身在上
 		addBehindDad(dopBloodPool);
@@ -432,16 +471,6 @@ class PhillyErect extends BaseStage
 		}
 	}
 
-	/** 镜头焦点：直接按替身精灵的实际位置算（分尸图角色的 getMidpoint 拿到的不是站位）。 */
-	function dopCameraFocus(spr:FlxAnimate, centerOffsetX:Float, isOpponent:Bool):Array<Float>
-	{
-		var cx:Float = spr.x + centerOffsetX;
-		var cy:Float = spr.y + DOP_FEET_Y - 337;   // 身体中段再上移 100，同 PlayState.moveCamera
-		if (isOpponent)
-			return [cx + 150 + game.opponentCameraOffset[0], cy + game.opponentCameraOffset[1]];
-		return [cx - 100 + game.boyfriendCameraOffset[0], cy + game.boyfriendCameraOffset[1]];
-	}
-
 	function dopGangerCutscene()
 	{
 		if (!dopCutArmed) { startCountdown(); return; }   // 防重入
@@ -449,7 +478,7 @@ class PhillyErect extends BaseStage
 		dopLastPlayedAt = Date.now().getTime();
 		dopCutActive = true;
 		dopCutSkipped = false;
-		dopCanSkip = false;
+		dopCutElapsed = 0;
 
 		inCutscene = true;
 		canPause = false;
@@ -457,11 +486,14 @@ class PhillyErect extends BaseStage
 
 		createDopplegangerAssets();
 
-		if (ClientPrefs.data.shaders && boyfriend != null && boyfriend.shader != null)
+		// 过场替身沿用舞台的调色（官方 buildStage：colorShader = AdjustColorShader，
+		// hue -26 / sat -16 / contrast 0 / brightness -5，再挂到两只替身和血泊上）。
+		// 不能拿 boyfriend.shader：过场跑在 create() 里，角色还没拿到 shader。
+		if (stageColorShader != null)
 		{
-			dopPlayer.shader = boyfriend.shader;
-			dopOpponent.shader = boyfriend.shader;
-			dopBloodPool.shader = boyfriend.shader;
+			dopPlayer.shader = stageColorShader;
+			dopOpponent.shader = stageColorShader;
+			dopBloodPool.shader = stageColorShader;
 		}
 
 		boyfriend.visible = false;
@@ -470,31 +502,31 @@ class PhillyErect extends BaseStage
 		dopMusic = FlxG.sound.play(Paths.music('cutscene/' + (dopExplode ? 'cutscene2' : 'cutscene')), 1, false);
 		FlxG.sound.music.pause();   // 官方此时歌还没起，保险静音标题音乐残留
 
-		// 动画 + 音效（官方 PicoDopplegangerSprite.doAnim）
+		// 动画 + 音效（官方 PicoDopplegangerSprite.doAnim）；两只的初始动作已在
+		// createDopplegangerAssets 里按实际要播的帧摆好位，这里不要再 play 一次，
+		// 否则会回到主时间轴首帧、刚量好的落点全白算。
 		var gen = dopCutGen;
-		dopPlayer.anim.play((dopPlayerShoots ? 'shoot' : (dopExplode ? 'explode' : 'cigarette')) + 'Player', true);
-		dopOpponent.anim.play((!dopPlayerShoots ? 'shoot' : (dopExplode ? 'explode' : 'cigarette')) + 'Opponent', true);
 
-		dopTimer(0.3, gen, function() FlxG.sound.play(Paths.sound('cutscene/picoGasp'), 1));
+		dopTimer(0.3, gen, function() dopSound(Paths.sound('cutscene/picoGasp')));
 		if (dopPlayerShoots)
 		{
-			dopTimer(6.29, gen, function() FlxG.sound.play(Paths.sound('cutscene/picoShoot'), 1));
-			dopTimer(10.33, gen, function() FlxG.sound.play(Paths.sound('cutscene/picoSpin'), 1));
+			dopTimer(6.29, gen, function() dopSound(Paths.sound('cutscene/picoShoot')));
+			dopTimer(10.33, gen, function() dopSound(Paths.sound('cutscene/picoSpin')));
 		}
 		else if (dopExplode)
 		{
-			dopTimer(3.7, gen, function() FlxG.sound.play(Paths.sound('cutscene/picoCigarette2'), 1));
-			dopTimer(8.75, gen, function() FlxG.sound.play(Paths.sound('cutscene/picoExplode'), 1));
+			dopTimer(3.7, gen, function() dopSound(Paths.sound('cutscene/picoCigarette2')));
+			dopTimer(8.75, gen, function() dopSound(Paths.sound('cutscene/picoExplode')));
 		}
 		else
 		{
-			dopTimer(3.7, gen, function() FlxG.sound.play(Paths.sound('cutscene/picoCigarette'), 1));
+			dopTimer(3.7, gen, function() dopSound(Paths.sound('cutscene/picoCigarette')));
 		}
 
 		// 相机：两人中点 → 烟 → 射手 → （8.75s 禁跳过）回烟 → 血泊 → 香烟
-		var shooter = dopCameraFocus(dopShooter, dopShooterCenterX, !dopPlayerShoots);
-		var cigarettePos = dopCameraFocus(dopDead, dopDeadCenterX, dopPlayerShoots);
-		var mid = [(shooter[0] + cigarettePos[0]) / 2, (shooter[1] + cigarettePos[1]) / 2];
+		var shooter:Array<Float> = dopShooterFocus;
+		var cigarettePos:Array<Float> = dopCigaretteFocus;
+		var mid:Array<Float> = [(shooter[0] + cigarettePos[0]) / 2, (shooter[1] + cigarettePos[1]) / 2];
 
 		game.isCameraOnForcedPos = true;
 		camFollow.setPosition(mid[0], mid[1]);
@@ -505,7 +537,6 @@ class PhillyErect extends BaseStage
 		dopTimer(6.3, gen, function() game.camFollow.setPosition(shooter[0], shooter[1]));
 		dopTimer(8.75, gen, function() {
 			dopCutSkipped = true;   // 官方在此关闭跳过
-			dopCanSkip = false;
 			if (dopSkipText != null)
 			{
 				FlxTween.tween(dopSkipText, {alpha: 0}, 0.5, {ease: FlxEase.quadIn,
@@ -532,15 +563,39 @@ class PhillyErect extends BaseStage
 		});
 		dopTimer(13, gen, function() dopFinish());
 
-		// 跳过提示
-		dopSkipText = new FlxText(FlxG.width - 344, FlxG.height - 102, 320, 'Skip [Enter]', 20);
-		dopSkipText.font = 'vcr.ttf';
+		// 跳过提示 + 黑幕都挂在过场自己的相机上（官方 camCutscene）。
+		// 挂 camGame 会跟着世界镜头 zoom/平移飞出屏幕；挂 camHUD 又因为过场期间 camHUD.visible = false
+		// 而根本不会被绘制 —— 这就是之前"跳过提示看不见"的两种成因。
+		camCutscene = new FlxCamera();
+		camCutscene.bgColor.alpha = 0;
+		camCutscene.zoom = 1;   // 1:1，文本坐标就是屏幕坐标
+		FlxG.cameras.add(camCutscene, false);
+
+		dopSkipText = new FlxText(FlxG.width - 344, FlxG.height - 102, 320, 'Skip [Enter]', 24);
+		dopSkipText.setFormat(Paths.font('vcr.ttf'), 24, FlxColor.WHITE);
 		dopSkipText.alignment = 'right';
 		dopSkipText.borderSize = 2;
 		dopSkipText.borderColor = FlxColor.BLACK;
 		dopSkipText.scrollFactor.set();
-		dopSkipText.alpha = 0;
+		dopSkipText.cameras = [camCutscene];
 		insert(members.length, dopSkipText);
+	}
+
+	/** 跳过键：accept（Enter / Space）；移动端直接点屏幕 */
+	function dopSkipPressed():Bool
+	{
+		if (Controls.instance.justPressed('accept')) return true;
+		#if mobile
+		if (FlxG.mouse.justPressed) return true;
+		#end
+		return false;
+	}
+
+	function dopDestroyCutCamera():Void
+	{
+		if (camCutscene == null) return;
+		FlxG.cameras.remove(camCutscene, false);
+		camCutscene = null;
 	}
 
 	function dopTimer(sec:Float, gen:Int, fn:Void->Void)
@@ -572,9 +627,11 @@ class PhillyErect extends BaseStage
 		for (t in dopTimers) { try t.cancel(); }
 		dopTimers = [];
 		if (dopMusic != null) { dopMusic.stop(); dopMusic = null; }
+		dopStopSounds();   // 正常收尾也清一次，防止音频对象残留
 		var wasExplodeKill = dopExplode && !dopPlayerShoots;
 		dopWasExplodeKill = wasExplodeKill;
 		dopCleanupSprites();
+		dopDestroyCutCamera();
 
 		if (wasExplodeKill)
 		{
@@ -621,21 +678,41 @@ class PhillyErect extends BaseStage
 		dopCutSkipped = true;
 		dopExplode = false;   // 官方：跳过强制走非爆炸收尾
 		dopCutGen++;
+		var gen:Int = dopCutGen;
 		for (t in dopTimers) { try t.cancel(); }
 		dopTimers = [];
 		if (dopMusic != null) dopMusic.fadeOut(0.5, 0);
-		camHUD.fade(FlxColor.BLACK, 0.5, false, null, true);
-		dopTimer(0.5, dopCutGen, function() {
-			camHUD.fade(FlxColor.BLACK, 0.5, true, null, true);
+		// 官方 skipCutscene：清定时器 + cancelSounds。之前只淡出音乐，正在播的一次性音效
+		// （喘气 / 开枪 / 爆炸）会继续播完 —— 这就是"跳过动画音效不停"。
+		dopStopSounds();
+		if (dopSkipText != null) dopSkipText.visible = false;
+		// 黑幕必须画在过场相机上：过场期间 camHUD.visible = false，对它 fade 一点都看不见。
+		if (camCutscene != null) camCutscene.fade(FlxColor.BLACK, 0.5, false, null, true);
+
+		dopTimer(0.5, gen, function() {
+			if (camCutscene != null) camCutscene.fade(FlxColor.BLACK, 0.5, true, null, true);
 			if (dopMusic != null) { dopMusic.stop(); dopMusic = null; }
+			dopStopSounds();
 			dopCleanupSprites();
 			if (boyfriend != null) boyfriend.visible = true;
 			if (dad != null) dad.visible = true;
 			inCutscene = false;
 			canPause = true;
+			dopCutActive = false;    // 之前漏了：跳过后状态一直卡在"过场中"
+			camHUD.visible = true;   // 之前漏了：跳过后整条 HUD 再也不显示
 			dopRestoreCamera();
 			startCountdown();
+			// 淡出播完再拆相机，提前拆会直接闪一下
+			dopTimer(0.6, gen, function() dopDestroyCutCamera());
 		});
+	}
+
+	override function destroy()
+	{
+		// 过场中途退出（结算 / 切歌）时也要拆掉过场相机：FlxG.cameras 是跨 state 的，
+		// 留下一个空相机会一直排在渲染链末尾。
+		dopDestroyCutCamera();
+		super.destroy();
 	}
 
 	override function startSong()

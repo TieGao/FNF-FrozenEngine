@@ -2,7 +2,7 @@
 	"animations": [
 		{
 			"offsets": [0, 0],
-			"loop": true,
+			"loop": false,
 			"fps": 24,
 			"anim": "idle",
 			"flip_x": true,
