@@ -8,6 +8,7 @@ import flixel.tweens.FlxEase;
 import flixel.util.FlxColor;
 import flixel.sound.FlxSound;
 import flixel.util.FlxSpriteUtil;
+import options.objects.OptionInput;
 #if sys
 import sys.FileSystem;
 #end
@@ -22,8 +23,38 @@ enum ResultsMode {
     REPLAY_END;     // 游戏后回放结束
 }
 
+/**
+ * 结算界面。
+ *
+ * 交互约定（2026-12 改）：
+ * - 点**文字标签**或**周目图表的切换箭头** = 执行对应功能（回放 / 重玩 / 继续 / 切曲）；
+ * - 点**空白处** = 退出结算（保留老手感）；
+ * - 底部右侧有一行提示写清这条约定，别让玩家靠猜。
+ *   之前是「点任意处直接关掉」，导致回放 / 重玩根本点不到。
+ *
+ * 字体走 `backend.GameFont.resolve("vcr.ttf")`：默认钉死游戏自带的 vcr.ttf，
+ * 不跟语言字体替换表走 —— 这份界面是 VCR 风格的等宽排版，换成 CJK 字体既不是这个调性，
+ * 字宽也会把对齐全部挤歪。只有玩家打开「游戏内字体跟随语言」时才跟随语言，那时译文才可用
+ * （见 `tr()`：字体没有 CJK 字形时硬上译文只会变方块）。
+ *
+ * 鼠标命中统一走 `options.objects.OptionInput`：界面画在 `camResults`（scroll 0 / zoom 1）上，
+ * 而 `FlxG.mouse.overlaps(obj)` 不传相机时指针侧按 `FlxG.camera`（PlayState 的 camGame，有
+ * scroll / zoom）换算 → 命中区整块偏移。bind 之后两边统一到 camResults。
+ */
 class ResultsScreen extends MusicBeatSubstate
 {
+    // 配色：静止白 / 回放标签青；指针压在可点区域上时统一变金（与周目箭头悬停色一致）
+    static var COL_IDLE:FlxColor = FlxColor.WHITE;
+    static var COL_REPLAY:FlxColor = 0xFF66FFFF;
+    static var COL_HOVER:FlxColor = 0xFFF9CF51;
+
+    /**
+     * 入场到这个时刻才接受操作：歌尾那一下连点 / 连续 Enter 不该把结算页直接点掉。
+     * 取 1.4 > 最后一个标签落位完成时刻（延迟 0.9 + 时长 0.4 = 1.3）：
+     * 等标签站定之后才收输入，点哪块命中区就是画面上那块，不会点到半空中的标签。
+     */
+    inline static var INPUT_READY_DELAY:Float = 1.4;
+
     public var background:FlxSprite;
     public var text:FlxText;
     public var comboText:FlxText;
@@ -31,6 +62,7 @@ class ResultsScreen extends MusicBeatSubstate
     public var settingsText:FlxText;
     public var replayText:FlxText;
     public var replayLibText:FlxText;
+    public var hintText:FlxText;
 
     public var anotherBackground:FlxSprite;
     public var graph:HitGraph;
@@ -56,6 +88,14 @@ class ResultsScreen extends MusicBeatSubstate
     var chartTitle:FlxText;
     var chartArrowL:FlxSprite;
     var chartArrowR:FlxSprite;
+    // 箭头的点击热区（箭头本体只有 14×14 还带旋转，AABB 不会跟着转，直接判命中窄到点不中）
+    var chartHitL:FlxSprite;
+    var chartHitR:FlxSprite;
+
+    var actionsReady:Bool = false;
+    var readyTime:Float = 0;
+    // 已接受一次操作（正在退出 / 重开 / 进回放），后续输入全部忽略 —— 防止双击触发两条路径
+    var actionsBusy:Bool = false;
 
     // 构造函数 - 支持两种模式
     public function new(?mode:ResultsMode, ?replayFile:String = null)
@@ -77,7 +117,7 @@ class ResultsScreen extends MusicBeatSubstate
         add(background);
 
         text = new FlxText(0, -100, FlxG.width, "");
-        text.setFormat(Paths.font("vcr.ttf"), 34, FlxColor.WHITE, CENTER, OUTLINE, FlxColor.BLACK);
+        text.setFormat(GameFont.resolve("vcr.ttf"), 34, FlxColor.WHITE, CENTER, OUTLINE, FlxColor.BLACK);
         text.borderSize = 4;
         text.scrollFactor.set();
         text.cameras = [camResults];
@@ -89,13 +129,13 @@ class ResultsScreen extends MusicBeatSubstate
         switch(mode) {
             case NORMAL:
                 if (PlayState.isStoryMode)
-                    text.text = "Week Cleared!";
+                    text.text = tr('results_title_week', "Week Cleared!");
                 else
-                    text.text = "Song Cleared!";
+                    text.text = tr('results_title_song', "Song Cleared!");
                 collectGameStats();
                 
             case REPLAY_END:
-                text.text = "REPLAY FINISHED";
+                text.text = tr('results_title_replay', "REPLAY FINISHED");
                 text.color = FlxColor.YELLOW;
                 collectGameStats();
         }
@@ -113,6 +153,22 @@ class ResultsScreen extends MusicBeatSubstate
 
     public static function forReplayEnd():ResultsScreen {
         return new ResultsScreen(REPLAY_END);
+    }
+
+    /**
+     * 译文可用才取译文。
+     * 字体不跟随语言时用的 vcr.ttf 没有 CJK 字形，硬上译文只会显示成方块
+     * → 判断口径跟字体走（`GameFont.followsLanguage()`），与 SongInfoText 的难度名处理一致。
+     */
+    function tr(key:String, fallback:String):String
+    {
+        return GameFont.followsLanguage() ? Language.getPhrase(key, fallback) : fallback;
+    }
+
+    /** 可点标签文案：`继续  [ENTER]` —— 方括号里是等价键位，键盘玩家不用去翻设置。 */
+    function actionLabel(key:String, fallback:String, keyName:String):String
+    {
+        return tr(key, fallback) + '  [$keyName]';
     }
     
     function collectGameStats():Void
@@ -145,7 +201,8 @@ class ResultsScreen extends MusicBeatSubstate
         var accuracy:Float = PlayState.instance.ratingPercent * 100;
         var songScore = playState.songScore;
         var songName = PlayState.SONG.song;
-        var difficulty = Difficulty.getString();
+        // 难度名跟字体走：vcr.ttf 没有 CJK 字形，字体不跟语言时拿英文原名
+        var difficulty = Difficulty.getString(null, GameFont.followsLanguage());
         var isFullCombo = (misses == 0);
         var isPerfectClear = (misses == 0 && shits == 0 && bads == 0);
         
@@ -194,7 +251,7 @@ class ResultsScreen extends MusicBeatSubstate
         gameStats.accuracy = gameStats.totalNotes > 0 ? (gameStats.totalNotesHit / gameStats.totalNotes) * 100 : 0;
         gameStats.isFullCombo = (gameStats.misses == 0);
         gameStats.isPerfectClear = (gameStats.misses == 0 && gameStats.shits == 0 && gameStats.bads == 0);
-        gameStats.difficultyName = Difficulty.getString();
+        gameStats.difficultyName = Difficulty.getString(null, GameFont.followsLanguage());
     }
 
     function createCommonUI():Void
@@ -215,7 +272,7 @@ class ResultsScreen extends MusicBeatSubstate
         // 周目结算：图表上方的当前歌名 + 左右切换箭头。
         // 单曲结算（非 story）不显示 —— 见 updateChartUIVisibility()。
         chartTitle = new FlxText(FlxG.width - 500, 16, 450, "", 18);
-        chartTitle.setFormat(Paths.font("vcr.ttf"), 18, FlxColor.GRAY, CENTER, OUTLINE, FlxColor.BLACK);
+        chartTitle.setFormat(GameFont.resolve("vcr.ttf"), 18, FlxColor.GRAY, CENTER, OUTLINE, FlxColor.BLACK);
         chartTitle.borderSize = 2;
         chartTitle.scrollFactor.set();
         chartTitle.cameras = [camResults];
@@ -242,10 +299,14 @@ class ResultsScreen extends MusicBeatSubstate
         chartArrowR.alpha = 0;
         chartArrowR.visible = false;
         add(chartArrowR);
+
+        // 44×44 的透明热区（以箭头中心为中心），命中判定只认热区
+        chartHitL = makeHitArea(chartArrowL.x + 7, chartArrowL.y + 7, 44);
+        chartHitR = makeHitArea(chartArrowR.x + 7, chartArrowR.y + 7, 44);
         
         // 创建通用的comboText，稍后根据模式填充内容
         comboText = new FlxText(20, FlxG.height + 100, 400, "");
-        comboText.setFormat(Paths.font("vcr.ttf"), 28, FlxColor.WHITE, LEFT, OUTLINE, FlxColor.BLACK);
+        comboText.setFormat(GameFont.resolve("vcr.ttf"), 28, FlxColor.WHITE, LEFT, OUTLINE, FlxColor.BLACK);
         comboText.borderSize = 4;
         comboText.scrollFactor.set();
         comboText.cameras = [camResults];
@@ -253,41 +314,33 @@ class ResultsScreen extends MusicBeatSubstate
         comboText.antialiasing = ClientPrefs.data.antialiasing;
         add(comboText);
 
-        // 根据模式设置不同的提示文本
-        switch(mode) {
-            case NORMAL, REPLAY_END:
-                contText = new FlxText(FlxG.width + 100, FlxG.height - 60, 400, 'Press ENTER to continue');
-        }
-        contText.setFormat(Paths.font("vcr.ttf"), 28, FlxColor.WHITE, RIGHT, OUTLINE, FlxColor.BLACK);
-        contText.borderSize = 4;
-        contText.scrollFactor.set();
-        contText.cameras = [camResults];
-        contText.alpha = 0;
-        contText.antialiasing = ClientPrefs.data.antialiasing;
-        add(contText);
-
-        // F1 - 播放刚录制的回放
-        replayLibText = new FlxText(-400, FlxG.height - 100, 400, 'F1 - View Replay');
-        replayLibText.setFormat(Paths.font("vcr.ttf"), 28, FlxColor.CYAN, LEFT, OUTLINE, FlxColor.BLACK);
-        replayLibText.borderSize = 4;
-        replayLibText.scrollFactor.set();
-        replayLibText.cameras = [camResults];
-        replayLibText.alpha = 0;
-        replayLibText.antialiasing = ClientPrefs.data.antialiasing;
+        // 底部动作条：三个可点标签（点文字本身 = 执行，等价键位写在文字后面）
+        // 都用 autoSize（fieldWidth = 0）：命中区就是文字本身，点文字旁边的空白仍然是「空白处」
+        replayLibText = makeActionText('results_view_replay', 'VIEW REPLAY', 'F1', COL_REPLAY, false);
+        replayLibText.y = FlxG.height - 100;
         add(replayLibText);
 
-        // F2 - 重玩本曲
-        replayText = new FlxText(-400, FlxG.height - 60, 400, 'F2 - Restart Song');
-        replayText.setFormat(Paths.font("vcr.ttf"), 28, FlxColor.WHITE, LEFT, OUTLINE, FlxColor.BLACK);
-        replayText.borderSize = 4;
-        replayText.scrollFactor.set();
-        replayText.cameras = [camResults];
-        replayText.alpha = 0;
-        replayText.antialiasing = ClientPrefs.data.antialiasing;
+        replayText = makeActionText('results_restart', 'RESTART SONG', 'F2', COL_IDLE, false);
+        replayText.y = FlxG.height - 60;
         add(replayText);
 
+        contText = makeActionText('results_continue', 'CONTINUE', 'ENTER', COL_IDLE, true);
+        contText.y = FlxG.height - 60;
+        add(contText);
+
+        // 提示：右侧图表面板下方那块空白（无别的元素占用），逐条点名「点哪个字干什么」「点哪里退出」
+        hintText = new FlxText(FlxG.width - 500, 300, 450, "");
+        hintText.setFormat(GameFont.resolve("vcr.ttf"), 15, 0xFFC8C8C8, LEFT, OUTLINE, FlxColor.BLACK);
+        hintText.borderSize = 2;
+        hintText.scrollFactor.set();
+        hintText.cameras = [camResults];
+        hintText.alpha = 0;
+        hintText.antialiasing = ClientPrefs.data.antialiasing;
+        add(hintText);
+        updateHintText();
+
         settingsText = new FlxText(0, FlxG.height + 50, FlxG.width, "");
-        settingsText.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, CENTER, OUTLINE, FlxColor.BLACK);
+        settingsText.setFormat(GameFont.resolve("vcr.ttf"), 16, FlxColor.WHITE, CENTER, OUTLINE, FlxColor.BLACK);
         settingsText.borderSize = 2;
         settingsText.scrollFactor.set();
         settingsText.cameras = [camResults];
@@ -296,10 +349,76 @@ class ResultsScreen extends MusicBeatSubstate
         add(settingsText);
     }
 
+    /**
+     * 造一个可点标签。
+     *
+     * fieldWidth 传 0 = autoSize：FlxText 的 width 会等于文字实际宽度，
+     * 于是 `OptionInput.overlaps()` 的 AABB 正好贴住文字 —— 点文字旁边的空白不会被算成点标签。
+     * ⚠️ autoSize 下 `alignment` 不起作用（文本框自己就贴着文字），右侧那个的 x 由
+     * `actionTargetX()` 按 `width` 现算，所以对齐一律写 LEFT。
+     * 入场位置由 startAnimations() 决定（右侧的从屏外右，左侧的从屏外左）。
+     */
+    function makeActionText(key:String, fallback:String, keyName:String, color:FlxColor, rightAligned:Bool):FlxText
+    {
+        var t = new FlxText(rightAligned ? FlxG.width + 100 : -400, 0, 0, actionLabel(key, fallback, keyName));
+        t.setFormat(GameFont.resolve("vcr.ttf"), 28, color, LEFT, OUTLINE, FlxColor.BLACK);
+        t.borderSize = 4;
+        t.scrollFactor.set();
+        t.cameras = [camResults];
+        t.alpha = 0;
+        t.antialiasing = ClientPrefs.data.antialiasing;
+        return t;
+    }
+
+    /** 标签入场落位的 x：左侧贴 20，右侧贴屏右 20（autoSize 的宽度要等文字生成后才准）。 */
+    function actionTargetX(t:FlxText, rightAligned:Bool):Float
+    {
+        if (!rightAligned) return 20;
+        return FlxG.width - 20 - t.width;
+    }
+
+    /** 透明点击热区：size×size，中心落在 (cx, cy)。 */
+    function makeHitArea(cx:Float, cy:Float, size:Int):FlxSprite
+    {
+        var hit = new FlxSprite(cx - size * 0.5, cy - size * 0.5);
+        hit.makeGraphic(size, size, FlxColor.TRANSPARENT);
+        hit.scrollFactor.set();
+        hit.cameras = [camResults];
+        hit.alpha = 0;
+        add(hit);
+        return hit;
+    }
+
+    /**
+     * 提示行文案。别只写「点击操作」—— 逐个点名可点的字，再点名退出方式。
+     * 周目多曲时补一句左右键切图表（跟着箭头可见性变，见 updateChartUIVisibility）。
+     */
+    function updateHintText():Void
+    {
+        if (hintText == null) return;
+
+        var lines:Array<String> = [];
+
+        lines.push(tr('results_hint_click_action', "Click the labels to act:"));
+        lines.push('  ' + tr('results_hint_keys', "VIEW REPLAY (F1)  |  RESTART SONG (F2)  |  CONTINUE (ENTER)"));
+
+        if (chartArrowsVisible())
+            lines.push('  ' + tr('results_hint_arrows', "Click the < > arrows (or press LEFT / RIGHT) to switch chart"));
+
+        lines.push('');
+        lines.push(tr('results_hint_click_blank', "CLICK EMPTY SPACE (or press ESC) to EXIT"));
+
+        hintText.text = lines.join('\n');
+    }
+
     override function create()
     {
         super.create();
+
+        // 命中判定统一到 camResults：界面画在这台相机上，指针侧也要按同一台换算
+        OptionInput.bind(this, camResults);
         
+        FlxG.mouse.visible = true;
         // 根据模式加载数据
         switch(mode) {
             case NORMAL, REPLAY_END:
@@ -435,7 +554,7 @@ class ResultsScreen extends MusicBeatSubstate
         };
 
         if (mode == REPLAY_END) {
-            text.text = 'REPLAY FINISHED: ${rep.songName}';
+            text.text = '${tr('results_title_replay', "REPLAY FINISHED")}: ${rep.songName}';
         }
     }
 
@@ -549,19 +668,26 @@ class ResultsScreen extends MusicBeatSubstate
                 startDelay: 0.5
             });
 
-            FlxTween.tween(contText, {alpha: 1, x: FlxG.width - 475}, 0.4, {
+            // 标签滑到自己的位置：左侧两个从屏外左，右侧 CONTINUE 从屏外右
+            // （落位 x 取决于文字实际宽度，所以按 width 现算）
+            FlxTween.tween(contText, {alpha: 1, x: actionTargetX(contText, true)}, 0.4, {
                 ease: FlxEase.quartInOut,
                 startDelay: 0.7
             });
 
-            FlxTween.tween(replayLibText, {alpha: 1, x: 20}, 0.4, {
+            FlxTween.tween(replayLibText, {alpha: 1, x: actionTargetX(replayLibText, false)}, 0.4, {
                 ease: FlxEase.quartInOut,
                 startDelay: 0.7
             });
 
-            FlxTween.tween(replayText, {alpha: 1, x: 20}, 0.4, {
+            FlxTween.tween(replayText, {alpha: 1, x: actionTargetX(replayText, false)}, 0.4, {
                 ease: FlxEase.quartInOut,
                 startDelay: 0.9
+            });
+
+            FlxTween.tween(hintText, {alpha: 1}, 0.4, {
+                ease: FlxEase.quartInOut,
+                startDelay: 1.0
             });
 
             FlxTween.tween(settingsText, {alpha: 1, y: FlxG.height - 30}, 0.4, {
@@ -595,36 +721,124 @@ class ResultsScreen extends MusicBeatSubstate
             startAnimations();
         }
 
+        // 入场结束前不收操作：歌尾那一下连点 / 连续 Enter 不该把结算页直接点掉
+        if (!actionsReady) {
+            readyTime += elapsed;
+            if (readyTime >= INPUT_READY_DELAY) actionsReady = true;
+        }
+
         // 更新音乐音量
         if (pauseMusic != null && pauseMusic.volume < 0.5) {
             pauseMusic.volume += 0.01 * elapsed;
         }
         
+        // 悬停高亮（与点击判定共用同一套命中区域：看到哪块高亮，就是哪块会响应）
+        updateHover();
+
         // 根据模式处理输入
         switch(mode) {
             case NORMAL, REPLAY_END:
-                // 周目图表切换先行处理；点在箭头上的那一下不算"点击关闭"
-                handleChartSwitch();
-                if (controls.BACK || controls.ACCEPT || (FlxG.mouse.justPressed && !mouseOnChartArrows())) {
-                    closeResults();
-                }
-        }
-        
-        // F1 - 播放刚录制的回放
-        if (FlxG.keys.justPressed.F1) {
-            viewReplay();
-        }
-        
-        // F2 - 重玩本曲
-        if (FlxG.keys.justPressed.F2) {
-            restartSong();
+                handleResultsInput();
         }
 
         super.update(elapsed);
     }
 
+    /**
+     * 结算界面的输入分发。一次点击只做一件事，优先级：
+     *   周目图表箭头 → VIEW REPLAY → RESTART SONG → CONTINUE → 空白处（退出）
+     * 点标签不会再被「点任意处退出」抢先吃掉 —— 之前点不到回放 / 重玩就是这个原因。
+     */
+    function handleResultsInput():Void
+    {
+        if (actionsBusy) return;
+
+        // 周目图表的左右切换：键盘不受入场锁限制（按早了最多多切一次）
+        if (chartArrowsVisible()) {
+            if (controls.UI_LEFT_P) { switchChart(-1); return; }
+            if (controls.UI_RIGHT_P) { switchChart(1); return; }
+        }
+
+        if (!actionsReady) return;
+
+        if (FlxG.mouse.justPressed) {
+            if (chartArrowsVisible()) {
+                if (OptionInput.overlaps(chartHitL)) { switchChart(-1); return; }
+                if (OptionInput.overlaps(chartHitR)) { switchChart(1); return; }
+            }
+            if (OptionInput.overlaps(replayLibText)) { viewReplay(); return; }
+            if (OptionInput.overlaps(replayText)) { restartSong(); return; }
+            if (OptionInput.overlaps(contText)) { closeResults(); return; }
+
+            // 压在「内容块」上不算点空白：统计文本 / 图表面板 / 提示 / 标题。
+            // 否则点着统计数字看数据时界面会直接关掉，比老行为更烦人。
+            if (pointerOnContent()) return;
+
+            // 真正落在空白处：退出结算
+            closeResults();
+            return;
+        }
+
+        if (controls.BACK || controls.ACCEPT) {
+            closeResults();
+            return;
+        }
+
+        // F1 - 播放刚录制的回放
+        if (FlxG.keys.justPressed.F1) {
+            viewReplay();
+            return;
+        }
+
+        // F2 - 重玩本曲
+        if (FlxG.keys.justPressed.F2) {
+            restartSong();
+        }
+    }
+
+    /** 指针压在哪个可点区域上就高亮哪个（文字标签与周目箭头共用一套配色）。 */
+    function updateHover():Void
+    {
+        var active:Bool = actionsReady && !actionsBusy;
+
+        var hCont:Bool = active && OptionInput.overlaps(contText);
+        var hReplay:Bool = active && OptionInput.overlaps(replayLibText);
+        var hRestart:Bool = active && OptionInput.overlaps(replayText);
+
+        contText.color = hCont ? COL_HOVER : COL_IDLE;
+        replayLibText.color = hReplay ? COL_HOVER : COL_REPLAY;
+        replayText.color = hRestart ? COL_HOVER : COL_IDLE;
+
+        if (chartArrowsVisible()) {
+            var hL:Bool = active && OptionInput.overlaps(chartHitL);
+            var hR:Bool = active && OptionInput.overlaps(chartHitR);
+            chartArrowL.color = hL ? COL_HOVER : FlxColor.WHITE;
+            chartArrowR.color = hR ? COL_HOVER : FlxColor.WHITE;
+        }
+    }
+
+    /**
+     * 指针是否压在「内容块」而非空白上。
+     *
+     * 统计文本 / 图表面板 / 提示行都算内容：想凑近读数据时不该被一脚踹出去。
+     * ⚠️ 不收录 `text`（大标题）与 `settingsText`（底部信息行）—— 它们的文本框都铺满整屏宽、
+     * 又是居中排版，AABB 会把肉眼看着全是空的整条横幅判成「内容」，导致点哪里都退不出去。
+     * 只对 AABB 与实际墨迹足够贴合的块做判定。
+     */
+    function pointerOnContent():Bool
+    {
+        if (OptionInput.overlaps(comboText)) return true;
+        if (OptionInput.overlaps(graphSprite)) return true;
+        if (OptionInput.overlaps(anotherBackground)) return true;
+        if (hintText != null && OptionInput.overlaps(hintText)) return true;
+        return false;
+    }
+
     function closeResults()
     {
+        if (actionsBusy) return;
+        actionsBusy = true;
+
         // 音乐渐出
         if (pauseMusic != null && pauseMusic.playing && !ClientPrefs.data.skipResultExitAnim)
         {
@@ -646,6 +860,7 @@ class ResultsScreen extends MusicBeatSubstate
         FlxTween.tween(contText, {alpha: 0}, 0.3);
         FlxTween.tween(replayLibText, {alpha: 0}, 0.3);
         FlxTween.tween(replayText, {alpha: 0}, 0.3);
+        FlxTween.tween(hintText, {alpha: 0}, 0.3);
         FlxTween.tween(settingsText, {alpha: 0}, 0.3);
         FlxTween.tween(anotherBackground, {alpha: 0}, 0.3);
         FlxTween.tween(graph, {alpha: 0}, 0.3);
@@ -683,21 +898,14 @@ class ResultsScreen extends MusicBeatSubstate
         }
         if (chartArrowL != null) chartArrowL.visible = multi;
         if (chartArrowR != null) chartArrowR.visible = multi;
+        // 提示里「点箭头 / 左右键切换图表」那句跟着箭头可见性变
+        updateHintText();
     }
 
-    function handleChartSwitch():Void
+    /** 周目多曲时才显示切换箭头（单曲结算 / 回放结算都没有）。 */
+    function chartArrowsVisible():Bool
     {
-        if (chartArrowL == null || !chartArrowL.visible) return;
-
-        if (controls.UI_LEFT_P || (FlxG.mouse.overlaps(chartArrowL) && FlxG.mouse.justPressed))
-            switchChart(-1);
-        else if (controls.UI_RIGHT_P || (FlxG.mouse.overlaps(chartArrowR) && FlxG.mouse.justPressed))
-            switchChart(1);
-
-        var hl:Bool = FlxG.mouse.overlaps(chartArrowL);
-        var hr:Bool = FlxG.mouse.overlaps(chartArrowR);
-        chartArrowL.color = hl ? 0xFFF9CF51 : FlxColor.WHITE;
-        chartArrowR.color = hr ? 0xFFF9CF51 : FlxColor.WHITE;
+        return chartArrowL != null && chartArrowL.visible;
     }
 
     function switchChart(dir:Int):Void
@@ -711,13 +919,6 @@ class ResultsScreen extends MusicBeatSubstate
         graphSprite.alpha = 0.35;
         FlxTween.tween(graph, {alpha: 1}, 0.18, {ease: MetroEase.ENTRANCE});
         FlxTween.tween(graphSprite, {alpha: 1}, 0.18, {ease: MetroEase.ENTRANCE});
-    }
-
-    /** 点在可见切换箭头上时，这次点击不触发"点击任意处关闭"。 */
-    function mouseOnChartArrows():Bool
-    {
-        if (chartArrowL == null || !chartArrowL.visible) return false;
-        return FlxG.mouse.overlaps(chartArrowL) || FlxG.mouse.overlaps(chartArrowR);
     }
 
     function finishClose()
@@ -743,12 +944,16 @@ class ResultsScreen extends MusicBeatSubstate
      */
     function viewReplay()
     {
+        if (actionsBusy) return;
+        actionsBusy = true;
+
         trace('Viewing replay from ResultsScreen');
         
         var playState = PlayState.instance;
         if (playState == null) {
             trace('ERROR: PlayState.instance is null, cannot view replay');
             FlxG.sound.play(Paths.sound('cancelMenu'));
+            actionsBusy = false;
             return;
         }
         
@@ -758,6 +963,7 @@ class ResultsScreen extends MusicBeatSubstate
             trace('ERROR: replay file not found: $filePath');
             FlxG.sound.play(Paths.sound('cancelMenu'));
             showError("No replay file to play!");
+            actionsBusy = false;
             return;
         }
         #end
@@ -767,6 +973,7 @@ class ResultsScreen extends MusicBeatSubstate
             trace('ERROR: invalid replay file');
             FlxG.sound.play(Paths.sound('cancelMenu'));
             showError("Invalid replay file!");
+            actionsBusy = false;
             return;
         }
         
@@ -805,6 +1012,9 @@ class ResultsScreen extends MusicBeatSubstate
 
     function restartSong()
     {
+        if (actionsBusy) return;
+        actionsBusy = true;
+
         trace('Restarting song from ResultsScreen');
         
         if (pauseMusic != null && pauseMusic.playing)
@@ -826,6 +1036,7 @@ class ResultsScreen extends MusicBeatSubstate
         FlxTween.tween(contText, {alpha: 0}, 0.3);
         FlxTween.tween(replayLibText, {alpha: 0}, 0.3);
         FlxTween.tween(replayText, {alpha: 0}, 0.3);
+        FlxTween.tween(hintText, {alpha: 0}, 0.3);
         FlxTween.tween(settingsText, {alpha: 0}, 0.3);
         FlxTween.tween(anotherBackground, {alpha: 0}, 0.3);
         FlxTween.tween(graph, {alpha: 0}, 0.3);
@@ -855,6 +1066,9 @@ class ResultsScreen extends MusicBeatSubstate
 
     override function destroy()
     {
+        // 先撤掉命中判定的相机声明，别让它指向已销毁的界面
+        OptionInput.unbind(this);
+
         if (pauseMusic != null) {
             pauseMusic.destroy();
         }
@@ -952,7 +1166,7 @@ class ResultsScreen extends MusicBeatSubstate
     {
         var errorText = new FlxText(0, FlxG.height / 2 - 20, FlxG.width, message, 24);
         errorText.antialiasing = ClientPrefs.data.antialiasing;
-        errorText.setFormat(Paths.font("vcr.ttf"), 24, FlxColor.RED, CENTER, OUTLINE, FlxColor.BLACK);
+        errorText.setFormat(GameFont.resolve("vcr.ttf"), 24, FlxColor.RED, CENTER, OUTLINE, FlxColor.BLACK);
         errorText.borderSize = 2;
         errorText.screenCenter(X);
         errorText.cameras = [camResults];

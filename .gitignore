@@ -54,3 +54,6 @@ tools/convert_cne_chart.py
 /art/icons/_originals_*/
 /fe-logo.miora
 /fe-logo_assets/
+
+# 本地 Agent 指令（仅本机自己开发用，不入库）
+/AGENTS.md

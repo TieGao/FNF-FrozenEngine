@@ -1,5 +1,5 @@
 {
-	"_readme": "更新清单。version 不在这里 —— 线上引擎版本号仍然只认 gitVersion.txt / gitBeta.txt（RC 也写在这里，比较时会把 -RCn 算进去）。本文件只提供两样东西：engine.notes（公告正文）与 packs（内容包最新版本表）。notes 里以 `## ` 开头的行会被公告面板当作分段标题。改完记得 push 到 main 分支，游戏是直接读 raw.githubusercontent.com 的。",
+	"_readme": "engine.notes（公告正文）与 packs（内容包最新版本表）",
 	"engine": {
 		"url": "https://github.com/TieGao/FNF-FrozenEngine/releases",
 		"notes": {

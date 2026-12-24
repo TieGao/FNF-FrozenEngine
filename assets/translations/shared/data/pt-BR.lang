@@ -1487,3 +1487,17 @@ content_pack_songs: "Músicas: {1}"
 content_pack_hint: "Desativar oculta das listas de Freeplay / Story. Não precisa reiniciar."
 no_content_packs: "NENHUM PACOTE DE CONTEÚDO ENCONTRADO\nPRESSIONE VOLTAR OU COLOQUE UM EM content/"
 no_content_found: "Nenhum pacote de conteúdo encontrado."
+
+// ============================================
+// Results screen
+// ============================================
+results_title_song: "Song Cleared!"
+results_title_week: "Week Cleared!"
+results_title_replay: "REPLAY FINISHED"
+results_continue: "CONTINUE"
+results_view_replay: "VIEW REPLAY"
+results_restart: "RESTART SONG"
+results_hint_click_action: "Click the labels to act:"
+results_hint_keys: "VIEW REPLAY (F1)  |  RESTART SONG (F2)  |  CONTINUE (ENTER)"
+results_hint_arrows: "Click the < > arrows (or press LEFT / RIGHT) to switch chart"
+results_hint_click_blank: "CLICK EMPTY SPACE (or press ESC) to EXIT"

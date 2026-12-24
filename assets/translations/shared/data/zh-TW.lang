@@ -1589,3 +1589,17 @@ options_adjust_delay_and_combo: "延遲與連擊調整"
 // 模组 / 内容包菜单补键
 // ============================================
 content_engine_mismatch: "！此內容包需要引擎 v{1} 或更高版本，目前為 v{2}。請更新遊戲，或改用與引擎相符的版本。"
+
+// ============================================
+// 結算介面 ResultsScreen
+// ============================================
+results_title_song: "Song Cleared!"
+results_title_week: "Week Cleared!"
+results_title_replay: "REPLAY FINISHED"
+results_continue: "繼續"
+results_view_replay: "重播"
+results_restart: "重玩"
+results_hint_click_action: "點擊文字執行對應功能："
+results_hint_keys: "重播 (F1)  |  重玩 (F2)  |  繼續 (ENTER)"
+results_hint_arrows: "點擊左右箭頭（或按 ←/→）切換曲目圖表"
+results_hint_click_blank: "點擊空白處（或按 ESC）退出"

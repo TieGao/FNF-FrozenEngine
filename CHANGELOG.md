@@ -9,11 +9,15 @@
 
 #### 新功能
 
+- 结算界面改为分区点击：点「回放 / 重玩 / 继续」这几处文字或周目图表的左右箭头就执行对应功能，点空白处才退出，界面里加了一行提示写明这套操作；文字标签会随指针悬停高亮。
+
 #### 改动
 
 - 统筹角色与舞台资源：所有角色/图集/舞台定义统一收进主版基础资源，Erect 与 Pico Mix 包只保留曲目音频、谱面与周定义，靠资源回退读取主版，避免同一角色在多包各存一份导致的内容不一致。
 - 去掉内容包的跨包依赖机制（`dependencies.json`）：角色与舞台已统一收进基础资源，Erect / Pico Mix 不用再互相挂靠，资源查找只走「当前包 → 基础资源」两级。
 - 自由模式把原版与模组彻底分开，不再混排成一个长列表；首次进入时先让你选原版还是模组，之后记住你的选择。
+- 自由模式左上角的模组文件夹入口加上平行四边形按钮框，宽度随文字长度变化，悬停 / 按下高亮与底部工具条按钮一致。
+- 结算界面的字体改用游戏内字体体系（`backend.GameFont`），不再走语言字体替换表；中文字体不适合这套 VCR 风格排版。每周目标题、难度名与操作提示在开启「游戏内字体跟随语言」时才跟随语言显示译文，避免出现方块。
 
 #### 修复
 
@@ -27,16 +31,21 @@
 - 修复 Erect 万圣节周闪电时 BF / GF 的亮色和暗色两套贴图错开两百多像素的问题（分尸图化后旧的对齐补偿失效）。
 - 修正 Pico Mix 的 Tankman 待机动画被设成循环的问题，与官方的单次播放一致。
 - 清理内容包里已无引用的旧散图（Erect 的 `bf_dark` / `gf_dark`，基础资源里 Pico 旧三图集残留），减少约 5 MB。
+- 修复判定弹窗位置为默认「UI」时仍会强制改写弹窗组相机与绘制层级的问题：默认模式恢复 Psych 1.0.4 的原始逻辑，弹窗组保持在 camHUD，评级 / combo / 数字 / 毫秒 / early·late 提示都用 screenCenter() 定位。
 
 ### English
 
 #### Added
+
+- The results screen now uses click regions: clicking the VIEW REPLAY / RESTART SONG / CONTINUE labels or the week chart's left-right arrows does that action, and only empty space exits; a hint line inside the screen spells the controls out, and labels highlight on hover.
 
 #### Changed
 
 - Centralized character and stage assets into the base game: all characters, atlases and stage definitions now live in one place, while Erect / Pico Mix packs keep only song audio, charts and week data and fall back to the base assets, avoiding the same character drifting apart across packs.
 - Dropped the cross-pack dependency mechanism (`dependencies.json`): with characters and stages centralized in the base assets, Erect / Pico Mix no longer lean on each other, so asset lookup is simply "current pack, then base assets".
 - Freeplay keeps vanilla and mod songs in separate views instead of one long mixed list; the first visit asks which one you want and remembers the choice.
+- The mod folder entry in Freeplay's top-left corner now has a parallelogram button frame that sizes to its text, with hover and press highlights matching the bottom toolbar buttons.
+- The results screen now uses the in-game font stack (`backend.GameFont`) instead of the language font substitution table, since Chinese fonts do not suit this VCR-style layout. The week title, difficulty name and control hints only follow the language (and show translations) when "In-Game Font Follows Language" is enabled, so no more missing-glyph boxes.
 
 #### Fixed
 
@@ -50,6 +59,7 @@
 - Fixed BF / GF's light and dark sprites misaligning by hundreds of pixels during Erect Week 2 lightning (the old alignment compensation stopped applying once they moved to atlas art).
 - Fixed Pico Mix Tankman's idle animation being set to loop; it plays once again like vanilla.
 - Removed unused legacy spritesheets (Erect's `bf_dark` / `gf_dark` and the old Pico three-atlas leftovers in base assets), about 5 MB saved.
+- Fixed the judgement popup forcing its camera group and draw layer even with the default "UI" position: the default now follows Psych 1.0.4's original logic, keeping the popup group on camHUD and positioning rating / combo / numbers / ms / early-late with `screenCenter()`.
 
 ## 0.6.16 — 2026-12-12
 

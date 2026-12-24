@@ -29,6 +29,7 @@ import flixel.util.FlxDestroyUtil;
 import flixel.FlxBasic;
 
 import shaders.MosaicEffect;
+import shapeEx.SlantQuad;
 
 import haxe.Json;
 
@@ -138,6 +139,19 @@ class FreeplayState extends MusicBeatState
     /** 右上信息区第三行：BPM: 基础 (最低~最高)。原先是 RATING，难度系数已交给下方难度方块。 */
     var bpmText:FlxText;
     var modFolderText:FlxText;
+    /** ModFolder 入口的平行四边形底与描边（SlantQuad，宽度随文字长度重建） */
+    var modFolderBg:SlantQuad;
+    var modFolderOutline:SlantQuad;
+    var modFolderHovered:Bool = false;
+    var modFolderVisualState:Int = -1;
+    var modFolderFrameWidth:Float = -1;
+    static inline var MOD_FOLDER_BTN_X:Float = 4;
+    static inline var MOD_FOLDER_BTN_H:Float = 38;
+    static inline var MOD_FOLDER_SKEW:Float = 10;
+    static inline var MOD_FOLDER_PAD_X:Float = 6;
+    static inline var MOD_FOLDER_BORDER:Float = 2;
+    static inline var MOD_FOLDER_TEXT_Y:Float = 50;
+    static inline var MOD_FOLDER_FADE:Float = 0.1;
     // 右下角补充信息（音乐人 / 谱师 / 游玩次数），纯文字，无面板
     var musicanText:FlxText;
     var charterText:FlxText;
@@ -798,14 +812,139 @@ class FreeplayState extends MusicBeatState
         }
     }
 
-    /** 左上角来源标签（谱面加载失败改用 MessageBox 提示，不再铺全屏黑幕）。 */
+    /** 左上角来源标签（平行四边形按钮框，宽度随文字长度变化）。 */
     private function buildStatusOverlay():Void
     {
         var selectedSong:NewSongMetaData = (curSelected >= 0 && curSelected < songs.length) ? songs[curSelected] : null;
-        modFolderText = new FlxText(10, 50, 0, getModFolderDisplayText(selectedSong), 24);
+        modFolderText = new FlxText(10, MOD_FOLDER_TEXT_Y, 0, getModFolderDisplayText(selectedSong), 24);
         modFolderText.antialiasing = ClientPrefs.data.antialiasing;
-        modFolderText.setFormat(Paths.font("vcr.ttf"), 24, FlxColor.WHITE, LEFT);
+        modFolderText.setFormat(Paths.font("vcr.ttf"), 24, ToolBarButton.COLOR_LABEL, LEFT);
         add(modFolderText);
+        rebuildModFolderFrame();
+    }
+
+    /** 更新来源标签文字并按新宽度重建平行四边形按钮框。 */
+    private function setModFolderText(value:String):Void
+    {
+        if (modFolderText == null) return;
+        modFolderText.text = value;
+        rebuildModFolderFrame();
+    }
+
+    /** 按当前文字宽度重建底/描边；宽度没变时复用现有精灵。 */
+    private function rebuildModFolderFrame():Void
+    {
+        if (modFolderText == null) return;
+
+        var textW:Float = (modFolderText.textField != null) ? modFolderText.textField.textWidth : modFolderText.width;
+        if (textW < 0) textW = 0;
+        var frameW:Float = Math.ceil(textW + 2 * (MOD_FOLDER_SKEW + MOD_FOLDER_PAD_X));
+        var textH:Float = modFolderText.height;
+        if (textH <= 0) textH = 24;
+
+        modFolderText.x = MOD_FOLDER_BTN_X + MOD_FOLDER_SKEW + MOD_FOLDER_PAD_X;
+        modFolderText.y = MOD_FOLDER_TEXT_Y;
+
+        if (modFolderBg != null && modFolderOutline != null && Math.abs(frameW - modFolderFrameWidth) < 0.5)
+            return;
+
+        var frameY:Float = MOD_FOLDER_TEXT_Y + (textH - MOD_FOLDER_BTN_H) * 0.5;
+        var slant:Float = Math.sqrt(MOD_FOLDER_SKEW * MOD_FOLDER_SKEW + MOD_FOLDER_BTN_H * MOD_FOLDER_BTN_H);
+        var ox:Float = MOD_FOLDER_BORDER * (slant / MOD_FOLDER_BTN_H);
+
+        var newOutline:SlantQuad = new SlantQuad(MOD_FOLDER_BTN_X - ox, frameY - MOD_FOLDER_BORDER,
+            frameW + ox * 2, MOD_FOLDER_BTN_H + MOD_FOLDER_BORDER * 2, MOD_FOLDER_SKEW,
+            ToolBarButton.COLOR_OUTLINE, 1);
+        var newBg:SlantQuad = new SlantQuad(MOD_FOLDER_BTN_X, frameY, frameW, MOD_FOLDER_BTN_H,
+            MOD_FOLDER_SKEW, ToolBarButton.COLOR_NORMAL, 1);
+
+        if (modFolderOutline != null)
+        {
+            FlxTween.cancelTweensOf(modFolderOutline);
+            remove(modFolderOutline, true);
+            modFolderOutline.destroy();
+        }
+        if (modFolderBg != null)
+        {
+            FlxTween.cancelTweensOf(modFolderBg);
+            remove(modFolderBg, true);
+            modFolderBg.destroy();
+        }
+
+        modFolderOutline = newOutline;
+        modFolderBg = newBg;
+        modFolderFrameWidth = frameW;
+
+        var textIndex:Int = members.indexOf(modFolderText);
+        if (textIndex < 0)
+        {
+            add(newOutline);
+            add(newBg);
+        }
+        else
+        {
+            insert(textIndex, newOutline);
+            insert(textIndex + 1, newBg);
+        }
+
+        modFolderVisualState = -1;
+        refreshModFolderVisual();
+    }
+
+    /** 按悬停 / 按下 / 禁用状态刷新按钮框配色，状态未变不重复起 tween。 */
+    private function refreshModFolderVisual():Void
+    {
+        if (modFolderBg == null || modFolderOutline == null || modFolderText == null) return;
+
+        var canPick:Bool = ClientPrefs.data.freeplayModFolder || (songs != null && songs.length == 0);
+        var state:Int = !canPick ? 3 : (modTextPressed ? 2 : (modFolderHovered ? 1 : 0));
+        if (state == modFolderVisualState) return;
+        modFolderVisualState = state;
+
+        var wantBg:FlxColor = ToolBarButton.COLOR_NORMAL;
+        var wantOutline:FlxColor = ToolBarButton.COLOR_OUTLINE;
+        var wantLabel:FlxColor = ToolBarButton.COLOR_LABEL;
+        var bgAlpha:Float = 1;
+        var outlineAlpha:Float = 1;
+        var labelAlpha:Float = 1;
+
+        switch (state)
+        {
+            case 2:
+                wantBg = UITheme.accent;
+                wantOutline = UITheme.accent;
+                wantLabel = UITheme.textOnAccent;
+            case 1:
+                wantBg = FlxColor.interpolate(ToolBarButton.COLOR_NORMAL, UITheme.accent, 0.22);
+                wantOutline = UITheme.accentHover;
+                wantLabel = FlxColor.WHITE;
+            case 3:
+                bgAlpha = 0.45;
+                outlineAlpha = 0.45;
+                labelAlpha = 0.65;
+            default:
+        }
+
+        modFolderBg.alpha = bgAlpha;
+        modFolderOutline.alpha = outlineAlpha;
+        modFolderText.alpha = labelAlpha;
+
+        FlxTween.cancelTweensOf(modFolderBg);
+        FlxTween.cancelTweensOf(modFolderOutline);
+        FlxTween.cancelTweensOf(modFolderText);
+
+        if (state == 2)
+        {
+            modFolderBg.color = wantBg;
+            modFolderOutline.color = wantOutline;
+            modFolderText.color = wantLabel;
+        }
+        else
+        {
+            FlxTween.color(modFolderBg, MOD_FOLDER_FADE, modFolderBg.color, wantBg, {ease: FlxEase.quadOut});
+            FlxTween.color(modFolderOutline, MOD_FOLDER_FADE, modFolderOutline.color, wantOutline, {ease: FlxEase.quadOut});
+            FlxTween.color(modFolderText, MOD_FOLDER_FADE, modFolderText.color, wantLabel, {ease: FlxEase.quadOut});
+        }
     }
 
     /**
@@ -3253,11 +3392,11 @@ class FreeplayState extends MusicBeatState
         // Mod 文本同理：按住时提亮，松手仍在文本上才打开选择器。
         // 空列表时无论设置开没开都允许点 —— 这是玩家切到别的模组 / 内容包的入口。
         var canPickFolder:Bool = ClientPrefs.data.freeplayModFolder || songs.length == 0;
-        var modTextHover:Bool = canPickFolder && FlxG.mouse.overlaps(modFolderText);
+        var modTextHover:Bool = canPickFolder && modFolderBg != null
+            && modFolderBg.containsScreen(FlxG.mouse.x, FlxG.mouse.y);
         if (modTextHover && FlxG.mouse.justPressed)
             modTextPressed = true;
-
-        modFolderText.alpha = (modTextHover || modTextPressed) ? 1.0 : 0.8;
+        modFolderHovered = modTextHover;
 
         if (modTextPressed && FlxG.mouse.justReleased && modTextHover && !musicPlayer.playingMusic && !inModFolderSelector)
             openModFolderSelector();
@@ -3265,6 +3404,8 @@ class FreeplayState extends MusicBeatState
         // 处理完才清空
         if (FlxG.mouse.justReleased)
             modTextPressed = false;
+
+        refreshModFolderVisual();
 
         // 点难度方块：点别的块 = 切难度（音效由 changeDiff -> setSelected 放），
         // 点当前选中的那块 = 直接开始这首歌。
@@ -3968,7 +4109,7 @@ class FreeplayState extends MusicBeatState
 
         Mods.currentModDirectory = isContentMode() ? ClientPrefs.data.customChartModFolder : songs[curSelected].folder;
         Paths.currentChartDirectory = songs[curSelected].customChart == null ? null : songs[curSelected].customChart.directory;
-        modFolderText.text = getModFolderDisplayText(songs[curSelected]);
+        setModFolderText(getModFolderDisplayText(songs[curSelected]));
         if (musicPlayer.playingMusic)
             return;
         _updateSongLastDifficulty();
@@ -4607,7 +4748,7 @@ class FreeplayState extends MusicBeatState
 
         curSelected = 0;
         var selectedSong:NewSongMetaData = songs.length > 0 ? songs[curSelected] : null;
-        modFolderText.text = getModFolderDisplayText(selectedSong);
+        setModFolderText(getModFolderDisplayText(selectedSong));
 
         if (songs.length == 0)
         {
@@ -4753,6 +4894,9 @@ class FreeplayState extends MusicBeatState
         pendingBgGraphic = null;
         menuBgGraphicCache.clear();
         cards = [];
+        if (modFolderBg != null) FlxTween.cancelTweensOf(modFolderBg);
+        if (modFolderOutline != null) FlxTween.cancelTweensOf(modFolderOutline);
+        if (modFolderText != null) FlxTween.cancelTweensOf(modFolderText);
 
         super.destroy();
 

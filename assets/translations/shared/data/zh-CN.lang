@@ -1649,9 +1649,9 @@ mod_folder_vanilla_base_desc: "基础游戏周"
 mod_folder_group_desc: "浏览 {1}"
 mod_folder_all_mods: "全部模组"
 mod_folder_all_mods_desc: "mods/ 中的所有歌曲"
-story_replay: "重玩"
+story_replay: "回放"
 story_back: "返回"
-story_changer: "切换"
+story_changer: "修改器"
 storyname_week7: "坦克人"
 type_number_hint: "输入数字，Enter 确认，Esc 取消"
 invalid_number: "无效数字"
@@ -1700,3 +1700,17 @@ description_control_during_animation: "入场动画播放时也允许操作暂�
 // 模组 / 内容包菜单补键
 // ============================================
 content_engine_mismatch: "！此内容包需要引擎 v{1} 或更高版本，当前为 v{2}。请更新游戏，或改用与引擎匹配的版本。"
+
+// ============================================
+// 结算界面 ResultsScreen
+// ============================================
+results_title_song: "Song Cleared!"
+results_title_week: "Week Cleared!"
+results_title_replay: "REPLAY FINISHED"
+results_continue: "继续"
+results_view_replay: "回放"
+results_restart: "重玩"
+results_hint_click_action: "点击文字执行对应功能："
+results_hint_keys: "回放 (F1)  |  重玩 (F2)  |  继续 (ENTER)"
+results_hint_arrows: "点击左右箭头（或按 ←/→）切换曲目图表"
+results_hint_click_blank: "点击空白处（或按 ESC）退出"

@@ -1294,7 +1294,7 @@ class NewPauseSubState extends MusicBeatSubstate
 		}
 		
 		if (lastMousePos != null) lastMousePos.put();
-		FlxG.mouse.visible = true;
+		FlxG.mouse.visible = false;
 		
 		super.destroy();
 	}
