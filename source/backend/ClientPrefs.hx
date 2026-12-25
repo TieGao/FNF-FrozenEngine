@@ -164,6 +164,14 @@ import states.TitleState;
 	 */
 	public var judgementPopupPos:String = 'UI';
 
+	/**
+	 * 判定方式（命中时刻与判定线的时间差从哪里取）：
+	 *   'Vanilla' → 原版口径：note.strumTime 与逐帧插值的 Conductor.songPosition 之差（默认，行为不变）
+	 *   'YAxis'   → 视觉口径：note 精灵当前 y 与对应 StrumNote 判定线的偏差，按滚动速度换算回毫秒
+	 *   'Hybrid'  → 两套都算；评级档位不一致时以 Vanilla 为准（档位一致时才采用 Y 轴数值）
+	 */
+	public var judgementMode:String = 'Vanilla';
+
 	// 同屏数量限制：0 或 100 表示不限制
 	public var maxNoteSplashes:Int = 8;     // 每条轨道同时存活的 note splash 上限
 	public var maxJudgementPopups:Int = 15; // 同屏判定弹窗组数上限

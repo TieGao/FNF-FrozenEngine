@@ -9,10 +9,30 @@
 
 #### 新功能
 
+#### 改动
+
+#### 修复
+
+### English
+
+#### Added
+
+#### Changed
+
+#### Fixed
+
+## 0.6.17 — 2026-12-25
+
+### 中文
+
+#### 新功能
+
+- 判定新增「判定方式」设置：可选原版（Note 时间与逐帧插值的歌曲位置比较，默认）、Y 轴（按 Note 与判定线的纵向偏差换算）或混合（两套都算，结果不一致时以原版为准）。
 - 结算界面改为分区点击：点「回放 / 重玩 / 继续」这几处文字或周目图表的左右箭头就执行对应功能，点空白处才退出，界面里加了一行提示写明这套操作；文字标签会随指针悬停高亮。
 
 #### 改动
 
+- 自由模式右下角的「游玩次数」改为显示该曲目的回放（Replay）数量。
 - 统筹角色与舞台资源：所有角色/图集/舞台定义统一收进主版基础资源，Erect 与 Pico Mix 包只保留曲目音频、谱面与周定义，靠资源回退读取主版，避免同一角色在多包各存一份导致的内容不一致。
 - 去掉内容包的跨包依赖机制（`dependencies.json`）：角色与舞台已统一收进基础资源，Erect / Pico Mix 不用再互相挂靠，资源查找只走「当前包 → 基础资源」两级。
 - 自由模式把原版与模组彻底分开，不再混排成一个长列表；首次进入时先让你选原版还是模组，之后记住你的选择。
@@ -37,10 +57,12 @@
 
 #### Added
 
+- Added a Judgement Timing option: Vanilla (note time vs the interpolated song position, default), Y-Axis (derived from the note sprite's vertical offset from the strum receptor), or Hybrid (both, preferring Vanilla when they disagree).
 - The results screen now uses click regions: clicking the VIEW REPLAY / RESTART SONG / CONTINUE labels or the week chart's left-right arrows does that action, and only empty space exits; a hint line inside the screen spells the controls out, and labels highlight on hover.
 
 #### Changed
 
+- Freeplay's bottom-right play count now shows the number of saved replays for the selected song instead.
 - Centralized character and stage assets into the base game: all characters, atlases and stage definitions now live in one place, while Erect / Pico Mix packs keep only song audio, charts and week data and fall back to the base assets, avoiding the same character drifting apart across packs.
 - Dropped the cross-pack dependency mechanism (`dependencies.json`): with characters and stages centralized in the base assets, Erect / Pico Mix no longer lean on each other, so asset lookup is simply "current pack, then base assets".
 - Freeplay keeps vanilla and mod songs in separate views instead of one long mixed list; the first visit asks which one you want and remembers the choice.

@@ -93,7 +93,7 @@ class FreeplayState extends MusicBeatState
     public var cardScrollPos:Float = 0;
     var cardScroller:backend.MouseMove;
     inline static var CARD_SPACING:Int = 80;
-    // 右下角署名文字（曲师/谱师/游玩次数）的文本框宽度与右边距
+    // 右下角署名文字（曲师/谱师/回放数量）的文本框宽度与右边距
     inline static var SONG_META_FIELD_WIDTH:Float = 750;
     inline static var SONG_META_RIGHT_MARGIN:Float = 20;
 	public var curDifficulty:Int = -1;
@@ -152,7 +152,7 @@ class FreeplayState extends MusicBeatState
     static inline var MOD_FOLDER_BORDER:Float = 2;
     static inline var MOD_FOLDER_TEXT_Y:Float = 50;
     static inline var MOD_FOLDER_FADE:Float = 0.1;
-    // 右下角补充信息（音乐人 / 谱师 / 游玩次数），纯文字，无面板
+    // 右下角补充信息（音乐人 / 谱师 / 回放数量），纯文字，无面板
     var musicanText:FlxText;
     var charterText:FlxText;
     var playCountText:FlxText;
@@ -739,7 +739,7 @@ class FreeplayState extends MusicBeatState
         bpmText.color = 0xFFAAAAAA;
         add(bpmText);
 
-        // 右下角补充信息：音乐人 / 谱师 / 游玩次数（FE 风格，纯文字，无面板）
+        // 右下角补充信息：音乐人 / 谱师 / 回放数量（FE 风格，纯文字，无面板）
         // 往下挪，给难度 carousel 让位（carousel 占 FlxG.height*0.75 上下各 28px）
         musicanText = makeSongMetaText(FlxG.height - 140);
         charterText = makeSongMetaText(FlxG.height - 116);
@@ -2285,7 +2285,7 @@ class FreeplayState extends MusicBeatState
     }
 
     /**
-     * 右下角补充信息：音乐人 / 谱师 / 游玩次数。
+     * 右下角补充信息：音乐人 / 谱师 / 回放数量。
      * 曲师 / 谱师走 backend.SongCredits 的统一优先级链（metadata > songMeta.json > 谱面内嵌 > week 元组）。
      */
     function updateSongMetaTexts()
@@ -2337,9 +2337,9 @@ class FreeplayState extends MusicBeatState
         charterText.text = (charter != null && charter.length > 0)
             ? Language.getPhrase('freeplay_charter', 'CHARTER: {1}', [charter]) : "";
 
-        var songLowercase:String = Paths.formatToSongPath(song.songName);
-        var plays:Int = Highscore.getPlayCount(songLowercase, curDifficulty, song.folder, ClientPrefs.getGameplaySetting('opponentplay'));
-        playCountText.text = Language.getPhrase('freeplay_plays', 'PLAYS: {1}', [plays]);
+        var replays:Int = LoadReplaySubState.countReplays(song.songName, song.folder, song.contentRoot, song.variant,
+            isCustomChartMode());
+        playCountText.text = Language.getPhrase('freeplay_replays', 'REPLAYS: {1}', [replays]);
     }
     
     public function togglePlaySong():Void

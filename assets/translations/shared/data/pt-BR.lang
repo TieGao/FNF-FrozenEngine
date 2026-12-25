@@ -1501,3 +1501,13 @@ results_hint_click_action: "Click the labels to act:"
 results_hint_keys: "VIEW REPLAY (F1)  |  RESTART SONG (F2)  |  CONTINUE (ENTER)"
 results_hint_arrows: "Click the < > arrows (or press LEFT / RIGHT) to switch chart"
 results_hint_click_blank: "CLICK EMPTY SPACE (or press ESC) to EXIT"
+
+// ============================================
+// Judgement timing / Freeplay replay count
+// ============================================
+freeplay_replays: "REPLAYS: {1}"
+setting_judgement_timing: "Modo de julgamento"
+description_judgement_timing: "Como o tempo do acerto e medido: Vanilla compara o tempo da nota com a posicao da musica interpolada; Y-Axis usa o deslocamento vertical da nota em relacao ao receptor; Hybrid calcula os dois e usa Vanilla quando divergem"
+setting_judgement_timing-vanilla: "Vanilla"
+setting_judgement_timing-yaxis: "Y-Axis"
+setting_judgement_timing-hybrid: "Hybrid"

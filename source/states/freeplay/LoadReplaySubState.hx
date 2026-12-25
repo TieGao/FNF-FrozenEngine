@@ -297,16 +297,22 @@ class LoadReplaySubState extends MusicBeatSubstate
      */
     function getReplayBuckets():Array<String>
     {
+        return buildReplayBuckets(currentModFolder, currentContentRoot, parent != null && parent.isCustomChartMode());
+    }
+
+    /** 静态版桶计算：Freeplay 统计回放数量时也用同一套（不依赖界面实例）。 */
+    public static function buildReplayBuckets(modFolder:String, contentRoot:String, isCustomChart:Bool):Array<String>
+    {
         var buckets:Array<String> = [];
 
-        if (parent != null && parent.isCustomChartMode())
+        if (isCustomChart)
         {
             buckets.push(FrameReplay.CUSTOM_REPLAY_BUCKET);
             return buckets;
         }
 
-        var modBucket:String = (currentModFolder != null && currentModFolder.length > 0) ? currentModFolder : "base";
-        var contentBucket:String = FrameReplay.getContentReplayBucket(currentContentRoot);
+        var modBucket:String = (modFolder != null && modFolder.length > 0) ? modFolder : "base";
+        var contentBucket:String = FrameReplay.getContentReplayBucket(contentRoot);
 
         if (contentBucket != null) buckets.push(contentBucket);
         buckets.push(modBucket);
@@ -337,12 +343,30 @@ class LoadReplaySubState extends MusicBeatSubstate
 
     function loadReplays()
     {
-        #if sys
-        replayFiles = [];
+        replayFiles = collectReplayEntries(currentSongName, currentModFolder, currentContentRoot, currentVariant,
+            parent != null && parent.isCustomChartMode());
 
-        var buckets:Array<String> = getReplayBuckets();
-        var currentRootNorm:String = normalizeRoot(currentContentRoot);
-        var currentVariantLower:String = (currentVariant != null) ? currentVariant.toLowerCase() : null;
+        // 排序（默认日期降序，最新在前）
+        sortReplays();
+    }
+
+    /**
+     * 统计某首歌的回放数量（与回放列表同一套筛选口径：同歌名 + 同内容包 / 模组桶 + 变体）。
+     * Freeplay 右下角补充信息用它替代旧的「游玩次数」。非 sys 平台没有文件系统，恒为 0。
+     */
+    public static function countReplays(songName:String, modFolder:String, ?contentRoot:String = null, ?variant:String = null, ?isCustomChart:Bool = false):Int
+    {
+        return collectReplayEntries(songName, modFolder, contentRoot, variant, isCustomChart == true).length;
+    }
+
+    /** 扫描回放目录并解析出属于这首歌的全部条目（回放列表与数量统计共用）。 */
+    public static function collectReplayEntries(songName:String, modFolder:String, contentRoot:String, variant:String, isCustomChart:Bool):Array<ReplayEntry>
+    {
+        var result:Array<ReplayEntry> = [];
+        #if sys
+        var buckets:Array<String> = buildReplayBuckets(modFolder, contentRoot, isCustomChart);
+        var currentRootNorm:String = normalizeRoot(contentRoot);
+        var currentVariantLower:String = (variant != null) ? variant.toLowerCase() : null;
 
         // 规范化歌曲名，用于模糊匹配。
         // replay 里存的是谱面内部 song 字段，Freeplay 传进来的是周 JSON 的显示名，
@@ -360,12 +384,12 @@ class LoadReplaySubState extends MusicBeatSubstate
             return out.toString();
         }
 
-        var normalizedCurrent:String = normalizeSongName(currentSongName);
+        var normalizedCurrent:String = normalizeSongName(songName);
         var seen:Map<String, Bool> = [];
 
-        for (modFolder in buckets)
+        for (bucket in buckets)
         {
-            var replayDir:String = FrameReplay.getReplayRootDir() + modFolder + "/";
+            var replayDir:String = FrameReplay.getReplayRootDir() + bucket + "/";
             if (!FileSystem.exists(replayDir) || !FileSystem.isDirectory(replayDir))
             {
                 trace('Replay directory does not exist: $replayDir');
@@ -376,7 +400,7 @@ class LoadReplaySubState extends MusicBeatSubstate
             for (file in files)
             {
                 if (!file.endsWith(".replay") && !file.endsWith(".kadeReplay")) continue;
-                if (seen.exists(modFolder + "/" + file)) continue;
+                if (seen.exists(bucket + "/" + file)) continue;
 
                 try
                 {
@@ -399,7 +423,7 @@ class LoadReplaySubState extends MusicBeatSubstate
                     var replayRoot:String = normalizeRoot(json.chartContentRoot != null ? Std.string(json.chartContentRoot) : "");
                     var entryDiffName:String = json.difficultyName != null ? json.difficultyName :
                         (json.songDiff != null ? Difficulty.getString(Std.int(json.songDiff)) : "Normal");
-                    var isCustomEntry:Bool = (json.isCustomChart == true) || modFolder == FrameReplay.CUSTOM_REPLAY_BUCKET;
+                    var isCustomEntry:Bool = (json.isCustomChart == true) || bucket == FrameReplay.CUSTOM_REPLAY_BUCKET;
 
                     if (!isCustomEntry)
                     {
@@ -414,11 +438,11 @@ class LoadReplaySubState extends MusicBeatSubstate
                         }
                     }
 
-                    seen.set(modFolder + "/" + file, true);
+                    seen.set(bucket + "/" + file, true);
 
                     var entry:ReplayEntry = {
                         filename: file,
-                        modFolder: modFolder,
+                        modFolder: bucket,
                         songName: replaySongName,
                         difficultyName: entryDiffName,
                         accuracy: json.finalAccuracy != null ? Std.parseFloat(Std.string(json.finalAccuracy)) :
@@ -431,7 +455,7 @@ class LoadReplaySubState extends MusicBeatSubstate
                             (json.rating != null ? json.rating : "N/A"),
                         ratingFC: json.finalRatingFC != null ? json.finalRatingFC :
                             (json.ratingFC != null ? json.ratingFC : "N/A"),
-                        modDirectory: json.modDirectory != null ? json.modDirectory : modFolder,
+                        modDirectory: json.modDirectory != null ? json.modDirectory : bucket,
                         isDownscroll: json.isDownscroll == true,
                         noteSpeed: json.noteSpeed != null ? Std.parseFloat(Std.string(json.noteSpeed)) : 1.5,
                         rawJson: json,
@@ -446,7 +470,7 @@ class LoadReplaySubState extends MusicBeatSubstate
                         dateTimeStr: extractDateTimeFromReplay(json)
                     };
 
-                    replayFiles.push(entry);
+                    result.push(entry);
                 }
                 catch(e:Dynamic)
                 {
@@ -454,14 +478,12 @@ class LoadReplaySubState extends MusicBeatSubstate
                 }
             }
         }
-        
-        // 排序（默认日期降序，最新在前）
-        sortReplays();
         #end
+        return result;
     }
-    
+
     /** 从 replay 的 timestamp 解析出 Date；解析不出返回 null。 */
-    function parseReplayDate(json:Dynamic):Date
+    static function parseReplayDate(json:Dynamic):Date
     {
         if (json == null) return null;
         var timestamp = json.timestamp;
@@ -498,7 +520,7 @@ class LoadReplaySubState extends MusicBeatSubstate
         return null;
     }
 
-    function formatReplayDate(date:Date, withTime:Bool):String
+    static function formatReplayDate(date:Date, withTime:Bool):String
     {
         var year = StringTools.lpad(Std.string(date.getFullYear()), '0', 4);
         var month = StringTools.lpad(Std.string(date.getMonth() + 1), '0', 2);
@@ -510,21 +532,21 @@ class LoadReplaySubState extends MusicBeatSubstate
         return '$year-$month-$day $hour:$minute:$second';
     }
 
-    function extractDateTimeFromReplay(json:Dynamic):String
+    static function extractDateTimeFromReplay(json:Dynamic):String
     {
         var date:Date = parseReplayDate(json);
         if (date == null) return "0000-00-00 00:00:00";
         return formatReplayDate(date, true);
     }
 
-    function extractTimestampMs(json:Dynamic):Float
+    static function extractTimestampMs(json:Dynamic):Float
     {
         var date:Date = parseReplayDate(json);
         return date == null ? 0 : date.getTime();
     }
 
     /** laneKeys（lane -> 键名数组）取每 lane 首键名拼成键型串，如 "ASWD"。 */
-    function buildKeyLayout(laneKeys:Dynamic):String
+    static function buildKeyLayout(laneKeys:Dynamic):String
     {
         if (laneKeys == null) return "----";
         var out:String = "";
@@ -544,7 +566,7 @@ class LoadReplaySubState extends MusicBeatSubstate
         return out.length > 0 ? out : "----";
     }
 
-    function extractDateFromReplay(json:Dynamic):String
+    static function extractDateFromReplay(json:Dynamic):String
     {
         var timestamp = json.timestamp;
         if (timestamp == null) return "0000-00-00";

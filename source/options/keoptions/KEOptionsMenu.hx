@@ -1342,6 +1342,7 @@ class KEOptionsMenu extends MusicBeatState
 				KEOption.create("Sustains Behind Strums", "Draw sustain trails underneath the strum receptors instead of on top", "sustainBehindStrums", "bool"),
 				KEOption.create("Judgements Style", "Select your preferred judgements Image","customUI","string", ratings),
 				KEOption.create("Judgement Popup Position", "Where the judgement popup is drawn: fixed on the UI, following BF/GF in the scene, or the stage center", "judgementPopupPos", "string", ['UI', 'BF', 'GF', 'Stage']),
+				KEOption.create("Judgement Timing", "How hit timing is judged: Vanilla = note time vs interpolated song position, Y-Axis = note sprite offset from the strum receptor, Hybrid = both, preferring Vanilla when they disagree", "judgementMode", "string", ['Vanilla', 'YAxis', 'Hybrid']),
 				KEOption.create("Note Opacity", "Note transparency", "noteAlpha", "float", 0.9, 0, 1, 0.1),
 				KEOption.create("Note Splash Opacity", "Note splash transparency", "splashAlpha", "float", 0.8, 0, 1, 0.1),
 				KEOption.create("Note HoldCover Opacity", "Note splash transparency", "holdcoverAlpha", "float", 0.8, 0, 1, 0.1),

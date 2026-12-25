@@ -4050,6 +4050,34 @@ public function reloadCounterColors()
 	}
 
 	/**
+	 * Y 轴判定：按 note 精灵当前 y 与所属 StrumNote 判定线的偏差，反推「strumTime - songPosition」毫秒差（歌曲时间轴口径）。
+	 * 与 Note.followStrumNote() 的摆位公式互逆：
+	 *   y = strumY + offsetY + correctionOffset + sin(strumDirection) * distance
+	 *   distance = 0.45 * (songPosition - strumTime) * (songSpeed / playbackRate) * multSpeed * (downScroll ? 1 : -1)
+	 * 拿不到 strum / 不跟随判定线（copyY = false）/ 几何退化时返回 null，调用方退回 Vanilla。
+	 */
+	private function getYAxisNoteDiff(note:Note):Null<Float>
+	{
+		if (note == null || note.isSustainNote) return null;
+		var strumGroup:FlxTypedGroup<StrumNote> = getStrumGroup(note);
+		if (strumGroup == null || note.noteData < 0 || note.noteData >= strumGroup.members.length) return null;
+		var strum:StrumNote = strumGroup.members[note.noteData];
+		if (strum == null || !note.copyY) return null;
+
+		var sinDir:Float = Math.sin(strum.direction * Math.PI / 180);
+		if (Math.abs(sinDir) < 0.0001) return null;
+
+		var baseY:Float = strum.y + note.offsetY + note.correctionOffset;
+		var dist:Float = (note.y - baseY) / sinDir;
+		var dirFactor:Float = strum.downScroll ? 1 : -1;
+		var pixelsPerSongMs:Float = 0.45 * (songSpeed / playbackRate) * note.multSpeed * dirFactor;
+		if (Math.abs(pixelsPerSongMs) < 0.0001) return null;
+
+		// dist = pixelsPerSongMs * (songPosition - strumTime) → strumTime - songPosition = -dist / pixelsPerSongMs
+		return -dist / pixelsPerSongMs;
+	}
+
+	/**
 	 * 判定弹窗精灵的初始定位：默认 UI 用 PE104 的 screenCenter()；
 	 * 自定义位置（BF / GF / Stage）只把纵向基准换成场景基准 popupBase.y，横向随后由 placement 覆盖。
 	 */
@@ -4108,6 +4136,28 @@ public function reloadCounterColors()
 		// 否则高倍速下 ms 文本显示的是 真实值 × playbackRate（60+ 仍判 sick）。
 		var realNoteDiff:Float = effectiveNoteDiff / playbackRate;
 		var isSus:Bool = note.isSustainNote;
+		// 判定方式（judgementMode）：Vanilla 就是上面的原版口径，不动它；
+		// YAxis 用 note 精灵与判定线的 y 轴偏差折算回毫秒；Hybrid 两套都算，评级档位不一致时以 Vanilla 为准。
+		var judgeMode:String = ClientPrefs.data.judgementMode;
+		if (!cpuControlled && recordedJudgment == null && judgeMode != 'Vanilla' && !note.isSustainNote)
+		{
+			var yNoteDiff:Null<Float> = getYAxisNoteDiff(note);
+			if (yNoteDiff != null)
+			{
+				var yRealNoteDiff:Float = (yNoteDiff + ClientPrefs.data.ratingOffset) / playbackRate;
+				if (judgeMode == 'YAxis')
+				{
+					realNoteDiff = yRealNoteDiff;
+				}
+				else if (judgeMode == 'Hybrid')
+				{
+					var vanillaRating:Rating = Conductor.judgeNote(ratingsData, Math.abs(realNoteDiff));
+					var yRating:Rating = Conductor.judgeNote(ratingsData, Math.abs(yRealNoteDiff));
+					if (vanillaRating == yRating || (vanillaRating != null && yRating != null && vanillaRating.name == yRating.name))
+						realNoteDiff = yRealNoteDiff;
+				}
+			}
+		}
 		if (ClientPrefs.data.hitErrorBarVisible) 
 		{
 			var targetHitErrorBar:HitErrorBar = getSideHitErrorBar(note);

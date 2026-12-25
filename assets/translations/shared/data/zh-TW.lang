@@ -1603,3 +1603,13 @@ results_hint_click_action: "點擊文字執行對應功能："
 results_hint_keys: "重播 (F1)  |  重玩 (F2)  |  繼續 (ENTER)"
 results_hint_arrows: "點擊左右箭頭（或按 ←/→）切換曲目圖表"
 results_hint_click_blank: "點擊空白處（或按 ESC）退出"
+
+// ============================================
+// 判定方式 / 自由模式回放數量
+// ============================================
+freeplay_replays: "回放: {1}"
+setting_judgement_timing: "判定方式"
+description_judgement_timing: "命中時刻與判定線的時間差怎麼算：原版按 Note 時間與逐幀插值的歌曲位置比較；Y 軸按 Note 與判定線的縱向偏差換算；混合模式兩套都算，結果不一致時以原版為準"
+setting_judgement_timing-vanilla: "原版"
+setting_judgement_timing-yaxis: "Y 軸"
+setting_judgement_timing-hybrid: "混合"
