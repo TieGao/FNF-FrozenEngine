@@ -38,6 +38,7 @@
 - 自由模式把原版与模组彻底分开，不再混排成一个长列表；首次进入时先让你选原版还是模组，之后记住你的选择。
 - 自由模式左上角的模组文件夹入口加上平行四边形按钮框，宽度随文字长度变化，悬停 / 按下高亮与底部工具条按钮一致。
 - 结算界面的字体改用游戏内字体体系（`backend.GameFont`），不再走语言字体替换表；中文字体不适合这套 VCR 风格排版。每周目标题、难度名与操作提示在开启「游戏内字体跟随语言」时才跟随语言显示译文，避免出现方块。
+- 「判定方式」设置移到「游戏设置」菜单。
 
 #### 修复
 
@@ -68,6 +69,7 @@
 - Freeplay keeps vanilla and mod songs in separate views instead of one long mixed list; the first visit asks which one you want and remembers the choice.
 - The mod folder entry in Freeplay's top-left corner now has a parallelogram button frame that sizes to its text, with hover and press highlights matching the bottom toolbar buttons.
 - The results screen now uses the in-game font stack (`backend.GameFont`) instead of the language font substitution table, since Chinese fonts do not suit this VCR-style layout. The week title, difficulty name and control hints only follow the language (and show translations) when "In-Game Font Follows Language" is enabled, so no more missing-glyph boxes.
+- Moved the Judgement Timing option to the Gameplay settings.
 
 #### Fixed
 

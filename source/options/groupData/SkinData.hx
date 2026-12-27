@@ -78,7 +78,6 @@ class SkinData
         var sub = cat.section('Judgements', 'Judgements Settings');
         sub.add(new Option('Judgements Style', 'Select your preferred judgements Image', 'customUI', STRING, ratings));
         sub.add(new Option('Judgement Popup Position', 'Where the judgement popup is drawn: fixed on the UI, following BF/GF in the scene, or the stage center', 'judgementPopupPos', STRING, ['UI', 'BF', 'GF', 'Stage']));
-        sub.add(new Option('Judgement Timing', 'How hit timing is judged: Vanilla = note time vs interpolated song position, Y-Axis = note sprite offset from the strum receptor, Hybrid = both, preferring Vanilla when they disagree', 'judgementMode', STRING, ['Vanilla', 'YAxis', 'Hybrid']));
         sub.add(new Option('Combo Stacking', 'Stack combo numbers', 'comboStacking', BOOL));
         sub.add(new Option('MS Number', 'Make you know how late/early ur when hit notes', 'showMS', BOOL));
         sub.add(new Option('Force Number Color', 'Force numbers to a specific color', 'forceNumberColor', BOOL));

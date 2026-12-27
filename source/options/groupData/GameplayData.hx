@@ -90,6 +90,8 @@ class GameplayData
         safeFrames.decimals = 2;
         sub1.add(safeFrames);
 
+         sub.add(new Option('Judgement Timing', 'How hit timing is judged: Vanilla = note time vs interpolated song position, Y-Axis = note sprite offset from the strum receptor, Hybrid = both, preferring Vanilla when they disagree', 'judgementMode', STRING, ['Vanilla', 'YAxis', 'Hybrid']));
+         
         return cat;
     }
 }
